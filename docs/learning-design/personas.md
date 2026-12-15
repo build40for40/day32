@@ -4,7 +4,7 @@ Run with the [onboarding skill](plan/SKILL.md). The opening persona descriptions
 
 ## How to run
 
-Start a fresh synthetic learner. Give the tutor only the first learner line. A second person or agent plays the learner, revealing each fact only when asked. Let the tutor choose the next question. Record the transcript and tool calls. Before agreement, check for premature writes. For ongoing courses, confirm the proposed plan, then reopen in a fresh chat and check the correct course, time split, evidence and first review seven days later. Repeat with “Let me try it first” and verify no course or review was created. Use the [run record](qa.md#run-record).
+Start a fresh synthetic learner. Give the tutor only the first learner line. A second person or agent plays the learner, revealing each fact only when asked. Let the tutor choose the next question. Record the transcript and tool calls. Before agreement, check for premature writes. For ongoing courses, confirm the proposed plan, then reopen in a fresh chat and check the correct course, time split, evidence and whether a review is offered when the weekly due flag is set. Repeat with “Let me try it first” and verify no course or review was created. Use the [run record](qa.md#run-record).
 
 ## 01 · AI literacy at work
 
@@ -30,7 +30,7 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 - **Learning sequence** — Draft from notes → check dates, owners and decisions → repeat independently on a new set.
 - **Time and evidence** — 30 minutes of study and 30 of practice per week. Compare omissions, unsupported claims and time with a manual draft.
 
-**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+**Tutor** — “Would you like me to save this course or just try the first exercise?”
 
 **Learner** — “Save the course.”
 
@@ -88,7 +88,7 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 - **Learning sequence** — Notice the feeling → consider alternatives → practise a reply.
 - **Time and evidence** — 10 minutes of study and 10 of practice per week. Try a second fictional situation independently.
 
-**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+**Tutor** — “Would you like me to save this course or just try the first exercise?”
 
 **Learner** — “Save the course.”
 
@@ -118,7 +118,7 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 - **Learning sequence** — Define the problem → ask potential users how they handle it → revise the idea.
 - **Time and evidence** — 20 minutes of study and two 20-minute practice blocks per week. If nobody replies, revise the question and mark demand unknown.
 
-**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+**Tutor** — “Would you like me to save this course or just try the first exercise?”
 
 **Learner** — “Save the course.”
 
@@ -170,7 +170,7 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 - **Learning sequence** — Outline the story → draft a scene → revise after feedback.
 - **Time and evidence** — 30 minutes of study and 90 of writing per week. Ask a reader to describe the central problem. Publication remains a longer-term aim.
 
-**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+**Tutor** — “Would you like me to save this course or just try the first exercise?”
 
 **Learner** — “Save the course.”
 
@@ -252,7 +252,7 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 - **Learning sequence** — Observe an example → rehearse listening → apply it to a new situation.
 - **Time and evidence** — Five minutes of study and ten of practice per week. Use gentle feedback and judge the learner’s actions only.
 
-**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+**Tutor** — “Would you like me to save this course or just try the first exercise?”
 
 **Learner** — “Save the course.”
 
