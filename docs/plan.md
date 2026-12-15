@@ -67,9 +67,9 @@ Locked on 15 December 2026 (see Decided in `AGENTS.md`). Not built yet: the scaf
 | `setGoal` | The before and after state (`x -> y`) |
 | `createCourse` / `updateCourse` | A course and its topics. An update changes only the affected future work and records why |
 | `setLevel` | A topic's level from 0 to 5, with evidence. Levels are earned across two or more independent checks |
-| `logSession` | One dated session in the learning log |
+| `logSession` | One dated session in the learning log, including anything the learner reflects on mid-session |
 | `recordCheck` | A check or quiz: answers, score and gaps per topic |
-| `reflect` | Saves a reflection and starts the dream pass |
+| `reflect` | Saves a reflection and starts the dream pass. Only the `reflect` skill calls it |
 | `confirmDream` / `dismissDream` | Applies all or part of a dream proposal, or drops it |
 | `remember` / `writePage` | A lasting fact in `MEMORY.md`, or a vault page |
 
@@ -96,7 +96,7 @@ Locked on 15 December 2026 (see Decided in `AGENTS.md`). Not built yet: the scaf
 
 ### Dream pass
 
-`brain.reflect` sets a Durable Object alarm. The alarm makes one Opus call over the reflection, recent sessions and checks, the profile, goals, course and vault, and saves a proposal in `dreams`. It changes nothing itself. The next `open_day32` (and the screen) show the proposal as old against new, and the learner confirms all or part of it (`confirmDream`) or dismisses it (`dismissDream`). It needs `ANTHROPIC_API_KEY`, and without one every tool still works and no proposals appear.
+The dream pass runs only after the `reflect` skill. `brain.reflect` is the one trigger, and only the `reflect` skill's instructions mention it: `plan` and `session` never call it, a thought the learner shares mid-session goes in `logSession`, and no other write sets the alarm. `brain.reflect` sets a Durable Object alarm. The alarm makes one Opus call over the reflection, recent sessions and checks, the profile, goals, course and vault, and saves a proposal in `dreams`. It changes nothing itself. The next `open_day32` (and the screen) show the proposal as old against new, and the learner confirms all or part of it (`confirmDream`) or dismisses it (`dismissDream`). It needs `ANTHROPIC_API_KEY`, and without one every tool still works and no proposals appear.
 
 ## Ported from Day 24
 
