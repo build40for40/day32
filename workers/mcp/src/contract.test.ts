@@ -113,6 +113,8 @@ describe("brain errors", () => {
   it("maps each code to its HTTP status", () => {
     expect(BRAIN_ERROR_STATUS).toEqual({
       invalid_input: 400,
+      lesson_not_found: 404,
+      lesson_stale: 409,
       page_not_found: 404,
       page_protected: 400,
       vault_full: 400,

@@ -1,6 +1,6 @@
 import { App } from "@modelcontextprotocol/ext-apps";
 import { CONNECTOR_NAME, SCREEN_TOOL_NAMES } from "@day32/instructions";
-import type { Course, CourseColour, Dream, DreamChange, ScreenState, Step, Topic } from "../src/contract";
+import type { Course, CourseColour, Dream, DreamChange, Lesson, ScreenState, Step, Topic } from "../src/contract";
 import deciding from "../../../brand/illustrations/deciding.svg";
 import kneading from "../../../brand/illustrations/kneading.svg";
 import planting from "../../../brand/illustrations/planting.svg";
@@ -44,6 +44,7 @@ const FIELD_LABELS: Record<string, string> = {
 
 const state = {
   screen: null as ScreenState | null,
+  selected: "",
   busy: false,
   failed: "",
 };
@@ -97,16 +98,37 @@ function renderLevel(level: number | null): string {
   return `<p class="level label">${level === null ? "Not yet assessed" : `Level ${level} of ${MAX_LEVEL}`}${bar}</p>`;
 }
 
+const pages = () => state.screen?.lessons ?? [];
+const selected = () => pages().find((page) => page.id === state.selected);
+
+function pageLink(page: Lesson): string {
+  const when = new Date(page.created_at).toLocaleDateString("en-GB", { dateStyle: "medium", timeZone: "Europe/London" });
+  return `<button class="link page-link" data-act="page" data-id="${h(page.id)}">
+    <span><strong>${h(page.title)}</strong><span class="label">${h(when)} · ${page.finished_at ? "Finished" : "In progress"}</span></span></button>`;
+}
+
+function startButton(step: Step, primary = false): string {
+  const open = pages().find((page) => page.step_id === step.id && !page.finished_at);
+  const label = open ? "Resume lesson" : "Start lesson";
+  return `<button class="${primary ? "next" : "link"}" data-act="${open ? "resume" : "start"}"
+    data-id="${h(open?.id ?? step.id)}" ${state.busy ? "disabled" : ""}>${label}</button>`;
+}
+
 function renderMap(course: Course, focus: Topic | undefined): string {
-  if (!course.topics.length) return "";
   const rows = [...course.topics]
     .sort((a, b) => a.position - b.position)
     .map((topic, i) => {
       const now = topic.id === focus?.id;
       const name = now ? `<strong>${h(topic.name)}</strong><span class="tag">Now</span>` : `<span>${h(topic.name)}</span>`;
-      return `<li${now ? ` class="now" aria-current="step"` : ""}><span class="n num">${i + 1}</span><div><p class="name">${name}</p>${renderLevel(topic.level)}</div></li>`;
+      const linked = pages().filter((page) => page.topic_id === topic.id);
+      const nextStep = course.steps.find((step) => !step.done_on && focusTopic(course, step)?.id === topic.id);
+      const start = nextStep && !now && !linked.some((page) => page.step_id === nextStep.id && !page.finished_at) ? startButton(nextStep) : "";
+      return `<li${now ? ` class="now" aria-current="step"` : ""}><span class="n num">${i + 1}</span><div><p class="name">${name}</p>${renderLevel(topic.level)}${linked.map(pageLink).join("")}${start}</div></li>`;
     });
-  return `<section class="map" aria-labelledby="map-h"><h2 id="map-h">Contents</h2><ol>${rows.join("")}</ol></section>`;
+  const other = pages().filter((page) => !course.topics.some((topic) => topic.id === page.topic_id));
+  if (!rows.length && !other.length) return "";
+  return `<section class="map" aria-labelledby="map-h"><h2 id="map-h">Contents</h2><ol>${rows.join("")}</ol>
+    ${other.length ? `<h3 class="summary">Course pages</h3>${other.map(pageLink).join("")}` : ""}</section>`;
 }
 
 function renderMilestones(course: Course): string {
@@ -123,7 +145,7 @@ function renderToday(step: Step | null, focus: Topic | undefined): string {
     `<h3 class="name">${h(step.title)}${focus ? "" : ` <span class="tag">Now</span>`}</h3>`,
     step.detail ? `<p>${h(step.detail)}</p>` : "",
   ];
-  return `<section aria-labelledby="today-h"><h2 id="today-h">Today</h2><div class="exercise">${lines.join("")}</div></section>`;
+  return `<section aria-labelledby="today-h"><h2 id="today-h">Today</h2><div class="exercise">${lines.join("")}${startButton(step, true)}</div></section>`;
 }
 
 function changeLabel(change: DreamChange, course: Course | null): string {
@@ -171,16 +193,63 @@ function renderNext(text: string): string {
 function renderCourse(screen: ScreenState, course: Course): string {
   const focus = focusTopic(course, screen.today_step);
   const stepsDone = course.steps.filter((step) => step.done_on !== null).length;
-  const progress = course.steps.length ? `<p class="label">${stepsDone} of ${plural(course.steps.length, "step")} done</p>` : "";
-  return `<figure class="drawing">${DRAWINGS[course.colour] ?? kneading}</figure>
-    <h1>${h(course.title)}</h1>
+  const progress = course.steps.length ? `<div class="track" aria-hidden="true"><span style="width:${100 * stepsDone / course.steps.length}%"></span></div>
+    <p class="label num">${stepsDone} of ${plural(course.steps.length, "step")} done · ${plural(pages().length, "lesson page")}</p>` : "";
+  return `${cover(course, "Curriculum", course.title)}
     ${course.summary ? `<p class="summary">${h(course.summary)}</p>` : ""}
+    ${course.success ? `<p class="goal">${h(course.success)}</p>` : ""}
     ${progress}
-    ${renderMap(course, focus)}
     ${renderToday(screen.today_step, focus)}
+    ${renderMap(course, focus)}
     ${renderMilestones(course)}
     ${renderDreams(screen)}
-    ${renderNext(course.next_action)}`;
+    ${screen.today_step ? (course.next_action ? `<p class="summary">${h(course.next_action)}</p>` : "") : renderNext(course.next_action)}`;
+}
+
+function cover(course: Course, label: string, title: string): string {
+  return `<header class="cover"><figure class="drawing">${DRAWINGS[course.colour] ?? kneading}</figure>
+    <div><p class="label">${h(label)}</p><h1>${h(title)}</h1></div></header>`;
+}
+
+// A draft belongs to one page. Never replace it with a poll or a concurrent edit.
+let draft: { id: string; text: string; base: string } | undefined;
+let saving = false;
+let saveError = "";
+let timer: number | undefined;
+const conflict = () => !!draft && draft.base !== selected()?.learner_notes;
+
+function renderLesson(course: Course, page: Lesson): string {
+  const topic = course.topics.find((item) => item.id === page.topic_id);
+  const step = course.steps.find((item) => item.id === page.step_id);
+  const status = page.finished_at ? "Finished" : "In progress";
+  const actions = app.getHostCapabilities()?.message
+    ? `<button class="quiet" data-act="teach">Continue with Pearl</button><button class="primary" data-act="finish">Finish and tidy up</button>`
+    : `<p>Ask Pearl in chat to continue this lesson or finish and tidy up.</p>`;
+  return `<button class="link" data-act="back">‹ Back to curriculum</button>
+    ${cover(course, (topic?.name ?? course.title) + " · " + status, page.title)}
+    ${step ? `<p class="summary label">${step.kind === "practice" ? "Practice" : "Study"} · ${step.minutes} min</p>` : ""}
+    ${page.content || step?.detail ? `<div class="exercise sheet">${h(page.content || step?.detail)}</div>` : ""}
+    ${page.summary ? `<h2>Lesson summary</h2><p class="sheet summary">${h(page.summary)}</p>` : ""}
+    <h2><label for="notes">My notes</label></h2>
+    <p class="label" id="hint">These notes save to your notebook and are shared with Pearl. Leave out sensitive details.</p>
+    <textarea id="notes" rows="6" maxlength="12000" aria-describedby="hint" placeholder="What did you try? What would you change?"></textarea>
+    <p role="status" class="label" id="save"></p><div id="resolve"></div>
+    <div class="row">${page.finished_at ? (step ? `<button class="quiet" data-act="start" data-id="${h(step.id)}">Start another lesson</button>` : "") : actions}</div>`;
+}
+
+function updateSave(): void {
+  const status = document.getElementById("save");
+  const resolve = document.getElementById("resolve");
+  if (!status || !resolve) return;
+  const different = conflict();
+  status.textContent = saving ? "Saving…" : different ? "Your notes changed elsewhere. Your draft is still here." :
+    saveError || (draft ? "Unsaved changes" : "Up to date");
+  resolve.innerHTML = saving ? "" : different ? `<div class="exercise"><strong>Saved version</strong><p class="sheet">${h(selected()?.learner_notes)}</p></div>
+    <div class="row"><button class="quiet" data-act="mine">Replace with my draft</button><button class="quiet" data-act="theirs">Discard my draft</button></div>`
+    : saveError ? `<button class="link" data-act="retry">Retry save</button>` : "";
+  for (const button of root.querySelectorAll<HTMLButtonElement>("[data-act=back],[data-act=teach],[data-act=finish],[data-act=start],[data-act=refresh]")) {
+    button.disabled = !!draft || saving || state.busy;
+  }
 }
 
 function renderEmpty(screen: ScreenState): string {
@@ -198,10 +267,24 @@ function render(): void {
     return;
   }
   document.documentElement.dataset.course = screen.course?.colour ?? "clay";
-  const body = screen.course ? renderCourse(screen, screen.course) : renderEmpty(screen);
+  const page = selected();
+  const body = screen.course ? page ? renderLesson(screen.course, page) : renderCourse(screen, screen.course) : renderEmpty(screen);
+  const old = root.querySelector<HTMLTextAreaElement>("#notes");
+  const editing = old && old === document.activeElement;
   const alert = state.failed ? `<p class="alert" role="alert">${h(state.failed)}</p>` : "";
-  root.innerHTML = `${body}${alert}
-    <div class="foot"><p class="label">${h(screen.style.title)} style</p><button class="quiet" data-act="refresh" ${state.busy ? "disabled" : ""}>${state.busy ? "Refreshing…" : "Refresh"}</button></div>`;
+  root.innerHTML = `${body}${alert}<p class="label" id="sync" role="status"></p>
+    <div class="foot"><p class="label">${h(screen.style.title)} style · Auto-refresh on</p><button class="quiet" data-act="refresh" ${state.busy ? "disabled" : ""}>${state.busy ? "Refreshing…" : "Refresh"}</button></div>`;
+  if (page) {
+    const area = root.querySelector<HTMLTextAreaElement>("#notes")!;
+    area.value = draft?.text ?? page.learner_notes;
+    area.readOnly = state.busy;
+    if (editing) {
+      area.focus({ preventScroll: true });
+      area.setSelectionRange(old.selectionStart, old.selectionEnd);
+      area.scrollTop = old.scrollTop;
+    }
+    updateSave();
+  }
 }
 
 async function run(task: () => Promise<void>): Promise<void> {
@@ -222,10 +305,120 @@ async function run(task: () => Promise<void>): Promise<void> {
 const courseArgs = () => (state.screen?.course ? { course_id: state.screen.course.id } : {});
 
 function show(result: CallResult): void {
-  if (isScreenState(result.structuredContent)) state.screen = result.structuredContent;
+  if (!isScreenState(result.structuredContent)) throw new Error(TRY_AGAIN);
+  if (draft && (result.structuredContent.lesson_id !== draft.id || !result.structuredContent.lessons?.some((page) => page.id === draft?.id))) {
+    throw new Error("Couldn't reload this page. Your draft is still here.");
+  }
+  state.screen = result.structuredContent;
+  state.selected = state.screen.lesson_id ?? "";
 }
 
-const refresh = () => run(async () => show(await call(SCREEN_TOOL_NAMES.refresh, courseArgs())));
+const activeArgs = () => ({ ...courseArgs(), ...(state.selected ? { lesson_id: state.selected } : {}) });
+const refresh = () => run(async () => show(await call(SCREEN_TOOL_NAMES.refresh, activeArgs())));
+
+let polling = false;
+async function poll(): Promise<void> {
+  if (document.hidden || polling || state.busy || saving || !state.screen) return;
+  polling = true;
+  const previous = state.screen;
+  const id = state.selected;
+  try {
+    const fresh = await call(SCREEN_TOOL_NAMES.refresh, activeArgs());
+    if (state.busy || saving || state.screen !== previous || state.selected !== id) return;
+    const sync = document.getElementById("sync");
+    if (sync) sync.textContent = "";
+    if (JSON.stringify(previous) === JSON.stringify(fresh.structuredContent)) return;
+    show(fresh);
+    render();
+  } catch {
+    const sync = document.getElementById("sync");
+    if (sync) sync.textContent = "Updates paused. Retrying shortly.";
+  } finally {
+    polling = false;
+  }
+}
+
+async function save(retry = true): Promise<void> {
+  const page = selected();
+  if (!draft || !page || page.id !== draft.id || saving || conflict()) return;
+  const sent = draft.text;
+  saving = true;
+  updateSave();
+  try {
+    const result = await call(SCREEN_TOOL_NAMES.saveNotes, { id: page.id, revision: page.revision, learner_notes: sent });
+    show(result);
+    if (selected()?.learner_notes !== sent) throw new Error("Check the saved version before trying again.");
+    draft = draft.text === sent ? undefined : { ...draft, base: sent };
+    saveError = "";
+    if (draft) scheduleSave();
+    if (selected()?.content !== page.content || selected()?.summary !== page.summary) render();
+  } catch (error) {
+    saveError = error instanceof Error ? error.message : TRY_AGAIN;
+    // A simultaneous Pearl edit may have advanced the revision. Reconcile both
+    // copies before the learner retries, even if the save response was lost.
+    try {
+      show(await call(SCREEN_TOOL_NAMES.refresh, activeArgs()));
+      if (selected()?.learner_notes === sent) {
+        draft = draft?.text === sent ? undefined : { id: page.id, text: draft?.text ?? sent, base: sent };
+        saveError = "";
+        if (draft) scheduleSave();
+      } else if (retry && selected()?.revision !== page.revision && !conflict()) {
+        // Pearl changed its own text while the learner was typing. Retry once
+        // against the new revision only when the saved learner text is unchanged.
+        clearTimeout(timer);
+        timer = window.setTimeout(() => void save(false), 100);
+      }
+      render();
+    } catch { /* Keep the local draft visible. */ }
+  } finally {
+    saving = false;
+    updateSave();
+  }
+}
+
+function scheduleSave(): void {
+  clearTimeout(timer);
+  timer = window.setTimeout(() => void save(), 600);
+}
+
+root.addEventListener("input", (event) => {
+  const page = selected();
+  const area = event.target;
+  if (!page || !(area instanceof HTMLTextAreaElement)) return;
+  draft = { id: page.id, base: draft?.base ?? page.learner_notes, text: area.value };
+  saveError = "";
+  updateSave();
+  scheduleSave();
+});
+
+async function teach(finish = false): Promise<void> {
+  const page = selected();
+  if (!page || page.finished_at || !app.getHostCapabilities()?.message) return;
+  const action = finish ? "Finish this lesson and tidy up the page. Preserve my notes." : "Teach me on this lesson page.";
+  const text = `${action} Course ${page.course_id}, lesson ${page.id}.`;
+  const sent = await app.sendMessage({ role: "user", content: [{ type: "text", text }] });
+  if (sent.isError) throw new Error("Ask Pearl to continue in the chat.");
+}
+
+function openPage(action: string, id: string) {
+  return run(async () => {
+    const course = state.screen?.course;
+    if (!course) return;
+    if (action === "start") {
+      const step = course.steps.find((item) => item.id === id);
+      if (!step) return;
+      const topic = focusTopic(course, step);
+      const prior = pages().find((page) => page.step_id === id && page.finished_at);
+      show(await call(SCREEN_TOOL_NAMES.startLesson, {
+        ...courseArgs(), step_id: id, ...(topic ? { topic_id: topic.id } : {}),
+        ...(prior ? { previous_id: prior.id } : {}),
+      }));
+    } else {
+      show(await call(SCREEN_TOOL_NAMES.refresh, { ...courseArgs(), lesson_id: id }));
+    }
+    if (action !== "page") await teach();
+  });
+}
 
 function decide(action: "confirm" | "dismiss", dreamId: string, changeId: string | undefined): Promise<void> {
   return run(async () => {
@@ -251,30 +444,41 @@ root.addEventListener("click", (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>("[data-act]");
   if (!el) return;
   const { act, dream = "", change } = el.dataset;
-  if (act === "refresh") void refresh();
+  if (state.busy || saving) return;
+  if (act === "mine" && draft) {
+    draft.base = selected()!.learner_notes;
+    void save();
+  } else if (act === "theirs") {
+    draft = undefined;
+    saveError = "";
+    render();
+  } else if (act === "retry") void save();
+  else if (draft) return;
+  else if (act === "back") {
+    state.selected = "";
+    state.failed = "";
+    render();
+    void poll();
+  } else if (act === "start" || act === "page" || act === "resume") void openPage(act, el.dataset.id!);
+  else if (act === "finish" || act === "teach") void run(() => teach(act === "finish"));
+  else if (act === "refresh") void refresh();
   else if (act === "next") void next();
   else if ((act === "confirm" || act === "dismiss") && dream) void decide(act, dream, change);
 });
 
 let gotResult = false;
 app.ontoolresult = (result) => {
+  if (draft || saving || state.busy) return;
   const first = !gotResult;
   gotResult = true;
   if (result.isError || !isScreenState(result.structuredContent)) {
     root.innerHTML = `<h1>Couldn't open your course</h1><p class="summary">${h(resultText(result as CallResult) || "Ask for it again in the chat.")}</p>`;
     return;
   }
-  state.screen = result.structuredContent;
+  show(result as CallResult);
   render();
   // An old message replays the result it was sent with, so fetch what's saved now.
-  if (first)
-    void call(SCREEN_TOOL_NAMES.refresh, courseArgs())
-      .then((fresh) => {
-        if (state.busy) return;
-        show(fresh);
-        render();
-      })
-      .catch(() => {});
+  if (first) void poll();
 };
 app.ontoolcancelled = () => {
   if (!state.screen) root.innerHTML = `<h1>Cancelled</h1><p class="summary">Ask for your course again in the chat.</p>`;
@@ -283,6 +487,11 @@ app.onhostcontextchanged = () => render();
 
 app.connect().then(
   () => {
+    window.setInterval(poll, 8000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) void poll();
+      else if (draft && !saveError) void save();
+    });
     // Opened from a pin or the side panel there may be no tool result to draw, so it loads its own.
     setTimeout(() => {
       if (!gotResult) void refresh();

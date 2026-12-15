@@ -1,6 +1,7 @@
 import { DEFAULT_STYLE_ID, findStyle } from "@day32/instructions";
-import { brainError, type BrainError, type BrainSummary, type Commitment, type Profile, type ScreenState, type StyleRef } from "../contract";
+import { brainError, isBrainError, type BrainError, type BrainSummary, type Commitment, type Profile, type ScreenState, type StyleRef } from "../contract";
 import { activeCourse, getCourse, listCourses, todayStep } from "../learning/courses";
+import { getLesson, listLessons, openLesson } from "../learning/lessons";
 import { pendingDreams, queuedDreams } from "../learning/dreams";
 import { getGoal, newestActiveGoal } from "../learning/goals";
 import { commitmentText, getProfile } from "../learning/profile";
@@ -23,7 +24,9 @@ export function buildSummary(sql: SqlStorage, now: Date): BrainSummary {
   const pages = listPages(sql);
   const profile = getProfile(sql);
   const course = activeCourse(sql);
+  const open = course && openLesson(sql, course.id);
   return {
+    ...(open ? { open_lesson: open } : {}),
     today,
     time: londonTime(now),
     page_count: pages.length,
@@ -43,10 +46,21 @@ export function buildSummary(sql: SqlStorage, now: Date): BrainSummary {
 }
 
 /** What the course screen shows: the given course, or the active one. */
-export function buildScreenState(sql: SqlStorage, now: Date, courseId?: string): ScreenState | BrainError {
+export function buildScreenState(sql: SqlStorage, now: Date, courseId?: string, lessonId?: string): ScreenState | BrainError {
+  if (lessonId && !courseId) {
+    const lesson = getLesson(sql, lessonId);
+    if (isBrainError(lesson)) return lesson;
+    courseId = lesson.course_id;
+  }
   const course = courseId === undefined ? activeCourse(sql) : getCourse(sql, courseId);
   if (courseId !== undefined && !course) return brainError("course_not_found", `No course with id ${courseId}.`);
-  return { today: londonDate(now), course, today_step: course ? todayStep(course) : null, style: styleRef(getProfile(sql)), dreams: pendingDreams(sql) };
+  const lessons = course ? listLessons(sql, course.id, lessonId) : [];
+  if (lessonId && !lessons.some((lesson) => lesson.id === lessonId)) return brainError("lesson_not_found", "Choose a page from this course.");
+  return {
+    today: londonDate(now), course, today_step: course ? todayStep(course) : null, style: styleRef(getProfile(sql)), dreams: pendingDreams(sql),
+    ...(lessons.length ? { lessons } : {}),
+    ...(lessonId ? { lesson_id: lessonId } : {}),
+  };
 }
 
 const commitment = (label: string, c: Commitment | null) => (c ? `${label}: ${commitmentText(c)}` : "");
@@ -84,6 +98,7 @@ export function renderSummary(summary: BrainSummary): string {
     renderProfile(summary.profile),
     goal ? `Goal (${goal.id}): ${goal.x} -> ${goal.y}` : "No goal yet.",
     renderCourseSection(summary),
+    summary.open_lesson ? `Open lesson: ${summary.open_lesson.id}, step ${summary.open_lesson.step_id}, revision ${summary.open_lesson.revision}.` : "",
     `Style: ${style.title} (${style.id}).`,
     reflection,
     dreamText,
