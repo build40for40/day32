@@ -1,7 +1,7 @@
 import { describe, expect } from "vitest";
 import type { CreateCourseInput, Topic } from "../../workers/mcp/src/contract";
-import { practice, study, TOPICS } from "./courses";
-import { moveOn, newShortCourse, passPhase, phaseQuiz, shortCourseAtReview } from "./flows";
+import { flatCourse, practice, study, TOPICS } from "./courses";
+import { moveOn, passPhase, phaseQuiz, shortCourseAtReview } from "./flows";
 import { check, Learner, plannedLearner, useSandbox } from "./harness";
 
 useSandbox();
@@ -46,7 +46,8 @@ const importInput = (extra: object = {}) => ({ source_text: SYLLABUS, draft: int
 
 describe("levels", () => {
   check(["RULE-levels"], "setLevel refuses fewer than two independent checks", async () => {
-    const { learner, course } = await newShortCourse();
+    const { learner, goalId } = await plannedLearner();
+    const course = await learner.must("createCourse", flatCourse(goalId));
     const topic = course.topics[0];
     const quiz = await learner.must("recordCheck", { course_id: course.id, kind: "check", results: [{ topic_id: topic.id, asked: 3, right: 3 }] });
     expect(await learner.call("setLevel", { topic_id: topic.id, level: 3, check_ids: [quiz.id], evidence: "Fake: one check" })).toMatchObject({ ok: false, error: "invalid_input" });

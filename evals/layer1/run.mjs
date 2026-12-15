@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildReport, previousReport, REPORTS, writeReport } from "./report.mjs";
@@ -27,7 +27,8 @@ if (!existsSync(RESULTS)) {
 const commit = (process.env.GITHUB_SHA ?? git(["rev-parse", "HEAD"])).slice(0, 12);
 const runId = `${startedAt.replace(/[:.]/g, "-")}-${commit.slice(0, 7)}`;
 const report = buildReport(JSON.parse(readFileSync(RESULTS, "utf8")), { runId, startedAt, commit, previous: baseline ? null : previousReport() });
-writeReport(report, { baseline });
+const markdown = writeReport(report, { baseline });
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
 
 const { totals, change, problems } = report;
 console.log(`\nLayer 1: ${totals.passed} of ${totals.tests} checks pass, ${totals.failed} fail.`);

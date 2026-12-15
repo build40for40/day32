@@ -5,14 +5,21 @@ import { Learner, plannedLearner, setClock, stepsOf, work } from "./harness";
 /** Saturday of week one, when the short course's first phase has only its review left. */
 export const WEEK_ONE_SATURDAY = "2026-12-26";
 
+/** Setup that later checks depend on, failing with a message that says which part of it is missing. */
+export function withPhases(course: Course, count: number): Course {
+  if (course.phases.length !== count) throw new Error(`Setup: createCourse saved ${course.phases.length} phases, expected ${count}.`);
+  if (!course.steps.some((step) => step.done_on === null)) throw new Error("Setup: the course has no upcoming steps.");
+  return course;
+}
+
 export async function newShortCourse(): Promise<{ learner: Learner; course: Course }> {
   const { learner, goalId } = await plannedLearner();
-  return { learner, course: await learner.must("createCourse", shortCourse(goalId)) };
+  return { learner, course: withPhases(await learner.must("createCourse", shortCourse(goalId)), 3) };
 }
 
 export async function newThirteenWeekCourse(): Promise<{ learner: Learner; course: Course }> {
   const { learner, goalId } = await plannedLearner();
-  return { learner, course: await learner.must("createCourse", thirteenWeekCourse(goalId)) };
+  return { learner, course: withPhases(await learner.must("createCourse", thirteenWeekCourse(goalId)), 4) };
 }
 
 /** Logs every study and practice step of a phase, each on its scheduled date or today if that's later than today. */

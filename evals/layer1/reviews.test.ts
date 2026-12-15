@@ -2,7 +2,7 @@ import { describe, expect } from "vitest";
 import type { Course, Step } from "../../workers/mcp/src/contract";
 import { callTool, signInToMcp } from "../../workers/mcp/src/testing";
 import { shortCourse, study, thirteenWeekCourse, TOPICS, weeksOfSteps } from "./courses";
-import { finishPhaseWork, moveOn, newShortCourse, newThirteenWeekCourse, passPhase, phaseQuiz, reflection, shortCourseAtReview, WEEK_ONE_SATURDAY } from "./flows";
+import { finishPhaseWork, moveOn, withPhases, newShortCourse, newThirteenWeekCourse, passPhase, phaseQuiz, reflection, shortCourseAtReview, WEEK_ONE_SATURDAY } from "./flows";
 import { check, done, lastOf, plannedLearner, setClock, stepsOf, upcoming, useSandbox, work, workos } from "./harness";
 
 useSandbox();
@@ -187,8 +187,7 @@ describe("reviews", () => {
 
   check(["R3.1", "AT7"], "a newly expanded phase ends in its review even when the expansion left it out", async () => {
     const { learner, goalId } = await plannedLearner();
-    const input = shortCourse(goalId);
-    const course: Course = await learner.must("createCourse", input);
+    const course = withPhases(await learner.must("createCourse", shortCourse(goalId)), 3);
     setClock(`${WEEK_ONE_SATURDAY}T18:00:00Z`);
     await moveOn(learner, course, course.phases[0], ["Fake gap"]);
     const expanded: Course = await learner.must("expandPhase", { course_id: course.id, phase_id: course.phases[2].id, steps: weeksOfSteps(1, [TOPICS[2]], 400) });

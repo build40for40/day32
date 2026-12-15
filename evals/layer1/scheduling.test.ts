@@ -1,6 +1,7 @@
 import { describe, expect } from "vitest";
 import type { Course, Step } from "../../workers/mcp/src/contract";
 import { HORIZON_END, SCHEDULE, START, study, thirteenWeekCourse } from "./courses";
+import { newThirteenWeekCourse } from "./flows";
 import { addDays, check, COMMITMENTS, done, Learner, plannedLearner, setClock, TODAY, upcoming, useSandbox, weekdayOf } from "./harness";
 
 useSandbox();
@@ -15,8 +16,7 @@ const weekOf = (date: string) => Math.floor((Date.parse(date) - Date.parse(START
 
 /** A 13-week course with its first two sessions logged on 21 and 22 December, seen from the evening of the 22nd. */
 async function courseWithTwoDone(): Promise<{ learner: Learner; course: Course }> {
-  const { learner, goalId } = await plannedLearner();
-  const created = await learner.must("createCourse", thirteenWeekCourse(goalId));
+  const { learner, course: created } = await newThirteenWeekCourse();
   setClock("2026-12-22T18:00:00Z");
   const [first, second] = upcoming(created);
   await learner.must("logSession", { course_id: created.id, step_id: first.id, date: "2026-12-21", kind: "study", minutes: 30, summary: "Fake first session" });
