@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Course } from "../contract";
-import { FAKE_COURSE, seedCourseSql, withSql } from "../testing";
+import { FAKE_COURSE, seedCourseSql, seedPhasedCourseSql, withSql } from "../testing";
 import { getCheck, recordCheck } from "./checks";
 import { createCourse, getCourse } from "./courses";
 
@@ -32,5 +32,19 @@ describe("recordCheck", () => {
     });
     expect(result.none).toMatchObject({ error: "course_not_found" });
     expect(result.foreign).toMatchObject({ error: "topic_not_found" });
+  });
+});
+
+describe("recordCheck with a phase", () => {
+  it("saves the phase a review quiz belongs to and refuses a phase from nowhere", async () => {
+    const result = await withSql((sql) => {
+      const { course } = seedPhasedCourseSql(sql, NOW);
+      const results = [{ topic_id: course.topics[0].id, asked: 5, right: 4, skipped: 0, hints: 0 }];
+      const check = recordCheck(sql, { kind: "quiz", phase_id: course.phases[0].id, results }, NOW);
+      return { course, check, read: "id" in check ? getCheck(sql, check.id) : null, unknown: recordCheck(sql, { kind: "quiz", phase_id: "ph_fake000000", results }, NOW) };
+    });
+    expect(result.check).toMatchObject({ kind: "quiz", phase_id: result.course.phases[0].id });
+    expect(result.read).toEqual(result.check);
+    expect(result.unknown).toMatchObject({ error: "invalid_input" });
   });
 });
