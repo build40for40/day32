@@ -12,7 +12,7 @@
     "layer2:dry": "node harness/cli.ts --dry-run",
     "layer2:calibrate": "node judge/calibrate.ts",
     "test": "vitest run --config harness/vitest.unit.config.ts",
-    "typecheck": "tsc --noEmit -p layer1/tsconfig.json && tsc -p harness/tsconfig.json"
+    "typecheck": "node ../workers/mcp/scripts/build-screen.mjs && tsc --noEmit -p layer1/tsconfig.json && tsc -p harness/tsconfig.json"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.4.0",
