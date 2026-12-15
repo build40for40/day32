@@ -17,7 +17,7 @@ describe("METHODS", () => {
 describe("API_TYPES", () => {
   it("declares every method on brain, once, with its input type and no duplicated field descriptions", () => {
     expect(API_TYPES).toContain("declare const brain: {");
-    expect(Object.values(API_NAMES)).toHaveLength(18);
+    expect(Object.values(API_NAMES)).toHaveLength(21);
     for (const name of Object.values(API_NAMES)) expect(API_TYPES.split(`\t${name}: (input: `)).toHaveLength(2);
     expect(API_TYPES).not.toMatch(/@param|Output|codemode/);
   });

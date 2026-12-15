@@ -34,7 +34,7 @@ describe("the server's wording", () => {
   it("uses the final names", () => {
     expect(CONNECTOR_NAME).toBe("Pearl");
     expect(Object.values(TOOL_NAMES)).toEqual(["open_pearl", "get_course", "get_history", "get_style", "recall", "read_wiki", "show_course", "execute"]);
-    expect(Object.values(SCREEN_TOOL_NAMES)).toEqual(["screen_refresh", "screen_confirm_dream", "screen_dismiss_dream"]);
+    expect(Object.values(SCREEN_TOOL_NAMES)).toEqual(["screen_refresh", "screen_confirm_dream", "screen_dismiss_dream", "screen_start_lesson", "screen_save_notes"]);
     expect(Object.keys(API_NAMES)).toEqual(Object.values(API_NAMES));
     expect(Object.values(API_NAMES)).toEqual([
       "recall",
@@ -49,6 +49,9 @@ describe("the server's wording", () => {
       "closePhase",
       "setLevel",
       "logSession",
+      "startLesson",
+      "getLesson",
+      "updateLesson",
       "recordCheck",
       "reflect",
       "confirmDream",
@@ -81,7 +84,7 @@ describe("the server's wording", () => {
       get_style: ["id"],
       recall: ["query"],
       read_wiki: ["path"],
-      show_course: ["course_id"],
+      show_course: ["course_id", "lesson_id"],
       execute: ["code"],
     });
   });
@@ -98,7 +101,7 @@ describe("the server's wording", () => {
     expect(SCREEN_TOOLS.map((t) => t.name)).toEqual(Object.values(SCREEN_TOOL_NAMES));
     const [refresh, confirm, dismiss] = SCREEN_TOOLS;
     expect(refresh!.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
-    expect(Object.keys(refresh!.inputs)).toEqual(["course_id"]);
+    expect(Object.keys(refresh!.inputs)).toEqual(["course_id", "lesson_id"]);
     for (const tool of [confirm!, dismiss!]) {
       expect(tool.annotations).toEqual({ readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false });
       expect(Object.keys(tool.inputs)).toEqual(["dream_id", "change_ids", "course_id"]);

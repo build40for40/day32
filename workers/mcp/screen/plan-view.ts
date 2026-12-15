@@ -165,7 +165,7 @@ export function renderTrack(course: Course, today: string): string {
   });
   const where = week < 1 ? `Starts ${shortDay(course.start_date)}` : week > weeks ? `Past week ${weeks}` : `Week ${week} of ${weeks}`;
   const end = course.target_end_date ? `, ending ${shortDay(course.target_end_date)}` : "";
-  return `<p class="label">${h(where)}${h(end)}</p><div class="track" aria-hidden="true">${segments.join("")}</div>`;
+  return `<p class="label">${h(where)}${h(end)}</p><div class="phase-track" aria-hidden="true">${segments.join("")}</div>`;
 }
 
 /** The next 7 days, each with its sessions. */
@@ -182,7 +182,7 @@ export function renderWeek(week: WeekDay[], today: string): string {
 }
 
 /** Today's session laid open, or why there isn't one yet. */
-export function renderTodayStep(course: Course, step: Step | null, today: string, nowTag: boolean): string {
+export function renderTodayStep(course: Course, step: Step | null, today: string, nowTag: boolean, action = ""): string {
   if (!step) {
     const phase = currentPhase(course);
     if (!phase?.planned) return "";
@@ -195,5 +195,5 @@ export function renderTodayStep(course: Course, step: Step | null, today: string
     review,
     renderSessionBody(step),
   ];
-  return `<section aria-labelledby="today-h"><h2 id="today-h">Today</h2><div class="exercise">${lines.join("")}</div></section>`;
+  return `<section aria-labelledby="today-h"><h2 id="today-h">Today</h2><div class="exercise">${lines.join("")}${action}</div></section>`;
 }

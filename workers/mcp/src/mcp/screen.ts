@@ -2,7 +2,7 @@ import { RESOURCE_MIME_TYPE, RESOURCE_URI_META_KEY } from "@modelcontextprotocol
 import type { McpServer } from "@modelcontextprotocol/server";
 import { CONNECTOR_NAME, SCREEN_TOOL_NAMES, SCREEN_TOOLS, SHOW_COURSE_TOOL, type ToolWording } from "@day32/instructions";
 import type { z } from "zod";
-import { isBrainError, screenDreamInput, screenRefreshInput, showCourseInput, type BrainError, type DreamDecision, type ScreenState, type ToolReply } from "../contract";
+import { isBrainError, saveNotesInput, startLessonInput, screenDreamInput, screenRefreshInput, showCourseInput, type BrainError, type DreamDecision, type Lesson, type ScreenState, type ToolReply } from "../contract";
 import type { Brain } from "../brain";
 import { currentPhase, isExpanded } from "../learning/plan";
 import { phaseLabel, renderPhaseLine, renderStep } from "../learning/render";
@@ -40,6 +40,9 @@ export function renderScreen(state: ScreenState): string {
   } else {
     lines.push("There's no course yet, so it invites the learner to plan one.");
   }
+  for (const page of state.lessons ?? []) {
+    lines.push(`Lesson ${page.id} for step ${page.step_id}: ${page.title} (${page.finished_at ? "finished" : "in progress"}, revision ${page.revision})${state.lesson_id === page.id ? " [open]" : ""}`);
+  }
   for (const dream of state.dreams) {
     const pending = dream.changes.filter((change) => change.state === "pending").map((change) => change.id);
     lines.push(`Dream ${dream.id} waits for the learner with ${pending.length} pending change${pending.length === 1 ? "" : "s"} (${pending.join(", ")}). They accept or dismiss each on the screen.`);
@@ -47,14 +50,18 @@ export function renderScreen(state: ScreenState): string {
   return lines.join("\n");
 }
 
-async function screenReply(brain: Brain, courseId?: string): Promise<ToolReply | BrainError> {
-  const state = await brain.screen(courseId);
+async function screenReply(brain: Brain, courseId?: string, lessonId?: string): Promise<ToolReply | BrainError> {
+  const state = await brain.screen(courseId, lessonId);
   return isBrainError(state) ? state : { text: renderScreen(state), data: state };
 }
 
 /** Every decision returns the redrawn screen, so the page shows what was saved. */
 async function afterDecision(brain: Brain, decision: DreamDecision | BrainError, courseId?: string): Promise<ToolReply | BrainError> {
   return isBrainError(decision) ? decision : screenReply(brain, courseId);
+}
+
+async function afterEdit(brain: Brain, page: Lesson | BrainError): Promise<ToolReply | BrainError> {
+  return isBrainError(page) ? page : screenReply(brain, page.course_id, page.id);
 }
 
 const screenTool = (name: string) => SCREEN_TOOLS.find((tool) => tool.name === name)!;
@@ -67,8 +74,10 @@ export function registerScreen(server: McpServer, register: Register): void {
     async () => ({ contents: [{ uri: SCREEN_URI, mimeType: RESOURCE_MIME_TYPE, text: SCREEN_HTML, _meta: { ui: SCREEN_UI } }] }),
   );
 
-  register(SHOW_COURSE_TOOL, showCourseInput, (brain, { course_id }) => screenReply(brain, course_id), SCREEN_TOOL_META);
-  register(screenTool(SCREEN_TOOL_NAMES.refresh), screenRefreshInput, (brain, { course_id }) => screenReply(brain, course_id), APP_ONLY_META);
+  register(SHOW_COURSE_TOOL, showCourseInput, (brain, { course_id, lesson_id }) => screenReply(brain, course_id, lesson_id), SCREEN_TOOL_META);
+  register(screenTool(SCREEN_TOOL_NAMES.refresh), screenRefreshInput, (brain, { course_id, lesson_id }) => screenReply(brain, course_id, lesson_id), APP_ONLY_META);
+  register(screenTool(SCREEN_TOOL_NAMES.startLesson), startLessonInput, async (brain, input) => afterEdit(brain, await brain.startLesson(input)), APP_ONLY_META);
+  register(screenTool(SCREEN_TOOL_NAMES.saveNotes), saveNotesInput, async (brain, input) => afterEdit(brain, await brain.saveNotes(input)), APP_ONLY_META);
   register(
     screenTool(SCREEN_TOOL_NAMES.confirmDream),
     screenDreamInput,

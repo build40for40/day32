@@ -72,7 +72,7 @@ describe("the course screen", () => {
     const meta = (name: string) => tools.find((tool: { name: string }) => tool.name === name)?._meta;
     expect(meta("show_course")).toEqual(SCREEN_TOOL_META);
     expect(SCREEN_TOOL_META).toEqual({ ui: { resourceUri: SCREEN_URI }, "ui/resourceUri": SCREEN_URI });
-    expect(Object.values(SCREEN_TOOL_NAMES)).toEqual(["screen_refresh", "screen_confirm_dream", "screen_dismiss_dream"]);
+    expect(Object.values(SCREEN_TOOL_NAMES)).toEqual(["screen_refresh", "screen_confirm_dream", "screen_dismiss_dream", "screen_start_lesson", "screen_save_notes"]);
     for (const name of Object.values(SCREEN_TOOL_NAMES)) expect(meta(name)).toEqual({ ui: { visibility: ["app"] } });
     expect(meta("recall")).toBeUndefined();
   });
@@ -107,6 +107,52 @@ describe("the course screen", () => {
 
     expect((await callTool(token, SCREEN_TOOL_NAMES.refresh, { course_id: course.id })).data).toEqual(shown.data);
     expect((await callTool(token, "show_course", { course_id: "co_aaaaaaaaaa" })).isError).toBe(true);
+  });
+
+  it("shares a lesson across the app and Pearl, preserving learner edits through close and reopen", async () => {
+    const sub = fakeUser();
+    const token = await signInToMcp(sub, workos);
+    const { course } = await seedCourse(sub);
+    const step = course.steps[0]!;
+    const start = { course_id: course.id, step_id: step.id };
+    const opened = await callTool(token, SCREEN_TOOL_NAMES.startLesson, start);
+    expect(opened.isError, opened.text).toBe(false);
+    const id = opened.data.lesson_id;
+    const run = async (code: string) => {
+      const result = await callTool(token, "execute", { code: `async () => { ${code} }` });
+      expect(result.isError, result.text).toBe(false);
+      return JSON.parse(result.text);
+    };
+    const page = await run(`return await brain.startLesson(${JSON.stringify(start)});`);
+    expect(page.id).toBe(id);
+    const notes = { id, revision: page.revision, learner_notes: "  Look at this leaf.\n" };
+    const saved = await callTool(token, SCREEN_TOOL_NAMES.saveNotes, notes);
+    expect(saved.isError, saved.text).toBe(false);
+    const stale = await callTool(token, "execute", {
+      code: `async () => brain.updateLesson({ id: "${id}", revision: ${page.revision}, content: "Stale" })`,
+    });
+    expect(stale.isError).toBe(true);
+    const updated = await run(`
+      const latest = await brain.getLesson({id:"${id}"});
+      return await brain.updateLesson({id:latest.id,revision:latest.revision,content:"Observe the edges."});
+    `);
+    const target = { ...start, lesson_id: id };
+    const refresh = await callTool(token, SCREEN_TOOL_NAMES.refresh, target);
+    expect(refresh.data.lessons).toMatchObject([{ id, learner_notes: notes.learner_notes, content: "Observe the edges." }]);
+    await run(`
+      await brain.logSession({course_id:"${course.id}",step_id:"${step.id}",kind:"study",minutes:20,summary:"Compared leaf shapes."});
+      return await brain.updateLesson({id:"${id}",revision:${updated.revision},summary:"Next, sort leaves."});
+    `);
+    const fresh = await signInToMcp(sub, workos);
+    const master = await callTool(fresh, "show_course", { course_id: course.id });
+    expect(master.data.today_step.id).toBe(course.steps[1]!.id);
+    expect(master.data.lessons).toMatchObject([{ id, finished_at: expect.any(String) }]);
+    expect(JSON.stringify(master.data)).not.toContain("Look at this leaf.");
+    const reopened = await callTool(fresh, "show_course", { lesson_id: id });
+    expect(reopened.data.lessons).toMatchObject([{ id, summary: "Next, sort leaves.", learner_notes: notes.learner_notes }]);
+    const stranger = await signInToMcp(fakeUser(), workos);
+    expect((await callTool(stranger, "show_course", { lesson_id: id })).isError).toBe(true);
+    expect((await callTool(stranger, SCREEN_TOOL_NAMES.saveNotes, notes)).isError).toBe(true);
   });
 
   it("never shows another person's course", async () => {

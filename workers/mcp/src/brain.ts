@@ -18,6 +18,10 @@ import {
   type History,
   type ImportPlanInput,
   type ImportResult,
+  type Lesson,
+  type SaveNotesInput,
+  type StartLessonInput,
+  type UpdateLessonInput,
   type LogSessionInput,
   type Page,
   type PreviewCourseInput,
@@ -50,6 +54,7 @@ import { migrateCoursesToPhases } from "./learning/migrate-phases";
 import { closePhase, expandPhase } from "./learning/phases";
 import { getProfile, setProfile } from "./learning/profile";
 import { saveReflection } from "./learning/reflections";
+import { getLesson, startLesson, updateLesson, saveNotes } from "./learning/lessons";
 import { logSession } from "./learning/sessions";
 import { setLevel } from "./learning/topics";
 import * as pages from "./memory/pages";
@@ -125,8 +130,8 @@ export class LearnerBrain extends DurableObject<Env> {
     return this.read((sql, now) => history(sql, input, now));
   }
 
-  screen(courseId?: string): ScreenState | BrainError {
-    return this.read((sql, now) => buildScreenState(sql, now, courseId));
+  screen(courseId?: string, lessonId?: string): ScreenState | BrainError {
+    return this.read((sql, now) => buildScreenState(sql, now, courseId, lessonId));
   }
 
   recall(query: string): RecallHit[] {
@@ -171,6 +176,22 @@ export class LearnerBrain extends DurableObject<Env> {
 
   setLevel(input: SetLevelInput): Topic | BrainError {
     return this.write((sql, now) => setLevel(sql, input, now));
+  }
+
+  getLesson(id: string): Lesson | BrainError {
+    return this.read((sql) => getLesson(sql, id));
+  }
+
+  startLesson(input: StartLessonInput): Lesson | BrainError {
+    return this.write((sql, now) => startLesson(sql, input, now));
+  }
+
+  updateLesson(input: UpdateLessonInput): Lesson | BrainError {
+    return this.write((sql, now) => updateLesson(sql, input, now));
+  }
+
+  saveNotes(input: SaveNotesInput): Lesson | BrainError {
+    return this.write((sql, now) => saveNotes(sql, input, now));
   }
 
   logSession(input: LogSessionInput): Session | BrainError {

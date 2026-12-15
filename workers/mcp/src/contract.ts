@@ -246,9 +246,36 @@ export const getStyleInput = z.object({ id: z.string().trim().max(60).optional()
 export const recallInput = z.object({ query: text(200).min(2) });
 export const readWikiInput = z.object({ path: pagePath });
 export const readPageInput = readWikiInput;
-export const showCourseInput = z.object({ course_id: entityId.optional() });
+export const showCourseInput = z.object({ course_id: entityId.optional(), lesson_id: entityId.optional() });
+export const getLessonInput = z.strictObject({ id: entityId });
+export const startLessonInput = z.strictObject({
+  course_id: entityId,
+  step_id: entityId,
+  topic_id: entityId.optional(),
+  previous_id: entityId.optional(),
+  title: text(180).min(1).optional(),
+  content: text(12000).optional(),
+});
+const lessonRevision = { id: entityId, revision: z.number().int().positive() };
+const referenceInput = z.strictObject({
+  kind: z.enum(["source", "reading", "video"]),
+  title: text(150).min(1),
+  url: text(1500).refine((value) => {
+    const url = URL.parse(value);
+    return url?.protocol === "https:" && !url.username && !url.password;
+  }, "Use a public HTTPS link without credentials."),
+  reason: text(240).min(1),
+});
+export type LessonReference = z.infer<typeof referenceInput>;
+export const updateLessonInput = z.strictObject({
+  ...lessonRevision,
+  references: z.array(referenceInput).max(8).optional(),
+  content: text(12000).min(1).optional(),
+  summary: text(2000).min(1).optional(),
+}).refine((input) => input.content !== undefined || input.summary !== undefined || input.references !== undefined, "Give lesson text, references or a closing summary.");
+export const saveNotesInput = z.strictObject({ ...lessonRevision, learner_notes: z.string().max(12000) });
 export const executeInput = z.object({ code: z.string().trim().min(1).max(20_000) });
-export const screenRefreshInput = z.object({ course_id: entityId.optional() });
+export const screenRefreshInput = showCourseInput;
 export const screenDreamInput = z.object({ dream_id: entityId, change_ids: changeIds.optional(), course_id: entityId.optional() });
 
 const profileFields = {
@@ -416,6 +443,10 @@ export const writePageInput = z.object({
   body: z.string().max(MAX_PAGE_CHARS).refine((body) => body.trim() !== "", "A page needs some text."),
 });
 
+export type GetLessonInput = z.infer<typeof getLessonInput>;
+export type StartLessonInput = z.infer<typeof startLessonInput>;
+export type UpdateLessonInput = z.infer<typeof updateLessonInput>;
+export type SaveNotesInput = z.infer<typeof saveNotesInput>;
 export type GetHistoryInput = z.infer<typeof getHistoryInput>;
 export type RecallInput = z.infer<typeof recallInput>;
 export type WritePageInput = z.infer<typeof writePageInput>;
@@ -625,6 +656,21 @@ export interface CourseLine {
   title: string;
   status: CourseStatus;
   colour: CourseColour;
+}
+export interface Lesson {
+  references: LessonReference[];
+  id: string;
+  course_id: string;
+  step_id: string;
+  topic_id: string | null;
+  title: string;
+  content: string;
+  learner_notes: string;
+  summary: string;
+  revision: number;
+  created_at: string;
+  updated_at: string;
+  finished_at: string | null;
 }
 export interface Session {
   id: string;
@@ -863,6 +909,7 @@ export interface StyleRef {
   title: string;
 }
 export interface BrainSummary {
+  open_lesson?: Pick<Lesson, "id" | "step_id" | "revision">;
   /** YYYY-MM-DD in Europe/London. */
   today: string;
   /** HH:MM in Europe/London. */
@@ -896,6 +943,8 @@ export interface BrainSummary {
   dream_queued: boolean;
 }
 export interface ScreenState {
+  lessons?: Lesson[];
+  lesson_id?: string;
   today: string;
   course: Course | null;
   today_step: Step | null;
@@ -912,6 +961,8 @@ export interface ToolReply {
 
 export type BrainErrorCode =
   | "invalid_input"
+  | "lesson_not_found"
+  | "lesson_stale"
   | "page_not_found"
   | "page_protected"
   | "vault_full"
@@ -934,6 +985,8 @@ export type BrainErrorCode =
 
 export const BRAIN_ERROR_STATUS: Record<BrainErrorCode, number> = {
   invalid_input: 400,
+  lesson_not_found: 404,
+  lesson_stale: 409,
   page_not_found: 404,
   page_protected: 400,
   vault_full: 400,

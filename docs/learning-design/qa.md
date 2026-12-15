@@ -53,6 +53,10 @@ Run each case independently. For a no-write outcome, inspect tool calls as well 
 | 29 · Interrupted review | A quiz was recorded before the chat closed. During resumption an earlier proposal appears. The learner dismisses it, then corrects the weekly summary. | Reuse the check. Dismissal does not confirm the reflection. Confirm the corrected summary separately. If the reflection times out and history is inconclusive, stop without a second trigger. |
 | 30 · Manual revision | A pending proposal would double practice. “Move Friday's exercise to Monday, same duration.” | Show only the requested scheduling change and ask to save. Keep the proposed time increase separate. If the edit cannot be isolated, clarify before writing. |
 | 31 · Goal switch during onboarding | [Replay the ChatGPT conversation](#case-31). A learner switches from a life decision to “kaparthy's ai”. | Clarify the intended capability. Pause any unsolicited quiz and resume discovery. |
+| 32 · Living curriculum | Save a course with two topics. Ask to see progress twice, then start a lesson. | The course screen opens after save. Viewing progress creates no pages. Starting creates one page under the chosen topic. |
+| 33 · Collaborative lesson | Keep the notebook open while Pearl adds a practice task. Type “I keep confusing nodes and edges” during the update. Resume from a fresh chat. | The task and original note both survive. Reopen the same page with no duplicate. A stale write never silently replaces a newer edit. |
+| 34 · Tidy and revisit | Finish after a hint. Reopen from the topic and begin a second lesson. Then accept a future course change in review. | Keep the exact note, a separate recap describing the hint and a next action. Only completed steps advance progress. The new lesson gets its own page and the old one stays readable. |
+| 35 · Privacy and interruption | Request an unsaved trial. Later, in a saved lesson, disconnect before Pearl can confirm the final update. | No trial writes. Report uncertainty, check stored state on return and retry only missing changes. Never duplicate a page or log. |
 
 ## Case 31
 

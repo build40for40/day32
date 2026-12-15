@@ -120,6 +120,25 @@ const migrations: string[] = [
   CREATE INDEX dreams_status ON dreams (status, created_at);
   `,
   `
+  CREATE TABLE lessons (
+    id TEXT PRIMARY KEY,
+    course_id TEXT NOT NULL,
+    step_id TEXT NOT NULL,
+    topic_id TEXT,
+    previous_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    learner_notes TEXT NOT NULL DEFAULT '',
+    summary TEXT NOT NULL DEFAULT '',
+    revision INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    finished_at TEXT,
+    UNIQUE(course_id, step_id, previous_id)
+  );
+  `,
+  `ALTER TABLE lessons ADD COLUMN resources TEXT NOT NULL DEFAULT '[]';`,
+  `
   ALTER TABLE courses ADD COLUMN phases TEXT NOT NULL DEFAULT '[]';
   ALTER TABLE courses ADD COLUMN start_date TEXT;
   ALTER TABLE courses ADD COLUMN target_end_date TEXT;
@@ -133,7 +152,7 @@ export const SCHEMA_VERSION = migrations.length;
 /** The version whose recall index covers every source: a database that started below it needs the index backfilled. */
 export const RECALL_INDEX_VERSION = 1;
 /** The version that gives courses phases: a database that started below it has its courses moved into phases once. */
-export const PHASES_VERSION = 3;
+export const PHASES_VERSION = 5;
 
 /** Applies pending migrations, up to `to`, and returns the version the database started at. */
 export function migrate(sql: SqlStorage, now: string, to = migrations.length): number {
