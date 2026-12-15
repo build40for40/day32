@@ -80,7 +80,7 @@ export function currentValue(sql: SqlStorage, { area, target, field }: Pick<Prop
       const course = target ? getCourse(sql, target) : null;
       if (!course) return undefined;
       if (field === "new_topic") return null;
-      if (field === "steps") return course.steps.filter((s) => s.done_on === null);
+      if (field === "steps") return course.steps.filter((s) => s.done_on === null).map(({ scheduled_date: _, ...step }) => step);
       return course[field as Exclude<keyof typeof DREAM_FIELDS.course, "new_topic" | "steps">];
     }
     case "topic": {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Session } from "../contract";
-import { withSql, seedCourseSql } from "../testing";
+import { seedCourseSql, seedPhasedCourseSql, withSql } from "../testing";
 import { getCourse, todayStep } from "./courses";
 import { listSessions, logSession } from "./sessions";
 
@@ -56,5 +56,34 @@ describe("logSession", () => {
     expect(result.step).toMatchObject({ error: "step_not_found" });
     expect(result.topic).toMatchObject({ error: "topic_not_found" });
     expect(result.past).toMatchObject({ date: "2026-12-14" });
+  });
+});
+
+describe("logSession in a phased course", () => {
+  const MONDAY = new Date("2026-12-14T09:00:00Z");
+
+  it("refuses a review step and a step in a locked phase, and dates the steps after a logged one again", async () => {
+    const result = await withSql((sql) => {
+      const { course } = seedPhasedCourseSql(sql, MONDAY);
+      const review = course.steps.find((s) => s.id === course.phases[0].review_step_id)!;
+      const locked = course.steps.find((s) => s.phase_id === course.phases[1].id)!;
+      const base = { kind: "study" as const, minutes: 30, summary: "Fake summary" };
+      return {
+        course,
+        review: logSession(sql, { ...base, step_id: review.id }, MONDAY),
+        locked: logSession(sql, { ...base, step_id: locked.id }, MONDAY),
+        logged: logSession(sql, { ...base, step_id: course.steps[1].id }, MONDAY),
+        after: getCourse(sql, course.id)!,
+      };
+    });
+    expect(result.review).toMatchObject({ error: "invalid_input" });
+    expect((result.review as { message: string }).message).toContain("brain.closePhase");
+    expect(result.locked).toMatchObject({ error: "phase_locked" });
+    expect(result.logged).toMatchObject({ step_id: result.course.steps[1].id });
+    expect(result.after.steps.map((s) => [s.title, s.done_on, s.scheduled_date]).slice(0, 3)).toEqual([
+      ["Sort fake leaves by shape", "2026-12-14", "2026-12-15"],
+      ["Read about fake leaf shapes", null, "2026-12-15"],
+      ["Review: Fake leaves", null, "2026-12-16"],
+    ]);
   });
 });

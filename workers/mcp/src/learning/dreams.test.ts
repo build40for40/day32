@@ -1,10 +1,11 @@
 import { runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import type { LearnerBrain } from "../brain";
-import { isBrainError, type BrainError, type Course, type DreamDecision, type Goal, type ProposedChange } from "../contract";
+import { z } from "zod";
+import { isBrainError, stepInput, type BrainError, type Course, type DreamDecision, type Goal, type ProposedChange } from "../contract";
 import { rememberedLines } from "../memory/remember";
-import { fakeUser, seedCourseSql, stubFor } from "../testing";
-import { getCourse, updateCourse } from "./courses";
+import { FAKE_PHASED_COURSE, FAKE_STUDY_TIME, fakeUser, seedCourseSql, stubFor } from "../testing";
+import { createCourse, getCourse, updateCourse } from "./courses";
 import { confirmDream, currentValue, dismissDream, DreamRollback, failDream, getDream, pendingDreams, queueDream, saveProposal } from "./dreams";
 import { getGoal } from "./goals";
 import { getProfile, setProfile } from "./profile";
@@ -44,6 +45,11 @@ function confirmIn(seeded: Seeded, changeIds?: string[]): DreamDecision | BrainE
     throw e;
   }
 }
+
+const must = <T>(value: T | BrainError): T => {
+  if (isBrainError(value)) throw new Error(value.message);
+  return value;
+};
 
 const change = (area: ProposedChange["area"], target: string | null, field: string, proposed: unknown): ProposedChange => ({ area, target, field, proposed, reason: `Fake reason for ${field}`, evidence: "Fake evidence" });
 
@@ -154,6 +160,30 @@ describe("confirmDream", () => {
     expect(result.level).toBe("Fake beginner");
     expect(result.dream?.changes.map((c) => c.state)).toEqual(["pending", "pending"]);
     expect(result.course?.milestones).toMatchObject([{ title: "Fake leaf shapes known", done: true }]);
+  });
+
+  it("applies phase-tagged upcoming steps through updateCourse, which refuses to drop a review and dates them again", async () => {
+    const result = await inDream((seeded) => {
+      setProfile(seeded.sql, { study: FAKE_STUDY_TIME }, NOW);
+      const phased = must(createCourse(seeded.sql, { ...FAKE_PHASED_COURSE, goal_id: seeded.goal.id }, NOW));
+      const upcoming = z.array(stepInput).parse(currentValue(seeded.sql, { area: "course", target: phased.id, field: "steps" }));
+      const first = phased.phases[0].id;
+      const added = [...upcoming.filter((s) => s.phase_id === first && s.kind !== "review"), { title: "Fake extra leaf drill", kind: "study" as const, minutes: 30, phase_id: first }, ...upcoming.filter((s) => s.phase_id !== first || s.kind === "review")];
+      const dropped = upcoming.filter((s) => s.id !== phased.phases[1].review_step_id);
+      propose(seeded, [change("course", phased.id, "steps", added), change("course", phased.id, "steps", dropped)]);
+      const refused = confirmIn(seeded, ["c2"]);
+      return { phased, refused, applied: confirmIn(seeded, ["c1"]), after: getCourse(seeded.sql, phased.id)! };
+    });
+    expect(result.applied).toMatchObject({ applied: ["c1"] });
+    const first = result.after.steps.filter((s) => s.phase_id === result.phased.phases[0].id);
+    expect(first.map((s) => [s.title, s.scheduled_date])).toEqual([
+      ["Read about fake leaf shapes", "2026-12-15"],
+      ["Sort fake leaves by shape", "2026-12-16"],
+      ["Fake extra leaf drill", "2026-12-17"],
+      ["Review: Fake leaves", "2026-12-18"],
+    ]);
+    expect(first[0]).toMatchObject({ id: result.phased.steps[0].id, resources: result.phased.steps[0].resources });
+    expect(result.refused).toMatchObject({ error: "review_required" });
   });
 
   it("refuses an unknown dream or change, and a dream already decided", async () => {

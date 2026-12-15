@@ -1,6 +1,7 @@
 import { DEFAULT_STYLE_ID } from "@day32/instructions";
 import type { Commitment, Goal, Profile, SetProfileInput } from "../contract";
 import { rebuildLinks, writeFile } from "../memory/vault";
+import { rescheduleActiveCourses } from "./courses";
 import { listGoals } from "./goals";
 import { definedKeys, fromJson, toJson, type Row } from "./json";
 
@@ -26,7 +27,7 @@ export function getProfile(sql: SqlStorage): Profile | null {
 /** The saved profile, or the one a first setProfile starts from. */
 export const profileOrDefault = (sql: SqlStorage): Omit<Profile, "updated_at"> => getProfile(sql) ?? EMPTY_PROFILE;
 
-/** Given keys replace what's saved, arrays whole, and a null commitment clears it. */
+/** Given keys replace what's saved, arrays whole, and a null commitment clears it. New study or practice time dates every active course again. */
 export function setProfile(sql: SqlStorage, input: SetProfileInput, now: Date): Profile {
   const next: Profile = { ...profileOrDefault(sql), ...definedKeys(input), updated_at: now.toISOString() } as Profile;
   sql.exec(
@@ -43,6 +44,7 @@ export function setProfile(sql: SqlStorage, input: SetProfileInput, now: Date): 
     next.updated_at,
   );
   writeLearnerPage(sql, now);
+  if (input.study !== undefined || input.practice !== undefined) rescheduleActiveCourses(sql, now);
   return next;
 }
 
