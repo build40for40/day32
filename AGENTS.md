@@ -1,4 +1,4 @@
-# Day 32
+# Pearl (Day 32)
 
 Day 32 of 40 for 40, built live on Twitch on Tuesday 15 December 2026. The problem is "Unclear problem submission", from Shahnawaz. Work is tracked on the Superthread `day32` board.
 
@@ -64,7 +64,6 @@ From the Superthread page "Day 32 - plan & brief" (page 241).
 - **Open questions:**
   - Whether onboarding always needs an explicit end state (`y`) or can start with an assessment (like Brain Age).
   - Whether to design courses from scratch or recommend existing courses alongside custom modules.
-  - App name (still `day32` until named).
 - **Stretch goals:**
   - WhatsApp channel alongside the MCP.
   - Meta-learning engine that rates learning speed and automatically switches teaching methods.
@@ -99,6 +98,8 @@ These describe responsibilities. The tool names and memory tables are now under 
 - **Learning log** keeps dated attempts, feedback, reflections and the next review point. Save only details relevant to learning.
 
 ## Decided
+
+- **Name (15 December 2026):** Pearl. It starts with something that bothers you and, layer by layer, becomes something worth keeping. How to write and use it is under `name` in `brand/brand.json`. The repo, Workers, URLs, package names and tool names still say `day32` until they're renamed together.
 
 - **Scope:** General-purpose learning across personal, professional and other interests. Earning £10k more is one example.
 

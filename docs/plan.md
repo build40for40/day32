@@ -132,7 +132,7 @@ Some generic pieces were left out too, because nothing here needs them yet:
 
 Places left empty for a product decision:
 
-- **App name and host:** `MCP_RESOURCE` (`day32.build40for40.com`), the connector name ("Day 32") and the skill name (`day32`) are placeholders. There's no `build40for40.com/<app>/` alias in `hosts.ts`.
+- **Host and identifiers:** the app is called Pearl, but `MCP_RESOURCE` (`day32.build40for40.com`), the connector name ("Day 32") and the skill name (`day32`) are placeholders. There's no `build40for40.com/<app>/` alias in `hosts.ts`.
 - **Deploying `day32-mcp`:** CI doesn't deploy it yet. The `OAUTH_KV` namespace and the WorkOS redirect and logout URIs for `day32.build40for40.com` and `localhost:8787` exist. What's left (the final name, the custom domain route and the deploy step) is in [architecture.md](architecture.md).
 - **Learning memory:** the schema has only the vault, versions, links and FTS tables. `src/memory/documents.ts` is where new recall sources plug in, and a recall hit's `source` is only `"page"`. Where `remember` writes (`MEMORY.md`, `## Remembered`) is a mechanical port of Day 24's, and the team may restructure it.
 - **Tools and wording:** five placeholder tools, four `brain.*` methods and one screen tool. The guide, server instructions and skill only describe mechanics. Keeping `NEVER_STORE`, the list of what never to save, is a safety call for the team to confirm.
@@ -147,4 +147,3 @@ Copied from `AGENTS.md`:
 
 - Whether onboarding always needs an explicit end state (`y`) or can start with an assessment (like Brain Age).
 - Whether to design courses from scratch or recommend existing courses alongside custom modules.
-- App name (still `day32` until named).
