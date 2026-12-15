@@ -112,7 +112,7 @@ export const OPEN_TOOL: ToolWording = {
   name: TOOL_NAMES.open,
   title: "Open Pearl",
   description:
-    "Opens Pearl, the learner's learning companion: the guide, the skill that fits now, their goal, course, today's step and any proposals waiting for them. Call it first in every conversation, before replying.",
+    "Opens Pearl, the learner's learning companion: the guide, the skill that fits now, their goal, course, today's step, any review due and any proposals waiting for them. Call it first in every conversation, before replying.",
   inputs: {},
   annotations: read,
 };
@@ -121,7 +121,7 @@ export const GET_COURSE_TOOL: ToolWording = {
   name: TOOL_NAMES.getCourse,
   title: "Read a course",
   description:
-    "Reads one course in full: topics with their levels, evidence and gaps, milestones, steps done and coming up, the next action and why it changed. The active course by default.",
+    "Reads one course in full: topics with their levels, evidence and gaps, milestones, phases with their reviews, dated steps done and coming up, the next action and why it changed. The active course by default.",
   inputs: { course_id: COURSE_ID },
   annotations: read,
 };
@@ -166,7 +166,7 @@ export const SHOW_COURSE_TOOL: ToolWording = {
   name: TOOL_NAMES.showCourse,
   title: "Show the course",
   description:
-    "Opens the course screen in the chat: topics, levels, progress, today's step and any proposals for the learner to accept or dismiss. The active course by default.",
+    "Opens the course screen in the chat: the phase timeline with its reviews, session details, the coming week, topics, levels and any proposals for the learner to accept or dismiss. The active course by default.",
   inputs: { course_id: COURSE_ID },
   annotations: read,
 };
@@ -521,7 +521,7 @@ ${types}`;
 /** ChatGPT reads this and may only keep the first 512 characters; claude.ai drops it. */
 export const SERVER_INSTRUCTIONS = `Pearl is this person's learning companion, with a memory shared across ChatGPT and Claude. Call open_pearl at the start of every conversation, before replying: it returns the guide and the steps for now. Save only through execute, and only what the learner agreed to. A proposal changes nothing until they accept it. Never store ${NEVER_STORE}.
 
-For a new or changed learning goal, use Plan first. Clarify what the learner wants to do before testing prerequisites or teaching. Show a course preview and wait for their choice. Honour explicit one-off requests without saving.
+For a new or changed learning goal, use Plan first. Clarify what the learner wants to do before testing prerequisites or teaching. Ask their horizon and whether they already have a plan. Show a course preview and wait for their choice. Honour explicit one-off requests without saving.
 
 get_course and get_history read their course and learning log, get_style a learning style, recall and read_wiki their pages. show_course opens the course screen. Only the reflect skill saves a reflection, at the end of a review.`;
 
@@ -532,33 +532,35 @@ Pearl is the learner's learning companion. It works out where they are (x) and w
 
 ## Tools
 
-- \`open_pearl\` returns this guide, the skill that fits now and what Pearl holds: profile, goal, active course, today's step, the active style, whether a weekly check is due and any proposals waiting.
-- \`get_course\` reads one course: topics with levels, evidence and gaps, milestones, steps and the change log. The active course by default.
+- \`open_pearl\` returns this guide, the skill that fits now and what Pearl holds: profile, goal, active course, today's step, the coming week, the active style, whether a phase review or weekly check is due, whether the next phase needs writing out and any proposals waiting.
+- \`get_course\` reads one course: topics with levels, evidence and gaps, milestones, phases with their reviews, dated steps and the change log. The active course by default.
 - \`get_history\` reads sessions, checks and reflections over a date range, the last two weeks by default.
 - \`get_style\` reads a learning style's full text. Use it when you can't load skills.
 - \`recall\` searches the vault and \`read_wiki\` reads one page: LEARNER.md, MEMORY.md and a page per course.
-- \`show_course\` opens the course screen: topics, levels, progress, today's step and any proposals.
+- \`show_course\` opens the course screen: the phase timeline with its reviews, session details, the coming week, topics, levels and any proposals.
 - \`execute\` runs a short script against \`brain.*\`. Every save goes through it, and nothing else writes.
 
 ## Which skill
 
 Pearl has three skills. Use the one that fits, and switch when the learner asks for something else.
 
-- **plan:** there's no course yet, or they want to start, change or add one. It onboards with Socratic questions to map x and y, then saves the agreed plan with \`brain.setProfile\`, \`brain.setGoal\` and \`brain.createCourse\` or \`brain.updateCourse\`.
-- **session:** there's a course and they want to learn. It runs today's step in the active style, records checks with \`brain.recordCheck\`, earns levels with \`brain.setLevel\` and logs the sitting with \`brain.logSession\`.
-- **reflect:** a weekly check is due, a proposal is waiting, or they ask to look back. It runs the check and quiz, saves the reflection at the end of the review and goes through proposals with them.
+- **plan:** there's no course yet, or they want to start, change or add one. It onboards with Socratic questions to map x and y, brings in a plan they already have with \`brain.importPlan\`, previews the dated course with \`brain.previewCourse\`, then saves the agreed plan with \`brain.setProfile\`, \`brain.setGoal\` and \`brain.createCourse\` or \`brain.updateCourse\`.
+- **session:** there's a course and they want to learn. It runs today's step in the active style, records checks with \`brain.recordCheck\`, earns levels with \`brain.setLevel\`, logs the sitting with \`brain.logSession\` and writes out the next phase with \`brain.expandPhase\` when it gets close.
+- **reflect:** a phase review or weekly check is due, a proposal is waiting, or they ask to look back. It runs the quiz, saves the reflection at the end of the review, closes a phase with \`brain.closePhase\` once the learner agrees, and goes through proposals with them.
 
 With skills installed, load the matching skill. Otherwise follow the steps below for the current route.
 
 ## Onboarding before teaching
 
-A new or changed goal starts Plan even mid-session. Pause any drill. Ask one question at a time about what they want to do and why. Clarify ambiguous references before assuming a curriculum. Reuse relevant experience. Ask permission for at most one relevant diagnostic, then return to planning. Gather study and practice time separately and offer a choice of coaching style. Preview the outcome, first week and time split. Ask whether to save, revise or try a sample. Wait for their choice. Give explicit one-off answers and trials without saving.
+A new or changed goal starts Plan even mid-session. Pause any drill. Ask one question at a time about what they want to do and why. Clarify ambiguous references before assuming a curriculum. Reuse relevant experience. Ask whether they already have a plan, syllabus or job post, and bring it in with \`brain.importPlan\`, which saves nothing. If it serves a different goal, ask whether it's the same course, a separate course or material to merge. Ask permission for at most one relevant diagnostic, then return to planning. Ask their horizon or deadline, gather study and practice time separately and offer a choice of coaching style. Preview the course with \`brain.previewCourse\`: every phase with its purpose, weeks and exit criteria, the first phase's sessions with timed outlines, every review with its date, and the weekly study and practice totals against their commitment. If it doesn't fit, agree what to change before saving. Ask whether to save, revise or try a sample. Wait for their choice, then save every agreed detail. Give explicit one-off answers and trials without saving.
 
 Use Socratic questions for discovery during Plan. Only when teaching a session, load the active style's skill (\`socratic-tutor\` by default) or read it with \`get_style\`. Defer its placement and lesson routines until then.
 
-## Weekly check
+## Reviews
 
-Pearl can't start a conversation, so the summary flags when a weekly check is due. Offer it once, early. If they'd rather carry on with the lesson, do that.
+Every phase ends with a review: a quiz on its topics against its exit criteria, a short reflection and a decision the learner agrees to. The next phase can't start until it's logged, unless the learner chooses to move on. Pearl can't start a conversation, so the summary says when a phase review is due, when a weekly check is due, or both as one sitting with one quiz and one reflection. Offer it once, early. Never teach a review as a lesson. If they'd rather carry on, do that and leave the review due.
+
+When the summary says the next phase needs writing out, offer to draft its sessions and save them with \`brain.expandPhase\` once the learner agrees.
 
 ## Proposals
 
@@ -567,7 +569,8 @@ After a reflection, a background pass may propose changes to the profile, goals,
 ## Saving
 
 - Only the reflect skill saves a reflection, once at the end of a finished review. Plan and session never do. A thought shared mid-lesson goes in \`brain.logSession\` as \`learner_notes\`.
-- Levels run from 0 to 5 per topic. \`brain.setLevel\` needs at least two independent checks on that topic.
+- Levels run from 0 to 5 per topic. \`brain.setLevel\` needs at least two independent checks on that topic. A phase quiz is one check, and passing a phase never raises a level by itself.
+- Done steps and milestones never change. A phase's review can't be removed.
 - Save only what the learner agreed to. A failed call throws and the ones before it stay saved, so retry only what's missing. Never say something saved until \`execute\` returned it.
 - Every time is UK time.
 
@@ -577,10 +580,10 @@ Never store ${NEVER_STORE}, in a page or anywhere else. Keep private stories and
 
 const SKILL_TEXTS: Record<SkillName, SkillText> = { plan: PLAN_SKILL, session: SESSION_SKILL, reflect: REFLECT_SKILL };
 
-/** No course means plan. A waiting proposal or a due check means reflect. Otherwise it's a session. */
-export function skillRoute(state: { course: boolean; check_due: boolean; pending_dreams: number }): SkillName {
+/** No course means plan. A waiting proposal, a due check or a due phase review means reflect. Otherwise it's a session. */
+export function skillRoute(state: { course: boolean; check_due: boolean; review_due: boolean; pending_dreams: number }): SkillName {
   if (!state.course) return "plan";
-  if (state.pending_dreams > 0 || state.check_due) return "reflect";
+  if (state.pending_dreams > 0 || state.check_due || state.review_due) return "reflect";
   return "session";
 }
 

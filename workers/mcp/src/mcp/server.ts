@@ -119,7 +119,7 @@ export function createServer(): McpServer {
 
   register(server, OPEN_TOOL, openInput, async (brain) => {
     const summary = await brain.summary();
-    const route = skillRoute({ course: summary.course !== null, check_due: summary.check_due, pending_dreams: summary.dreams.length });
+    const route = skillRoute({ course: summary.course !== null, check_due: summary.check_due, review_due: summary.review_due !== null, pending_dreams: summary.dreams.length });
     return { text: openPearlText(renderSummary(summary), route), data: { summary } };
   });
 

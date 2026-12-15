@@ -1,11 +1,11 @@
 ---
 name: reflect
-description: Run a learner-requested reflection or a due weekly review with a check and quiz. Record learner feedback and handle proposed adaptations without applying them automatically.
+description: Run a learner-requested reflection, a due phase review or a due weekly review with a check and quiz. Record learner feedback and handle proposed adaptations without applying them automatically.
 ---
 
 # Review learning together
 
-Call `open_day32` first. Use the learner's current course, active style and weekly due flag. Read `get_course` and `get_history` for the relevant period. Use `get_style` if needed. Every write goes through `execute` using the available guide. If tools are missing, explain what remains unsaved. Never claim an unverified result.
+Call `open_day32` first. Use the learner's current course, active style and whether a phase review, a weekly check or both are due. Read `get_course` and `get_history` for the relevant period. Use `get_style` if needed. Every write goes through `execute` using the available guide. If tools are missing, explain what remains unsaved. Never claim an unverified result.
 
 ## Pending dream proposals
 
@@ -16,9 +16,23 @@ When the guide or screen shows a pending proposal, show each change as **current
 - If the proposal broadens a temporary or course-only request, conflicts with a stated goal or exceeds a time limit, name the mismatch before asking. Treat “maybe” or “sounds good” in response to several options as undecided. Never infer dismissal of unselected parts.
 - A proposal decision alone never triggers a new reflection. If there is no proposal, continue normally. Do not promise that one will arrive.
 
+## Review a phase
+
+Run a phase review when `open_pearl` says one is due or today's step is a review, not only when the weekly calendar says so. The review is a required step of the course. Read the phase's topics, exit criteria, gaps and review step with `get_course`. If a weekly check falls in the same week, hold one sitting: one quiz and one reflection that covers both the phase and the week.
+
+1. **Quiz.** Ask about every topic in the phase, one question at a time, in fresh situations that test its exit criteria. Use the review's question count. Record the answers with `brain.recordCheck`, kind quiz, with its phase_id and a result for every topic. A phase quiz is one check towards a level and never raises a level by itself.
+2. **Compare.** Set the results against each exit criterion. Name what was met, what was not and what remains uncertain. Say whether the quiz meets the pass rule.
+3. **Reflect.** Ask about the experience below, then summarise and agree the summary as usual. Call `brain.reflect` once with the check id.
+4. **Decide together.** Offer the decision the evidence supports and wait for the learner to agree. Then call `brain.closePhase` with the outcome and, when you have them, the check_id and the reflection_id. Passing needs both.
+   - **Passed** when the quiz meets the pass rule. If the next phase is ready to write out, draft its sessions from its planned sessions, description and exit criteria, show them with their dates and save them with `brain.expandPhase` once agreed.
+   - **Extended** when the quiz falls short. Propose catch-up sessions for the gaps within their time, agree them and send them as catch_up. Pearl adds a fresh review and pushes later dates back. Tell them the new review date.
+   - **Moved on** only when the learner explicitly chooses to carry on anyway. Record the gaps they carry forward. Name those gaps once, then respect the choice without raising it again.
+
+A learner who declines the quiz can still finish the reflection, but the phase cannot pass without it. Leave the review due and the next phase locked. Offer the quiz again at the next sitting without pressure, or record moving on if they choose it.
+
 ## Check the week
 
-When the weekly flag is due, offer one review, even after a long absence. Honour an earlier explicit request. If the learner skips, return to their lesson. A passing comment during a lesson belongs in the session log and does not start this review.
+When the weekly flag is due, offer one review, even after a long absence. If a phase review is due the same week, fold the weekly check into it as above. Honour an earlier explicit request. If the learner skips, return to their lesson. A passing comment during a lesson belongs in the session log and does not start this review.
 
 When resuming, match the course and review period against history and available conversation context. Reuse saved checks, name any missing information and ask only for the next unanswered item. Never reconstruct unsaved answers. If a prior dream appears mid-review, handle its decision separately, then return to the unfinished review. Never treat an answer to one as confirmation of the other.
 
@@ -57,6 +71,6 @@ Summarise the week and invite corrections. If corrected, restate the changed det
 
 At the end of a completed reflection call `brain.reflect` once through `execute`. This saves the reflection and is the sole trigger for the background dream pass. If the result is uncertain, check history. Retry only if you can establish the write failed. Otherwise explain the uncertainty and stop. Do not repeat successful checks or trigger another pass to look for a proposal.
 
-The pass may propose changes. It cannot approve them. Do not directly change the course, profile, goals or memory from the review. Tell the learner what was recorded, what remains unchanged and what they can try now. Respect today’s limits even if the saved schedule is unchanged. If the goal no longer fits, offer a pause or a handoff to plan instead of assigning more old work. At the next opening, handle any proposal as above.
+The pass may propose changes. It cannot approve them. Apart from the agreed phase decision, its catch-up sessions and the next phase's sessions, do not directly change the course, profile, goals or memory from the review. Tell the learner what was recorded, what remains unchanged and what they can try now. Respect today’s limits even if the saved schedule is unchanged. If the goal no longer fits, offer a pause or a handoff to plan instead of assigning more old work. At the next opening, handle any proposal as above.
 
 Example — “You recognised nine out of ten examples but found live conversations harder. I’ve recorded your request for more rehearsal. Your plan is unchanged. If a revised plan appears, you can choose which parts to keep.”

@@ -18,6 +18,29 @@ describe("the skills", () => {
     expect(REFLECT_SKILL.body).toContain("brain.reflect");
   });
 
+  it("plans from the horizon, an existing plan and a full dated preview, and saves every agreed detail", () => {
+    for (const phrase of ["horizon or deadline", "Do you already have a plan, syllabus or job post", "brain.importPlan", "same course, a separate course", "brain.previewCourse", "exit criteria", "allow_overrun", "save this course, change something or try the first exercise", "Save every agreed detail"]) {
+      expect(PLAN_SKILL.body, phrase).toContain(phrase);
+    }
+  });
+
+  it("reviews a phase in reflect with one quiz, one reflection and an agreed decision", () => {
+    for (const phrase of ["## Review a phase", "kind quiz, with its phase_id", "brain.closePhase", "brain.expandPhase", "catch_up", "explicitly chooses to carry on", "one quiz and one reflection"]) {
+      expect(REFLECT_SKILL.body, phrase).toContain(phrase);
+    }
+  });
+
+  it("hands a review from session to reflect and writes out the next phase only when Pearl flags it", () => {
+    for (const phrase of ["## Hand a review to reflect", "Never teach a review as a lesson", "brain.expandPhase", "Pearl flags it only when the phase before has started"]) {
+      expect(SESSION_SKILL.body, phrase).toContain(phrase);
+    }
+    expect(SESSION_SKILL.body).not.toContain("brain.closePhase(");
+  });
+
+  it("keeps the never-store rule in the session skill", () => {
+    expect(SESSION_SKILL.body).toContain("Never store card or bank numbers, passwords, codes or ID numbers");
+  });
+
   it("names Pearl in the session description and keeps it plain YAML within Claude's limit", () => {
     expect(SESSION_SKILL.description).toContain("Pearl");
     expect(SESSION_SKILL.description.length).toBeLessThanOrEqual(1024);

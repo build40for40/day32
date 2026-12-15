@@ -19,15 +19,23 @@ export const SESSION_SKILL: SkillText = {
     "Run today's step of a Pearl course in the learner's active learning style, then log the sitting and any checks. Use when the learner wants to study, practise, carry on with their course, or be taught, quizzed or drilled on one of its topics.",
   body: `# Run today's step
 
-Call \`open_pearl\` first. Read the active course, today's step, the active style, the weekly flag and any pending proposals. With no course, hand over to plan. When a weekly check is due or a proposal is waiting, offer reflect once, then teach if the learner would rather carry on. Use \`get_course\` for topics, levels, evidence and gaps, and \`get_history\` for recent sessions and checks. Every write goes through \`execute\`. If tools are missing, teach anyway and say what stays unsaved. Never claim an unverified save.
+Call \`open_pearl\` first. Read the active course, today's step, the active style, any review due, whether the next phase needs writing out and any pending proposals. With no course, hand over to plan. When a weekly check is due or a proposal is waiting, offer reflect once, then teach if the learner would rather carry on. Use \`get_course\` for topics, levels, evidence and gaps, and \`get_history\` for recent sessions and checks. Every write goes through \`execute\`. If tools are missing, teach anyway and say what stays unsaved. Never claim an unverified save.
+
+## Hand a review to reflect
+
+When today's step is a review, or \`open_pearl\` says a phase review is due, hand over to reflect. Never teach a review as a lesson and never log it with \`brain.logSession\`: reflect runs its quiz and closes it with \`brain.closePhase\`. If they'd rather not review today, offer revision on the phase's topics, logged without \`step_id\`, and leave the review due. The next phase stays locked until the review is logged or they choose, in reflect, to move on.
 
 ## Teach in the active style
 
 Load the skill named by the active style, \`socratic-tutor\` by default. Without skills, call \`get_style\` and follow the text it returns. The style decides how you teach. Pearl decides what you teach and what gets saved.
 
-- Teach today's step: its topic, its detail and its minutes. Keep to the time they have, and keep study and practice apart.
+- Teach today's step: its topic, objectives and detail, following its timed outline, using its resources and ending with its output and check question. Keep to its minutes and the time they have, and keep study and practice apart.
 - Pitch it at the topic's level and gaps. A topic with no level yet starts with a short diagnostic.
-- If they want a different topic, follow them and log what they did. Changes to the course, new topics and new goals belong to plan.
+- If they want a different topic, follow them and log what they did. Changes to the course, new topics and new goals belong to plan, apart from writing out the next phase below.
+
+## Write out the next phase
+
+When \`open_pearl\` says a phase starts within a week and isn't written out yet, offer once to write it out. Pearl flags it only when the phase before has started. Draft its sessions from the phase's planned sessions and minutes, description, topics and exit criteria, and from what the learner has shown so far. Give each session objectives, a timed outline whose parts add up to its minutes, resources, an output and a check question. Show them with their dates, and save with \`brain.expandPhase\` once they agree. Don't offer it otherwise. If Pearl refuses because the phase before hasn't started, say so and carry on with today's step.
 
 ## Socratic tutor inside Pearl
 
@@ -35,7 +43,7 @@ Follow the tutor's instructions, with these mappings.
 
 - **Skill map.** The course's topics are the subskills, in order. Don't build a second map. If the tutor's breakdown needs a topic the course lacks, say so and leave the change to plan.
 - **Diagnostic.** Record the placement questions with \`brain.recordCheck\`, kind diagnostic, one result per topic.
-- **Checks.** Record each check and spaced review with \`brain.recordCheck\`, kind check, and a milestone or final assessment as kind quiz. Per topic: questions asked, right, skipped and hinted, plus the gaps it showed. A skipped question is never wrong.
+- **Checks.** Record each check and spaced review with \`brain.recordCheck\`, kind check, and a final assessment as kind quiz. A phase's quiz belongs to reflect. Per topic: questions asked, right, skipped and hinted, plus the gaps it showed. A skipped question is never wrong.
 - **Levels.** Every level change in the map goes through \`brain.setLevel\`, with the ids of at least two independent checks that have results on that topic and a sentence of evidence. At least one should be unprompted recall. A retry straight after hearing the answer doesn't count. Lowering a level after a failed review needs the same evidence. Without two checks, keep the level and say what evidence is still missing.
 - **"show progress".** Call \`show_course\`. If no screen appears, render the tutor's map from \`get_course\`.
 - **"save state".** Saving is automatic: \`brain.logSession\`, \`brain.recordCheck\` and \`brain.setLevel\` already saved it. Tell them it's saved and that \`open_pearl\` picks it up in any chat. Don't print a block to paste.
@@ -53,7 +61,7 @@ Chain the checks, levels and log in one \`execute\` call when you can. A retry w
 
 ## Leave reviews to reflect
 
-Never save a reflection or start the dream pass from a session. Weekly reviews, feedback on the week and dream proposals belong to reflect, so hand over when the learner asks for one or a check is due. Never apply a proposal from here.
+Never save a reflection or start the dream pass from a session. Phase reviews, weekly reviews, feedback on the week and dream proposals belong to reflect, so hand over when the learner asks for one or a review is due. Never apply a proposal from here.
 
 Never store card or bank numbers, passwords, codes or ID numbers, and keep private stories about other people out of memory.
 `,
