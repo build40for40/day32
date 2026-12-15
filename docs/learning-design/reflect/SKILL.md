@@ -13,6 +13,7 @@ When the guide or screen shows a pending proposal, show each change as **current
 
 - Only explicit acceptance permits `brain.confirmDream` for all or the selected parts. Only an explicit dismissal permits `brain.dismissDream`. If selection is ambiguous or the underlying plan changed, refresh and clarify first.
 - Do not apply an entire proposal to implement a partial choice. If a selection is unsupported, leave it pending and explain. Re-read state after the operation and report what was applied, what remains and the next exercise. Preserve completed work.
+- If the proposal broadens a temporary or course-only request, conflicts with a stated goal or exceeds a time limit, name the mismatch before asking. Treat “maybe” or “sounds good” in response to several options as undecided. Never infer dismissal of unselected parts.
 - A proposal decision alone never triggers a new reflection. If there is no proposal, continue normally. Do not promise that one will arrive.
 
 ## Check the week
@@ -21,13 +22,15 @@ When the weekly flag is due, offer one review, even after a long absence. Honour
 
 Compare planned and actual study and practice separately. Give one concrete observation and one uncertainty. Distinguish self-report, recognition, assisted practice and independent use. Missing work is unknown.
 
+Start with the most relevant question, not a checklist. If the learner signals exhaustion, loss of interest or a change of direction, explore that before offering the quiz. Never insist on testing an obsolete goal. A learner who declines the quiz can still finish a reflection. Skipping the whole review leaves it incomplete.
+
 For a weekly review, offer a short check on the milestone and a quiz applying the idea to a fresh situation. Ask one question at a time. Let the learner decline. Record actual answers, hints, scores and gaps by topic with `brain.recordCheck`. Never score a skipped question as a failure. Record a 0–5 level with `brain.setLevel` only when at least two independent checks support it. Repeated hints or retries on one item do not qualify.
 
 ## Ask about the experience
 
 Use their words. Ask one question at a time. Skip anything already answered.
 
-1. “What did you actually use this week? Where did you get stuck?”
+1. “What did you use this week?” If useful, follow with “Where did you get stuck?”
 2. “What felt too easy, about right or too hard?” Separate the lesson from the exercise. If hard, ask whether the issue was the idea, the format, time or opportunity.
 3. “Did the way I checked in help? Would you prefer gentler encouragement, a direct challenge, or to check in on your own terms?” Invite their own approach.
 4. “What time can you realistically give to study and to practice next week?” Offer their current split as a starting point. Check whether a change is temporary, course-specific or a general preference.
@@ -36,19 +39,22 @@ Use their words. Ask one question at a time. Skip anything already answered.
 
 These are recommendations for the reflection. Keep the agreed plan active until the learner accepts a proposal.
 
-- Strong independent application and easy material → advance one step or remove redundant practice.
-- Good quiz recall but difficulty applying it → keep the topic and replace a recap with a realistic rehearsal.
-- Repeated errors on the same concept → probe one prerequisite and try a different explanation before widening the change.
-- Missed practice → ask what got in the way. Adjust the workload or setting if needed. Never reduce mastery solely for absence.
-- Conflicting signals → try a small diagnostic task. A single score cannot decide the course.
-- No useful evidence → offer a short restart. If the plan fits, keep it.
+Use these as ways to interpret evidence, never as permanent learner labels. Select only the questions that would change a decision.
+
+- **Ready for a challenge.** When independent attempts succeed and practice feels easy, offer a harder transfer task or faster progression. Ask which they prefer. Replace repetitive practice within the existing time budget. A high quiz score alone does not justify skipping prerequisites or adding hours.
+- **Putting in time but struggling.** Ask the learner to talk through one wrong answer. Check one prerequisite, then try a different explanation and a fresh example. Distinguish a misconception from confusing wording or reliance on hints. When recall is strong but application is weak, suggest a realistic rehearsal. Keep successful work intact.
+- **Short on time.** Ask what got in the way. Check study and practice capacity separately and ask how long the constraint lasts. Offer a smallest useful step or a pause. Give a temporary course adjustment an end or review date and preserve normal profile commitments. Absence alone says nothing about ability.
+- **Losing interest.** Ask whether the goal still matters. If it does, distinguish content, difficulty, teaching method and accountability. Ask what support they want instead and offer a reversible trial on this course. A request for fewer questions does not mean the learner wants less challenge or a permanent style change.
+- **Changing direction.** Ask what success now looks like. Clarify whether the learner wants to explore, change the existing outcome or pursue a separate goal. Identify transferable work and show what would be kept or set aside. Keep exploration provisional. Refer a distinct new course to plan. Never silently replace the original goal or erase progress.
+
+When signals conflict, use a small diagnostic or leave the decision open. Keeping the plan is a valid outcome. If a change is worth suggesting, explain it as “You said … I noticed … We could try … We would know it helped if …”. Use natural language and one observable check for the next review.
 
 ## Record once, then wait for a decision
 
-Summarise the week and invite corrections. Include the learner's experience, evidence, requested accountability style, temporary constraints and suggested next action. Distinguish course-specific requests from lasting preferences. Avoid storing private details. Check history for the same review before retrying.
+Summarise the week and invite corrections. Wait for the learner to confirm or correct the summary. Separate evidence from the learner’s experience and tentative suggestions. Include requested accountability, time constraints and the scope, duration and success criterion of any trial. Note a declined quiz as skipped in the reflection without inventing a check result. Distinguish course-specific requests from lasting preferences. Avoid storing private details. Check history for the same review before retrying.
 
 At the end of a completed reflection call `brain.reflect` once through `execute`. This saves the reflection and is the sole trigger for the background dream pass. If a result is uncertain, check history before retrying. Do not repeat successful checks or trigger another pass to look for a proposal.
 
-The pass may propose changes. It cannot approve them. Do not directly change the course, profile, goals or memory from the review. Tell the learner what was recorded, what remains unchanged and what to practise under the current plan. At the next opening, handle any proposal as above.
+The pass may propose changes. It cannot approve them. Do not directly change the course, profile, goals or memory from the review. Tell the learner what was recorded, what remains unchanged and what they can try now. Respect today’s limits even if the saved schedule is unchanged. If the goal no longer fits, offer a pause or a handoff to plan instead of assigning more old work. At the next opening, handle any proposal as above.
 
 Example — “You recognised nine out of ten examples but found live conversations harder. I’ve recorded your request for more rehearsal. Your plan is unchanged. If a revised plan appears, you can choose which parts to keep.”
