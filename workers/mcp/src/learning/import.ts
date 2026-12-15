@@ -273,10 +273,12 @@ function mergePlan(course: Course, imported: PlanFields, commitments: Commitment
     offset ??= lastWeek + 1 - incoming.week_start;
     const writtenOut = phases.length <= lastWritable && work.length > 0;
     const review = own.find((step) => step.id === incoming.review_step_id)!;
+    const weeks = { start: incoming.week_start + offset, end: incoming.week_end + offset };
     const phase: Phase = {
       ...incoming,
-      week_start: incoming.week_start + offset,
-      week_end: incoming.week_end + offset,
+      week_start: weeks.start,
+      week_end: weeks.end,
+      agreed_weeks: weeks,
       status: "planned",
       milestone_id: null,
       planned: writtenOut ? incoming.planned : (incoming.planned ?? plannedOf(work)),

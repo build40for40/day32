@@ -390,6 +390,15 @@ describe("updateCourse with phases", () => {
     expect(result.overlap).toMatchObject({ error: "invalid_input" });
   });
 
+  it("makes a phase's new weeks the agreed ones, and leaves the other phases' as they were", async () => {
+    const course = await withSql((sql) => {
+      const created = must(seedThirteen(sql));
+      return must(updateCourse(sql, { id: created.id, reason: "Fake: one more week on costs", horizon_weeks: 14, phases: [{ id: created.phases[3].id, week_end: 14 }] }, MONDAY));
+    });
+    expect(course.phases.map((p) => [p.week_start, p.week_end])).toEqual([[1, 3], [4, 6], [7, 9], [10, 14]]);
+    expect(course.phases.map((p) => p.agreed_weeks)).toEqual([{ start: 1, end: 3 }, { start: 4, end: 6 }, { start: 7, end: 9 }, { start: 10, end: 14 }]);
+  });
+
   it("dates upcoming steps again when their time changes, without counting as an update", async () => {
     const result = await withSql((sql) => {
       const { course } = seedPhasedCourseSql(sql, MONDAY);

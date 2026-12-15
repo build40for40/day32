@@ -590,9 +590,11 @@ export interface Phase {
   id: string;
   title: string;
   purpose: string;
-  /** Weeks count from the course's start_date, week 1 first. */
+  /** Weeks count from the course's start_date, week 1 first. They move later while an earlier phase runs over. */
   week_start: number;
   week_end: number;
+  /** The weeks the learner agreed to, which scheduling never moves the phase before. */
+  agreed_weeks: { start: number; end: number };
   exit_criteria: string[];
   topic_ids: string[];
   milestone_id: string | null;

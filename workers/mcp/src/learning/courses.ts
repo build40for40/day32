@@ -495,8 +495,10 @@ function patchPhases(phases: Phase[], patches: readonly PhasePatch[], topics: re
     }
     if (saved && reviewLogged(saved) && (patch.steps !== undefined || patch.planned !== undefined)) return brainError("invalid_input", `"${saved.title}" is closed, so its sessions can't change.`);
     if (patch.planned !== undefined && saved && saved.planned === null && own.some(isWork)) return brainError("invalid_input", `"${saved.title}" is already written out, so it has no planned sessions. Change its steps instead.`);
+    const moved = patch.week_start !== undefined || patch.week_end !== undefined;
     const phase = normalizePhase({
       ...(saved ?? { status: "planned" }),
+      ...(moved ? { agreed_weeks: null } : {}),
       ...definedKeys({ title: patch.title, purpose: patch.purpose, week_start: patch.week_start, week_end: patch.week_end, exit_criteria: patch.exit_criteria, description: patch.description, planned: patch.planned }),
       id: saved?.id ?? newId("ph"),
       title,

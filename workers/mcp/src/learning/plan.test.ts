@@ -192,6 +192,34 @@ describe("scheduleCourse", () => {
     expect(pushed.steps.filter((s) => s.done_on === null).length).toBe(15);
   });
 
+  it("works out phase weeks from the agreed ones, so a phase pushed back by sessions logged late returns once they're in", () => {
+    const first = phase(1, 1, { status: "active" });
+    const second = phase(2, 2, { planned: { study_sessions: 4, practice_sessions: 1, minutes: 240 } });
+    const created = prepared(plan([first, second], week(first.id, 4)));
+    const saturday = "2026-12-26";
+    const [logged, ...rest] = upcoming(created).filter((s) => s.kind !== "review");
+    const behind = scheduleCourse({ ...created, steps: created.steps.map((s) => (s.id === logged.id ? { ...s, done_on: s.scheduled_date } : s)) }, FIVE_BY_30_ONE_BY_120, saturday);
+    expect(behind.phases.map((p) => [p.week_start, p.week_end])).toEqual([[1, 2], [3, 3]]);
+    const caughtUp = scheduleCourse({ ...behind, steps: behind.steps.map((s) => (rest.some((r) => r.id === s.id) ? { ...s, done_on: created.steps.find((c) => c.id === s.id)!.scheduled_date } : s)) }, FIVE_BY_30_ONE_BY_120, saturday);
+    expect(caughtUp.phases.map((p) => [p.week_start, p.week_end])).toEqual([[1, 1], [2, 2]]);
+    expect(caughtUp.phases.map((p) => p.agreed_weeks)).toEqual([{ start: 1, end: 1 }, { start: 2, end: 2 }]);
+  });
+
+  it("pushes later phases back for work done past a closed phase's weeks, not for a review logged a day late", () => {
+    const close = (minutes: number, workDone: string) => {
+      const first = phase(1, 1, { status: "passed" });
+      const second = phase(2, 2, { status: "active" });
+      const steps = [step(first.id, "study", minutes, { done_on: workDone }), step(first.id, "review", 30, { done_on: "2026-12-28" }), step(second.id, "study", 30)];
+      return prepared(plan([first, second], steps), FIVE_BY_30_ONE_BY_120, "2026-12-28");
+    };
+    const late = close(30, "2026-12-24");
+    expect(late.phases.map((p) => [p.week_start, p.week_end])).toEqual([[1, 1], [2, 2]]);
+    expect(upcoming(late)[0].scheduled_date).toBe("2026-12-29");
+    const overran = close(30, "2026-12-28");
+    expect(overran.phases.map((p) => [p.week_start, p.week_end])).toEqual([[1, 2], [3, 3]]);
+    expect(upcoming(overran)[0].scheduled_date).toBe("2027-01-04");
+  });
+
   it("spreads sittings across the week without a schedule", () => {
     const only = phase(1, 2, { status: "active" });
     const course = prepared(plan([only], [step(only.id, "study", 30), step(only.id, "study", 30), step(only.id, "study", 30), step(only.id, "practice", 60)], { schedule: null }), {
@@ -209,6 +237,11 @@ describe("checkFit", () => {
     expect(fit.per_week).toHaveLength(13);
     expect(fit.per_week.reduce((sum, w) => sum + w.study_minutes, 0)).toBe(1950);
     expect(fit.per_week.reduce((sum, w) => sum + w.practice_minutes, 0)).toBe(1560);
+  });
+
+  it("counts each week's minutes where the sessions are dated, planned ones and reviews included", () => {
+    const fit = checkFit(thirteenWeeks(), FIVE_BY_30_ONE_BY_120, TODAY);
+    expect(fit.per_week.map((w) => [w.study_minutes, w.practice_minutes])).toEqual(Array.from({ length: 13 }, () => [150, 120]));
   });
 
   it("reports the shortfall in minutes and weeks for a plan bigger than the commitment, and drops nothing", () => {
