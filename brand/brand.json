@@ -1,7 +1,7 @@
 {
-  "_about": "Day 32 brand guidelines. The source of truth for people and AI. brand/tokens.css holds the same values for code, brand/guidelines.html shows them, and brand/guidelines.pdf is the printable copy. Change them together.",
+  "_about": "Patina (Day 32) brand guidelines. The source of truth for people and AI. brand/tokens.css holds the same values for code, brand/guidelines.html shows them, and brand/guidelines.pdf is the printable copy. Change them together.",
   "version": "0.1",
-  "name": { "app": "Day 32", "appStatus": "Placeholder until the team picks a name", "direction": "The Quiet Page" },
+  "name": { "app": "Patina", "meaning": "The glow wood, leather and brass get from being used every day. You can't rush it or buy it. Small, steady practice makes something beautiful, at your own pace", "direction": "The Quiet Page" },
   "frame": {
     "_source": "The Day 32 plan and brief. The Define the 5 W's card was still empty when this was written.",
     "who": "Anyone who feels something is off or wants to learn something, but can't say what or where to start.",
@@ -195,7 +195,7 @@
   },
   "openQuestions": {
     "items": [
-      "The app's name and logo. Until then, set Day 32 in Hedvig Letters Serif",
+      "The logo. Until then, set Patina in Hedvig Letters Serif",
       "Whether artifacts need a dark version for people who use dark mode",
       "The who, when and why above need checking against the 5 W's card once it's filled in"
     ]
