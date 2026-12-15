@@ -46,11 +46,9 @@ From the Superthread page "Day 32 - plan & brief" (page 241).
   - **Tools:** Onboarding (profile, current level, interests, daily time commitment), learning style selection/tracking, create course, update course, quiz/test mode at each session or milestone (with stored results that adapt the course), and a reflection tool.
   - **Opinionated UI:** Visualises courses, milestones and progress (MCP App / artifacts).
   - **Learning methods library:** Draw from structured frameworks (Socratic, dialectic, Kumon, active recall, spaced repetition, problem-based learning, Montessori, experiential) and switch methods when something is not clicking.
-- **Possible MVP / branding angle:** CV / "+10k" path (upload a CV for gap analysis, a "+10k" analysis and a tailored course), or offering three course options by learning style (visual, experiential, practice-repeat) so users can try before committing.
 - **Decided:**
   - Build as an MCP server with skills, memory and UI, modelled closely on Day 24 (`encoreXL`): Cloudflare Worker + WorkOS AuthKit OAuth + MCP server (`createMcpHandler` from `agents`, `@modelcontextprotocol/server`, `@cloudflare/workers-oauth-provider`) + one Durable Object per person with SQLite + an `instructions/` package + MCP App UI.
 - **Open questions:**
-  - Whether the CV / "+10k" angle is the launch MVP/branding hook or dropped in favour of general `x -> y` learning.
   - Whether onboarding always needs an explicit end state (`y`) or can start with an assessment (like Brain Age).
   - Whether to design courses from scratch or recommend existing courses alongside custom modules.
   - App name (still `day32` until named).
@@ -60,10 +58,34 @@ From the Superthread page "Day 32 - plan & brief" (page 241).
   - Auto-curriculum from live industry job requirements, or AI skill-building that reviews real work/code and suggests what to practise tomorrow.
   - Brain-training game skin on top of the learning engine.
 - **Next steps:**
-  - Settle the MVP scope (core tools, memory schema, MCP App screen, and whether CV/+10k is the launch hook).
+  - Settle the MVP scope (core tools, memory schema and MCP App screen).
   - Write `docs/plan.md` and `docs/spec.md` and scaffold the MCP Worker and `instructions/` package following `day24/`.
 
+## Onboarding and course updates
+
+Learning can cover any subject. A learner might want to earn £10k more, understand what makes a relationship healthy, or explore *How to Win Friends and Influence People*. A CV is optional. Start from the learner's words and help them identify something they can practise and demonstrate.
+
+### Onboarding prompt
+
+Find out what the learner wants to learn, what they can already do and how they would recognise progress. Ask separately how much time they can spend studying and doing practical exercises, and how often. Summarise the proposed goal and schedule for the learner to correct.
+
+### Update course prompt
+
+Review the saved course alongside practice attempts, quiz results, reflections and changes in availability. Decide whether to keep the plan or adjust upcoming work. Preserve completed work. When the course changes, tell the learner what changed, what prompted it and what to do next.
+
+### Proposed outputs for tools and memory
+
+These describe responsibilities. Tool names and schemas are still open.
+
+- **Profile** records the learner's goals, starting point, preferences and separate study and practice commitments.
+- **Topics** records the skills involved, prerequisites, evidence of progress and remaining gaps for this course.
+- **Create course** turns a new goal into milestones, lessons, practical exercises and a first action within both time budgets.
+- **Update course** changes only the affected parts of an existing course and records why. A review can leave the plan unchanged.
+- **Learning log** keeps dated attempts, feedback, reflections and the next review point. Save only details relevant to learning.
+
 ## Decided
+
+- **Scope:** General-purpose learning across personal, professional and other interests. Earning £10k more is one example.
 
 - **Architecture base:** Model the MCP server on Day 24 (`encoreXL`): Cloudflare Worker with WorkOS AuthKit OAuth, one Durable Object per person (SQLite + markdown vault + FTS5 recall), an `instructions/` package that generates the Claude skill, and an MCP App UI.
 - **Keep other architecture, design or tech choices out of this section** until the team has made them.
