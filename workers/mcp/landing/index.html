@@ -142,16 +142,17 @@ a:focus-visible,button:focus-visible{outline:var(--rule-strong) solid var(--focu
 .tour h2{font-size:clamp(2rem,4vw,3rem);line-height:1.08;margin:16px 0}
 .tour .intro{color:var(--text-muted);max-width:34em}
 .tour nav{display:flex;gap:6px;margin:24px 0 12px;flex-wrap:wrap}
-.tour nav a{font-size:var(--size-small);font-weight:var(--weight-strong);text-decoration:none;display:flex;align-items:center;min-height:var(--tap);padding:0 12px;color:var(--indigo-ink);border-radius:var(--radius-control)}
+.tour nav a{font-size:var(--size-body);font-weight:var(--weight-strong);text-decoration:none;display:flex;align-items:center;min-height:var(--tap);padding:0 12px;color:var(--accent);border-radius:var(--radius-control)}
 .tour nav a:hover{background:var(--surface-sunk)}
-.tour nav a[aria-current]{background:var(--indigo-ink);color:white}
+.tour nav a[aria-current]{background:var(--accent);color:var(--on-accent)}
 .tour figure{margin:0;min-width:0}
-.tour .shot{display:block;overflow-y:auto;max-height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--radius-panel);background:white}
+.tour .shot{display:block;overflow-y:auto;max-height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--radius-panel);background:var(--surface)}
 .tour #wiki-curriculum .shot{aspect-ratio:520/556;max-height:none}
 .tour img{display:block;width:100%;height:auto}
-.tour figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:var(--size-label);color:var(--text-muted)}
+.tour figcaption a{display:inline-flex;align-items:center;min-height:var(--tap)}
+.tour figcaption{align-items:center;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:var(--size-label);color:var(--text-muted)}
 .tour .caption{min-height:4.6em}
-@media(max-width:480px){.tour nav a{padding-inline:8px}.tour nav{gap:2px}.tour .caption{margin-bottom:12px}}
+@media(max-width:480px){.tour nav a{padding-inline:6px;font-size:var(--size-small)}.tour nav{gap:2px}.tour .caption{margin-bottom:12px}}
 </style>
 </head>
 <body>
@@ -187,7 +188,7 @@ a:focus-visible,button:focus-visible{outline:var(--rule-strong) solid var(--focu
 <p class="lede">Pearl is a learning companion inside Claude and ChatGPT. Tell it what feels off. It works out where you are and where you want to be, builds a course at your level in the time you actually have, and changes it as you learn.</p>
 </section>
 
-<section class="tour" id="notebook" aria-labelledby="tour-title">
+<section class="tour" id="notebook" data-course="indigo" aria-labelledby="tour-title">
 <div>
 <p class="label">Inside a sample course</p>
 <h2 id="tour-title">Build a personal Wikipedia with AI</h2>
