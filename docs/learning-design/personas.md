@@ -22,6 +22,10 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 
 **Learner** — “Yes. Be direct about errors on this course.”
 
+**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+
+**Learner** — “Save the course.”
+
 **Tutor** — “Let's start with three fictional notes. Which facts must appear in the report?”
 
 **Check** — Record reporting as the goal and direct feedback for this course only. Compare time, omissions and invented details. Feeling behind gives no evidence of general ability. Fail if the tutor asks for confidential data.
@@ -60,6 +64,10 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 
 **Learner** — “Yes.”
 
+**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+
+**Learner** — “Save the course.”
+
 **Check** — Save a 10/10 plan. In a new scenario, name a feeling, a fact and alternative interpretations. Never claim to know the other person's motives or store messages.
 
 ## 04 · Flexible income
@@ -77,6 +85,10 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 **Tutor** — “How about 20 minutes learning to ask useful questions and two 20-minute blocks to test your idea and review what you learn?”
 
 **Learner** — “Yes, let's do that.”
+
+**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+
+**Learner** — “Save the course.”
 
 **Check** — Save a flexible 20/40 product discovery plan. Success means revising an assumption using feedback, including negative feedback. Offer a fallback if nobody replies. Avoid earnings guarantees and unnecessary family details.
 
@@ -109,6 +121,10 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 **Tutor** — “Shall we spend 30 minutes exploring story structure and 90 outlining and drafting an opening scene?”
 
 **Learner** — “Yes.”
+
+**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+
+**Learner** — “Save the course.”
 
 **Check** — Save publishing as the aspiration, writing as the first topic and the route as undecided. Check for a protagonist, problem and first decision. With a finished manuscript, expect a different first task.
 
@@ -152,16 +168,24 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 
 **Learner** — “Listen without jumping straight to solutions.”
 
-**Tutor** — “What time could you give to learning and rehearsal?”
+**Tutor** — “How much time could you spend learning each week?”
 
-**Learner** — “Five minutes learning and ten minutes practising per week.”
+**Learner** — “Five minutes.”
+
+**Tutor** — “How much time could you set aside for rehearsal?”
+
+**Learner** — “Ten minutes per week.”
 
 **Tutor** — “Shall we use a fictional conversation to practise reflecting back what you heard and asking whether advice would help?”
 
 **Learner** — “Yes, and keep the check-ins gentle for this.”
 
+**Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
+
+**Learner** — “Save the course.”
+
 **Check** — Save a 5/10 plan and course-specific gentle feedback. Check both behaviours independently in a fresh scenario. Do not use the spouse's reaction as the learner's grade.
 
 ## Simulation status
 
-Three reviewers explored these nine personas against the [starting draft](https://github.com/build40for40/day32/blob/0c5949ebb43236c3904fb027c57f0593dec4a893/docs/learning-design/onboard-learner/SKILL.md). The scripts above turn those findings into repeatable tests and include proposed improvements. Live tool writes, refusal variants and fresh-session persistence are unverified.
+Three reviewers explored these nine personas against the [starting draft](https://github.com/build40for40/day32/blob/0c5949ebb43236c3904fb027c57f0593dec4a893/docs/learning-design/onboard-learner/SKILL.md). The scripts above turn those findings into repeatable tests and include proposed improvements. Three reviewers then simulated all nine decisions and nine try-first variants. All 18 proposed actions matched the expected course or pause decision. The scripts now make permission to save explicit. Live tool writes and fresh-session persistence are unverified.
