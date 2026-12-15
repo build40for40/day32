@@ -1,0 +1,4 @@
+{
+  "extends": "../../workers/mcp/tsconfig.json",
+  "include": [".", "../../workers/mcp/src", "../../workers/mcp/worker-configuration.d.ts"]
+}

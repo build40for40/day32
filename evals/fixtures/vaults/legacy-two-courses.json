@@ -1,0 +1,162 @@
+{
+  "clock": "2026-12-15T09:00:00Z",
+  "goals": [
+    {
+      "id": "gl_legtwo0001",
+      "x": "Fake learner with no Spanish",
+      "y": "Fake learner who orders dinner in Spanish",
+      "created_at": "2026-09-20T12:00:00Z"
+    },
+    {
+      "id": "gl_legtwo0002",
+      "x": "Fake learner who can't draw",
+      "y": "Fake learner who sketches a face",
+      "created_at": "2026-10-05T12:00:00Z"
+    }
+  ],
+  "courses": [
+    {
+      "legacy": true,
+      "id": "co_legtwo0001",
+      "goal_id": "gl_legtwo0001",
+      "title": "Fake restaurant Spanish",
+      "summary": "",
+      "colour": "clay",
+      "status": "paused",
+      "success": "Fake: orders a three-course meal",
+      "notes": "",
+      "next_action": "Fake: learn the numbers",
+      "milestones": [
+        {
+          "title": "Fake numbers to 100",
+          "done": true
+        }
+      ],
+      "steps": [
+        {
+          "id": "st_legtwoa001",
+          "title": "Fake numbers drill",
+          "kind": "study",
+          "minutes": 10,
+          "done_on": "2026-09-21"
+        },
+        {
+          "id": "st_legtwoa002",
+          "title": "Fake menu words",
+          "kind": "study",
+          "minutes": 15,
+          "done_on": null
+        },
+        {
+          "id": "st_legtwoa003",
+          "title": "Fake order out loud",
+          "kind": "practice",
+          "minutes": 10,
+          "done_on": null
+        }
+      ],
+      "topics": [
+        {
+          "id": "tp_legtwoa001",
+          "name": "Fake numbers"
+        },
+        {
+          "id": "tp_legtwoa002",
+          "name": "Fake menu words"
+        }
+      ],
+      "changes": [
+        {
+          "date": "2026-09-20",
+          "reason": "Created"
+        },
+        {
+          "date": "2026-10-05",
+          "reason": "Fake: paused for drawing"
+        }
+      ],
+      "created_at": "2026-09-20T12:00:00Z",
+      "updated_at": "2026-10-05T12:00:00Z"
+    },
+    {
+      "legacy": true,
+      "id": "co_legtwo0002",
+      "goal_id": "gl_legtwo0002",
+      "title": "Fake faces in a month",
+      "summary": "A fake drawing course.",
+      "colour": "indigo",
+      "status": "active",
+      "success": "Fake: draws a face a friend recognises",
+      "notes": "",
+      "next_action": "Fake: draw an oval",
+      "milestones": [
+        {
+          "title": "Fake proportions",
+          "done": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "st_legtwob001",
+          "title": "Fake proportions read",
+          "kind": "study",
+          "minutes": 20,
+          "topic": "Fake proportions",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legtwob002",
+          "title": "Fake ten ovals",
+          "kind": "practice",
+          "minutes": 20,
+          "topic": "Fake proportions",
+          "detail": "Fake: pencil only",
+          "done_on": null
+        }
+      ],
+      "topics": [
+        {
+          "id": "tp_legtwob001",
+          "name": "Fake proportions"
+        }
+      ],
+      "changes": [
+        {
+          "date": "2026-10-05",
+          "reason": "Created"
+        }
+      ],
+      "created_at": "2026-10-05T12:00:00Z",
+      "updated_at": "2026-10-05T12:00:00Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "se_legtwoa001",
+      "course_id": "co_legtwo0001",
+      "step_id": "st_legtwoa001",
+      "date": "2026-09-21",
+      "kind": "study",
+      "minutes": 10,
+      "summary": "Fake: numbers",
+      "created_at": "2026-09-21T12:00:00Z"
+    }
+  ],
+  "checks": [],
+  "reflections": [],
+  "pages": [
+    {
+      "path": "notes/fake-spanish.md",
+      "body": "# Fake Spanish notes\n\nFake: uno, dos, tres.\n"
+    },
+    {
+      "path": "courses/co_legtwo0001.md",
+      "body": "# Fake restaurant Spanish\n\n\n\n## Changes\n\n- 2026-09-20: Created\n- 2026-10-05: Fake: paused for drawing\n"
+    },
+    {
+      "path": "courses/co_legtwo0002.md",
+      "body": "# Fake faces in a month\n\nA fake drawing course.\n\n## Changes\n\n- 2026-10-05: Created\n"
+    }
+  ]
+}

@@ -6,8 +6,13 @@
   "description": "Evals for Pearl's course planning, scheduling and phase reviews: deterministic checks against a real brain, and behavioural runs of the skills with a simulated learner.",
   "type": "module",
   "scripts": {
-    "layer1": "node -e \"console.error('Layer 1 is not built yet.'); process.exit(1)\"",
+    "layer1": "node layer1/run.mjs",
     "layer2": "node -e \"console.error('Layer 2 is not built yet.'); process.exit(1)\"",
-    "report": "node -e \"console.error('The report is not built yet.'); process.exit(1)\""
+    "report": "node -e \"console.error('The report is not built yet.'); process.exit(1)\"",
+    "layer1:baseline": "node layer1/run.mjs --baseline"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "vitest": "^5.1.2"
   }
 }

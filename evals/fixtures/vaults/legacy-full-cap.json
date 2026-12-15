@@ -1,0 +1,465 @@
+{
+  "clock": "2026-12-15T09:00:00Z",
+  "goals": [
+    {
+      "id": "gl_legfull001",
+      "x": "Fake runner who jogs 2k",
+      "y": "Fake runner who finishes a 10k",
+      "created_at": "2026-10-12T08:00:00Z"
+    }
+  ],
+  "courses": [
+    {
+      "legacy": true,
+      "id": "co_legfull001",
+      "goal_id": "gl_legfull001",
+      "title": "Fake couch to 10k",
+      "summary": "A fake running plan at the old step cap.",
+      "colour": "moss",
+      "status": "active",
+      "success": "Fake: runs 10k without stopping",
+      "notes": "",
+      "next_action": "Fake: run 4",
+      "milestones": [
+        {
+          "title": "Fake 5k",
+          "done": false
+        },
+        {
+          "title": "Fake 10k",
+          "done": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "st_legfull001",
+          "title": "Fake read 1",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": "2026-10-13"
+        },
+        {
+          "id": "st_legfull002",
+          "title": "Fake run 2",
+          "kind": "practice",
+          "minutes": 40,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": "2026-10-14"
+        },
+        {
+          "id": "st_legfull003",
+          "title": "Fake run 3",
+          "kind": "practice",
+          "minutes": 45,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": "2026-10-15"
+        },
+        {
+          "id": "st_legfull004",
+          "title": "Fake read 4",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull005",
+          "title": "Fake run 5",
+          "kind": "practice",
+          "minutes": 35,
+          "topic": "Fake easy running",
+          "detail": "Fake detail 5",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull006",
+          "title": "Fake run 6",
+          "kind": "practice",
+          "minutes": 40,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull007",
+          "title": "Fake read 7",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull008",
+          "title": "Fake run 8",
+          "kind": "practice",
+          "minutes": 30,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull009",
+          "title": "Fake run 9",
+          "kind": "practice",
+          "minutes": 35,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull010",
+          "title": "Fake read 10",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake pacing",
+          "detail": "Fake detail 10",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull011",
+          "title": "Fake run 11",
+          "kind": "practice",
+          "minutes": 45,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull012",
+          "title": "Fake run 12",
+          "kind": "practice",
+          "minutes": 30,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull013",
+          "title": "Fake read 13",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull014",
+          "title": "Fake run 14",
+          "kind": "practice",
+          "minutes": 40,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull015",
+          "title": "Fake run 15",
+          "kind": "practice",
+          "minutes": 45,
+          "topic": "Fake easy running",
+          "detail": "Fake detail 15",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull016",
+          "title": "Fake read 16",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull017",
+          "title": "Fake run 17",
+          "kind": "practice",
+          "minutes": 35,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull018",
+          "title": "Fake run 18",
+          "kind": "practice",
+          "minutes": 40,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull019",
+          "title": "Fake read 19",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull020",
+          "title": "Fake run 20",
+          "kind": "practice",
+          "minutes": 30,
+          "topic": "Fake pacing",
+          "detail": "Fake detail 20",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull021",
+          "title": "Fake run 21",
+          "kind": "practice",
+          "minutes": 35,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull022",
+          "title": "Fake read 22",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull023",
+          "title": "Fake run 23",
+          "kind": "practice",
+          "minutes": 45,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull024",
+          "title": "Fake run 24",
+          "kind": "practice",
+          "minutes": 30,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull025",
+          "title": "Fake read 25",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake easy running",
+          "detail": "Fake detail 25",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull026",
+          "title": "Fake run 26",
+          "kind": "practice",
+          "minutes": 40,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull027",
+          "title": "Fake run 27",
+          "kind": "practice",
+          "minutes": 45,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull028",
+          "title": "Fake read 28",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull029",
+          "title": "Fake run 29",
+          "kind": "practice",
+          "minutes": 35,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull030",
+          "title": "Fake run 30",
+          "kind": "practice",
+          "minutes": 40,
+          "topic": "Fake pacing",
+          "detail": "Fake detail 30",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull031",
+          "title": "Fake read 31",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull032",
+          "title": "Fake run 32",
+          "kind": "practice",
+          "minutes": 30,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull033",
+          "title": "Fake run 33",
+          "kind": "practice",
+          "minutes": 35,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull034",
+          "title": "Fake read 34",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull035",
+          "title": "Fake run 35",
+          "kind": "practice",
+          "minutes": 45,
+          "topic": "Fake easy running",
+          "detail": "Fake detail 35",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull036",
+          "title": "Fake run 36",
+          "kind": "practice",
+          "minutes": 30,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull037",
+          "title": "Fake read 37",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull038",
+          "title": "Fake run 38",
+          "kind": "practice",
+          "minutes": 40,
+          "topic": "Fake pacing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull039",
+          "title": "Fake run 39",
+          "kind": "practice",
+          "minutes": 45,
+          "topic": "Fake easy running",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfull040",
+          "title": "Fake read 40",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake pacing",
+          "detail": "Fake detail 40",
+          "done_on": null
+        }
+      ],
+      "topics": [
+        {
+          "id": "tp_legfull001",
+          "name": "Fake easy running"
+        },
+        {
+          "id": "tp_legfull002",
+          "name": "Fake pacing"
+        }
+      ],
+      "changes": [
+        {
+          "date": "2026-10-12",
+          "reason": "Created"
+        }
+      ],
+      "created_at": "2026-10-12T08:00:00Z",
+      "updated_at": "2026-10-15T07:00:00Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "se_legfull001",
+      "course_id": "co_legfull001",
+      "step_id": "st_legfull001",
+      "date": "2026-10-13",
+      "kind": "study",
+      "minutes": 15,
+      "summary": "Fake: did Fake read 1",
+      "created_at": "2026-10-13T07:00:00Z"
+    },
+    {
+      "id": "se_legfull002",
+      "course_id": "co_legfull001",
+      "step_id": "st_legfull002",
+      "date": "2026-10-14",
+      "kind": "practice",
+      "minutes": 40,
+      "summary": "Fake: did Fake run 2",
+      "created_at": "2026-10-14T07:00:00Z"
+    },
+    {
+      "id": "se_legfull003",
+      "course_id": "co_legfull001",
+      "step_id": "st_legfull003",
+      "date": "2026-10-15",
+      "kind": "practice",
+      "minutes": 45,
+      "summary": "Fake: did Fake run 3",
+      "created_at": "2026-10-15T07:00:00Z"
+    }
+  ],
+  "checks": [],
+  "reflections": [],
+  "pages": [
+    {
+      "path": "courses/co_legfull001.md",
+      "body": "# Fake couch to 10k\n\nA fake running plan at the old step cap.\n\n## Changes\n\n- 2026-10-12: Created\n"
+    }
+  ],
+  "profile": {
+    "study": {
+      "minutes": 15,
+      "per_week": 2
+    },
+    "practice": {
+      "minutes": 40,
+      "per_week": 3
+    }
+  }
+}
