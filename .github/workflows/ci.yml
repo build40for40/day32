@@ -27,33 +27,20 @@ jobs:
       - run: pnpm --filter @day32/mcp typecheck
       - run: pnpm --filter @day32/mcp test
       - run: pnpm --filter @day32/mcp exec wrangler deploy --dry-run
+      - run: pnpm --filter @day32/evals typecheck
+      - run: pnpm --filter @day32/evals test
+      - run: pnpm --filter @day32/evals layer1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-layer1-report
+          path: evals/reports/layer1/
       - uses: build40for40/actions/preview-worker@v1
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           working-directory: apps/landing
           path: /day32/
           package-manager: ${{ steps.setup.outputs.package-manager }}
-
-  # Pearl's deterministic evals. Advisory until the phased-course work lands: set the repository variable
-  # PEARL_EVALS_LAYER1_ENFORCE to true to make failures fail this job, then require it in the "main: require CI" ruleset.
-  evals-layer1:
-    name: evals-layer1
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: build40for40/actions/setup@v1
-      - id: layer1
-        run: pnpm --filter @day32/evals layer1
-        continue-on-error: ${{ vars.PEARL_EVALS_LAYER1_ENFORCE != 'true' }}
-      - run: pnpm --filter @day32/mcp exec tsc --noEmit -p ../../evals/layer1/tsconfig.json
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: evals-layer1-report
-          path: evals/reports/layer1/
-      - if: steps.layer1.outcome == 'failure'
-        run: echo "::warning title=Pearl evals (Layer 1)::Some Layer 1 evals fail. They don't fail CI until PEARL_EVALS_LAYER1_ENFORCE is true. The report is in the evals-layer1-report artifact."
 
   deploy:
     needs: check

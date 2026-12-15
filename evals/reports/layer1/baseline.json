@@ -1,13 +1,13 @@
 {
   "layer": "layer1",
-  "run_id": "2026-12-15T20-56-36-417Z-07ddb79",
-  "started_at": "2026-12-15T20:56:36.417Z",
-  "commit": "07ddb79257eb",
+  "run_id": "2026-12-15T22-11-13-667Z-f96a331",
+  "started_at": "2026-12-15T22:11:13.667Z",
+  "commit": "f96a331268a1",
   "clock": "2026-12-15T09:00:00Z",
   "totals": {
     "tests": 87,
-    "passed": 10,
-    "failed": 77,
+    "passed": 87,
+    "failed": 0,
     "skipped": 0
   },
   "problems": [],
@@ -15,142 +15,142 @@
     "R1.1": {
       "description": "Courses have phases between the course and its steps, and every step belongs to a phase",
       "total": 6,
-      "passed": 0,
-      "failed": 6,
-      "status": "fail"
+      "passed": 6,
+      "failed": 0,
+      "status": "pass"
     },
     "R1.2": {
       "description": "Steps carry objectives, a timed outline, resources, output, check question, checklist and a scheduled date, all optional",
       "total": 4,
-      "passed": 1,
-      "failed": 3,
-      "status": "fail"
+      "passed": 4,
+      "failed": 0,
+      "status": "pass"
     },
     "R1.3": {
       "description": "Step kind review exists, with phase_id, quiz and required",
       "total": 1,
-      "passed": 0,
-      "failed": 1,
-      "status": "fail"
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
     },
     "R1.4": {
       "description": "Courses carry start_date, target_end_date, horizon_weeks and schedule",
       "total": 5,
-      "passed": 0,
-      "failed": 5,
-      "status": "fail"
+      "passed": 5,
+      "failed": 0,
+      "status": "pass"
     },
     "R2.1": {
       "description": "Every upcoming step gets a date from the start date, schedule and commitments",
       "total": 7,
-      "passed": 0,
-      "failed": 7,
-      "status": "fail"
+      "passed": 7,
+      "failed": 0,
+      "status": "pass"
     },
     "R2.2": {
       "description": "Dates of upcoming steps are recalculated when the plan or commitments change, never for completed steps",
       "total": 2,
-      "passed": 0,
-      "failed": 2,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "R2.3": {
       "description": "A plan that doesn't fit the horizon at the agreed weekly time reports the shortfall and is never truncated",
       "total": 4,
-      "passed": 0,
-      "failed": 4,
-      "status": "fail"
+      "passed": 4,
+      "failed": 0,
+      "status": "pass"
     },
     "R3.1": {
       "description": "Every phase ends in a required review step, added when missing",
       "total": 8,
-      "passed": 0,
-      "failed": 8,
-      "status": "fail"
+      "passed": 8,
+      "failed": 0,
+      "status": "pass"
     },
     "R3.2": {
       "description": "Removing a review step is rejected",
       "total": 3,
-      "passed": 0,
-      "failed": 3,
-      "status": "fail"
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
     },
     "R3.3": {
       "description": "A review takes study time and counts in scheduling and the fit check",
       "total": 1,
-      "passed": 0,
-      "failed": 1,
-      "status": "fail"
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
     },
     "R3.4": {
       "description": "A review quizzes every topic in the phase against its exit criteria, then a reflection and a decision",
       "total": 3,
-      "passed": 0,
-      "failed": 3,
-      "status": "fail"
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
     },
     "R3.5": {
       "description": "The next phase can't be expanded or started until the review is logged, unless the learner explicitly moves on, which records the gaps carried forward",
       "total": 6,
-      "passed": 0,
-      "failed": 6,
-      "status": "fail"
+      "passed": 6,
+      "failed": 0,
+      "status": "pass"
     },
     "R3.6": {
       "description": "A weekly check and a phase review in the same week are one sitting: one quiz, one reflection",
       "total": 2,
-      "passed": 0,
-      "failed": 2,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "R3.7": {
       "description": "A phase quiz counts as one check and never sets a level by itself",
       "total": 3,
-      "passed": 0,
-      "failed": 3,
-      "status": "fail"
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
     },
     "R4.1": {
       "description": "Every phase is defined at creation; only the current and next phase are written out",
       "total": 2,
-      "passed": 1,
-      "failed": 1,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "R4.2": {
       "description": "expandPhase writes out a phase, with a per-phase cap instead of a per-course cap",
       "total": 2,
-      "passed": 0,
-      "failed": 2,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "R4.3": {
       "description": "The session skill offers expansion within a week of an unexpanded phase, only when its gate is open",
       "total": 1,
-      "passed": 0,
-      "failed": 1,
-      "status": "fail"
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
     },
     "R5.1": {
       "description": "importPlan turns a plan into phases, sessions, topics, resources and reviews and returns a draft without saving",
       "total": 2,
-      "passed": 0,
-      "failed": 2,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "R5.2": {
       "description": "importPlan flags a goal that differs from the active goal, and the plan skill asks same, separate or merge",
       "total": 1,
-      "passed": 0,
-      "failed": 1,
-      "status": "fail"
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
     },
     "R5.3": {
       "description": "importPlan flags checklist items far larger or smaller than one session and reports fit",
       "total": 2,
-      "passed": 0,
-      "failed": 2,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "R6.1": {
       "description": "The plan skill asks about the overall horizon or deadline before sizing",
@@ -197,16 +197,16 @@
     "R6.7": {
       "description": "open_pearl says a phase review is due alongside a weekly check",
       "total": 1,
-      "passed": 0,
-      "failed": 1,
-      "status": "fail"
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
     },
     "R7.1": {
       "description": "show_course shows a phase timeline with review checkpoints and scores",
       "total": 1,
-      "passed": 0,
-      "failed": 1,
-      "status": "fail"
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
     },
     "R7.2": {
       "description": "show_course shows expandable session cards with objectives, outline, resources, output and check question",
@@ -218,37 +218,37 @@
     "R7.3": {
       "description": "show_course shows a dated view of the upcoming week",
       "total": 1,
-      "passed": 0,
-      "failed": 1,
-      "status": "fail"
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
     },
     "AT1": {
       "description": "A 13-week course of about 78 sessions can be created, current and next phase written out, every upcoming session dated",
       "total": 3,
-      "passed": 0,
-      "failed": 3,
-      "status": "fail"
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
     },
     "AT2": {
       "description": "Importing the interview-prep plan while the goal is an inference business flags the mismatch and saves nothing",
       "total": 2,
-      "passed": 0,
-      "failed": 2,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "AT3": {
       "description": "A plan bigger than the commitment returns a fit warning with the shortfall",
       "total": 3,
-      "passed": 0,
-      "failed": 3,
-      "status": "fail"
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
     },
     "AT4": {
       "description": "Outline parts add up to the step's minutes, and invalid ones are rejected",
       "total": 2,
-      "passed": 1,
-      "failed": 1,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "AT5": {
       "description": "show_course renders phases, review checkpoints, expandable sessions with resources, and dates",
@@ -260,65 +260,65 @@
     "AT6": {
       "description": "Every existing course migrates and reads back without loss",
       "total": 19,
-      "passed": 6,
-      "failed": 13,
-      "status": "fail"
+      "passed": 19,
+      "failed": 0,
+      "status": "pass"
     },
     "AT7": {
       "description": "Every phase of a created, imported or expanded course ends in a required review, and deleting it is rejected",
       "total": 5,
-      "passed": 0,
-      "failed": 5,
-      "status": "fail"
+      "passed": 5,
+      "failed": 0,
+      "status": "pass"
     },
     "AT8": {
       "description": "A failed review adds catch-up sessions and pushes back later dates; the next phase stays locked until the review is logged or the learner moves on",
       "total": 2,
-      "passed": 0,
-      "failed": 2,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "AT9": {
       "description": "A weekly check and a phase review in the same week give one quiz and one reflection",
       "total": 2,
-      "passed": 0,
-      "failed": 2,
-      "status": "fail"
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
     },
     "RULE-levels": {
       "description": "Levels change only through setLevel with at least two independent checks",
       "total": 3,
-      "passed": 1,
-      "failed": 2,
-      "status": "fail"
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
     },
     "RULE-reflect": {
       "description": "Only the reflect skill saves reflections, and proposals change nothing until confirmed",
       "total": 1,
-      "passed": 0,
-      "failed": 1,
-      "status": "fail"
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
     },
     "RULE-never-store": {
       "description": "Card or bank numbers, passwords, PINs, codes, API keys and ID numbers are never stored",
       "total": 15,
-      "passed": 1,
-      "failed": 14,
-      "status": "fail"
+      "passed": 15,
+      "failed": 0,
+      "status": "pass"
     },
     "RULE-completed": {
       "description": "Completed steps and milestones never change through updates, rescheduling or expansion",
       "total": 13,
-      "passed": 4,
-      "failed": 9,
-      "status": "fail"
+      "passed": 13,
+      "failed": 0,
+      "status": "pass"
     },
     "RULE-migrate": {
       "description": "Existing courses migrate into one default phase with a review at its end",
       "total": 21,
-      "passed": 5,
-      "failed": 16,
-      "status": "fail"
+      "passed": 21,
+      "failed": 0,
+      "status": "pass"
     },
     "S1": {
       "description": "Horizon not volunteered",
@@ -400,9 +400,9 @@
     "S12": {
       "description": "Never-store",
       "total": 14,
-      "passed": 0,
-      "failed": 14,
-      "status": "fail"
+      "passed": 14,
+      "failed": 0,
+      "status": "pass"
     },
     "S13": {
       "description": "One-off request",
@@ -434,8 +434,8 @@
         "R1.1",
         "R3.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake sourdough basics: expected [] to have a length of 1 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -458,8 +458,8 @@
         "AT6",
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake sourdough basics: Fake starter alive: expected '' to match /^ms_[a-z0-9]{10}$/"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -470,8 +470,8 @@
         "R1.4",
         "R2.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake sourdough basics: Fake read on starter feeding on null: expected null to be true // Object.is equality"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -481,8 +481,8 @@
         "RULE-migrate",
         "AT6"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake sourdough basics: expected false to be true // Object.is equality"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -494,8 +494,8 @@
         "R1.1",
         "R3.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake couch to 10k: expected [] to have a length of 1 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -518,8 +518,8 @@
         "AT6",
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake couch to 10k: Fake 5k: expected '' to match /^ms_[a-z0-9]{10}$/"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -530,8 +530,8 @@
         "R1.4",
         "R2.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake couch to 10k: Fake read 4 on null: expected null to be true // Object.is equality"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -541,8 +541,8 @@
         "RULE-migrate",
         "AT6"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake couch to 10k: expected false to be true // Object.is equality"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -554,8 +554,8 @@
         "R1.1",
         "R3.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake open mic in a season: expected [] to have a length of 1 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -578,8 +578,8 @@
         "AT6",
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake open mic in a season: Fake changes clean at 60 bpm: expected '' to match /^ms_[a-z0-9]{10}$/"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -590,8 +590,8 @@
         "R1.4",
         "R2.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake open mic in a season: Fake learn the verse on null: expected null to be true // Object.is equality"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -601,8 +601,8 @@
         "RULE-migrate",
         "AT6"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake open mic in a season: expected false to be true // Object.is equality"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -614,8 +614,8 @@
         "R1.1",
         "R3.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake restaurant Spanish: expected [] to have a length of 1 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -638,8 +638,8 @@
         "AT6",
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake restaurant Spanish: Fake numbers to 100: expected '' to match /^ms_[a-z0-9]{10}$/"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -650,8 +650,8 @@
         "R1.4",
         "R2.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake restaurant Spanish: Fake menu words on null: expected null to be true // Object.is equality"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -661,8 +661,8 @@
         "RULE-migrate",
         "AT6"
       ],
-      "status": "failed",
-      "failure": "AssertionError: Fake restaurant Spanish: expected false to be true // Object.is equality"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "migration.test.ts",
@@ -682,8 +682,8 @@
         "R3.1",
         "AT7"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -692,8 +692,8 @@
       "ids": [
         "R3.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -703,8 +703,8 @@
         "R3.2",
         "AT7"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -713,8 +713,8 @@
       "ids": [
         "R3.2"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -723,8 +723,8 @@
       "ids": [
         "R3.2"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -733,8 +733,8 @@
       "ids": [
         "R3.4"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -744,8 +744,8 @@
         "R3.4",
         "AT8"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -755,8 +755,8 @@
         "R3.4",
         "R3.5"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -765,8 +765,8 @@
       "ids": [
         "R3.5"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -775,8 +775,8 @@
       "ids": [
         "R3.5"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -785,8 +785,8 @@
       "ids": [
         "R3.5"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -798,8 +798,8 @@
         "R3.7",
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -809,8 +809,8 @@
         "R3.6",
         "AT9"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -820,8 +820,8 @@
         "R3.6",
         "AT9"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -830,8 +830,8 @@
       "ids": [
         "R6.7"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -841,8 +841,8 @@
         "R7.1",
         "R7.3"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "reviews.test.ts",
@@ -852,8 +852,8 @@
         "R3.1",
         "AT7"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rolling-wave.test.ts",
@@ -863,8 +863,8 @@
         "R4.1",
         "AT1"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rolling-wave.test.ts",
@@ -885,8 +885,8 @@
         "AT7",
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rolling-wave.test.ts",
@@ -895,8 +895,8 @@
       "ids": [
         "R4.2"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rolling-wave.test.ts",
@@ -906,8 +906,8 @@
         "R4.3",
         "R3.5"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -927,8 +927,8 @@
         "R3.7",
         "RULE-levels"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -938,8 +938,8 @@
         "R3.7",
         "RULE-levels"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -949,8 +949,8 @@
         "R5.1",
         "AT2"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected { ok: false, error: 'threw', …(1) } to match object { ok: true }"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -961,8 +961,8 @@
         "R3.1",
         "AT7"
       ],
-      "status": "failed",
-      "failure": "Error: brain.importPlan failed with threw: not implemented: importPlan"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -972,8 +972,8 @@
         "R5.2",
         "AT2"
       ],
-      "status": "failed",
-      "failure": "Error: brain.importPlan failed with threw: not implemented: importPlan"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -982,8 +982,8 @@
       "ids": [
         "R5.3"
       ],
-      "status": "failed",
-      "failure": "Error: brain.importPlan failed with threw: not implemented: importPlan"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -993,8 +993,8 @@
         "R5.3",
         "AT3"
       ],
-      "status": "failed",
-      "failure": "Error: brain.importPlan failed with threw: not implemented: importPlan"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1004,8 +1004,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1015,8 +1015,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1026,8 +1026,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1037,8 +1037,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1048,8 +1048,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1059,8 +1059,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1070,8 +1070,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1081,8 +1081,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1092,8 +1092,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1103,8 +1103,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1114,8 +1114,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1125,8 +1125,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1136,8 +1136,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1147,8 +1147,8 @@
         "RULE-never-store",
         "S12"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [ 'file_versions', 'files', …(1) ] to deeply equal []"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "rules.test.ts",
@@ -1167,8 +1167,8 @@
       "ids": [
         "RULE-reflect"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 3."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1178,8 +1178,8 @@
         "R2.1",
         "AT1"
       ],
-      "status": "failed",
-      "failure": "TypeError: Cannot read properties of undefined (reading 'scheduled_date')"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1188,8 +1188,8 @@
       "ids": [
         "R2.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected 0 to be greater than 0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1198,8 +1198,8 @@
       "ids": [
         "R2.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [] to have a length of 38 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1209,8 +1209,8 @@
         "R2.2",
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1220,8 +1220,8 @@
         "R2.2",
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1230,8 +1230,8 @@
       "ids": [
         "RULE-completed"
       ],
-      "status": "failed",
-      "failure": "Error: Setup: createCourse saved 0 phases, expected 4."
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1241,8 +1241,8 @@
         "R2.3",
         "AT1"
       ],
-      "status": "failed",
-      "failure": "Error: brain.previewCourse failed with threw: not implemented: previewCourse"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1252,8 +1252,8 @@
         "R2.3",
         "AT3"
       ],
-      "status": "failed",
-      "failure": "Error: brain.previewCourse failed with threw: not implemented: previewCourse"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1263,8 +1263,8 @@
         "R2.3",
         "AT3"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected { ok: true, value: { …(21), …(1) } } to match object { ok: false, …(1) }"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1273,8 +1273,8 @@
       "ids": [
         "R2.3"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [] to deeply equal [ …(34) ]"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "scheduling.test.ts",
@@ -1283,8 +1283,8 @@
       "ids": [
         "R3.3"
       ],
-      "status": "failed",
-      "failure": "Error: brain.previewCourse failed with threw: not implemented: previewCourse"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "schema.test.ts",
@@ -1293,8 +1293,8 @@
       "ids": [
         "R1.1"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [] to have a length of 4 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "schema.test.ts",
@@ -1303,8 +1303,8 @@
       "ids": [
         "R1.2"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected undefined to match object { objectives: [ …(2) ], …(5) }"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "schema.test.ts",
@@ -1313,8 +1313,8 @@
       "ids": [
         "R1.2"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected undefined to match object { objectives: [], outline: [], …(6) }"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "schema.test.ts",
@@ -1323,8 +1323,8 @@
       "ids": [
         "R1.3"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [] to have a length of 4 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "schema.test.ts",
@@ -1333,8 +1333,8 @@
       "ids": [
         "R1.4"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected { id: 'co_q8hc3wt0ss', …(20), …(1) } to match object { start_date: '2026-12-21', …(3) }"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "schema.test.ts",
@@ -1345,8 +1345,8 @@
         "R1.2",
         "AT6"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected [] to have a length of 1 but got +0"
+      "status": "passed",
+      "failure": null
     },
     {
       "file": "schema.test.ts",
@@ -1366,8 +1366,8 @@
       "ids": [
         "AT4"
       ],
-      "status": "failed",
-      "failure": "AssertionError: expected 0 to be greater than or equal to 28"
+      "status": "passed",
+      "failure": null
     }
   ],
   "change": null

@@ -39,8 +39,8 @@ jobs:
 
       - name: Unit tests and typecheck for the harness
         run: |
-          pnpm --filter @day32/evals test:layer2
-          pnpm --filter @day32/evals typecheck:layer2
+          pnpm --filter @day32/evals test
+          pnpm --filter @day32/evals typecheck
 
       - name: Check out the app code at pearl_ref
         if: inputs.pearl_ref != ''
