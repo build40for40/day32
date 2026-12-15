@@ -28,8 +28,9 @@ interface Due {
 function dueOn(sql: SqlStorage, course: Course, today: string): Due {
   const weekly = checkDue(sql, course, today);
   const check_waits = checkWaits(course, today, weekly);
-  const check_due = weekly && check_waits === null;
-  return { check_due, check_waits, review_due: reviewDue(course, today, check_due), expansion_due: expansionDue(course, today), week: weekAhead(course, today) };
+  const review_due = reviewDue(course, today, weekly && check_waits === null);
+  const check_due = review_due?.kind === "weekly";
+  return { check_due, check_waits, review_due, expansion_due: expansionDue(course, today), week: weekAhead(course, today) };
 }
 
 const NOTHING_DUE = { check_waits: null, review_due: null, expansion_due: null, week: [] };

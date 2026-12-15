@@ -117,12 +117,12 @@ describe("buildSummary", () => {
 });
 
 describe("phase reviews and weekly checks", () => {
-  it("makes a phase review and a weekly check in the same week one sitting, with one quiz and one reflection", async () => {
+  it("makes a phase review and a weekly check in the same week one sitting, with one quiz and one reflection and no separate check_due", async () => {
     const summary = await withSql((sql) => {
       seedReviewWeek(sql, new Date("2026-12-07T12:00:00Z"));
       return buildSummary(sql, NOW);
     });
-    expect(summary.check_due).toBe(true);
+    expect(summary.check_due).toBe(false);
     expect(summary.review_due).toEqual({ kind: "both", phase_id: "ph_fakephas01", step_id: "st_fakerevw01", date: "2026-12-18" });
     expect(summary.today_step?.id).toBe("st_fakerevw01");
     const text = renderSummary(summary);
