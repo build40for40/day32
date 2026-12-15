@@ -20,6 +20,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 - `instructions`: `@day32/instructions`, every tool name, description and the guide `open_day32` returns.
 - `plugin/skills/day32`: the Claude skill, generated from `instructions` with `pnpm --filter @day32/instructions skill`.
 - `brand`: the brand guidelines. `brand.json` is the source of truth, `tokens.css` has the same values for code, `illustrations/` holds the course drawings, and `guidelines.html` and `guidelines.pdf` show it all to people. Change them together.
+- `design`: the unbranded UI kit. `units.html` shows every unit of a lesson (course map, key idea, quiz, reflection and so on) and three assembled pages, with its greyscale values in `tokens.css`. To brand it, swap in `brand/tokens.css`, which uses the same names.
 - `docs`: [`architecture.md`](docs/architecture.md) (how the Worker fits together and how its Cloudflare and WorkOS setup was done), `plan.md` (what the scaffold is, what it ported from Day 24 and what's still open) and `spec.md` (the contract). `docs/learning-design/` holds the team's hand-written source drafts for skills and wording, still to be folded into `@day32/instructions`. They are separate from the generated `plugin/skills/day32`.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
