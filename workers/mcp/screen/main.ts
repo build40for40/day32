@@ -1,6 +1,7 @@
 import { App } from "@modelcontextprotocol/ext-apps";
 import { CONNECTOR_NAME, SCREEN_TOOL_NAMES } from "@day32/instructions";
 import type { Course, CourseColour, Dream, DreamChange, ScreenState, Step, Topic } from "../src/contract";
+import { done, h, notYet, renderPhases, renderTodayStep, renderWeek } from "./plan-view";
 import deciding from "../../../brand/illustrations/deciding.svg";
 import kneading from "../../../brand/illustrations/kneading.svg";
 import planting from "../../../brand/illustrations/planting.svg";
@@ -50,14 +51,6 @@ const state = {
 
 const root = document.getElementById("root")!;
 const app = new App({ name: `${CONNECTOR_NAME} course`, version: "0.1.0" }, {}, { autoResize: true });
-
-const h = (value: unknown) =>
-  String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-
-const TICK = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
-const OPEN = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>`;
-const done = (word: string) => `<span class="state">${TICK}${h(word)}</span>`;
-const notYet = (word = "Not yet") => `<span class="state">${OPEN}${h(word)}</span>`;
 
 const resultText = (result: CallResult) => (result.content ?? []).map((part) => part.text ?? "").join("\n").trim();
 
@@ -115,17 +108,6 @@ function renderMilestones(course: Course): string {
   return `<section aria-labelledby="ms-h"><h2 id="ms-h">Milestones</h2><ul class="milestones">${rows.join("")}</ul></section>`;
 }
 
-function renderToday(step: Step | null, focus: Topic | undefined): string {
-  if (!step) return "";
-  const kind = step.kind === "practice" ? "Practice" : "Study";
-  const lines = [
-    `<p class="label">${kind}, ${step.minutes} min</p>`,
-    `<h3 class="name">${h(step.title)}${focus ? "" : ` <span class="tag">Now</span>`}</h3>`,
-    step.detail ? `<p>${h(step.detail)}</p>` : "",
-  ];
-  return `<section aria-labelledby="today-h"><h2 id="today-h">Today</h2><div class="exercise">${lines.join("")}</div></section>`;
-}
-
 function changeLabel(change: DreamChange, course: Course | null): string {
   const label = FIELD_LABELS[`${change.area}.${change.field}`] ?? change.field;
   if (change.area !== "topic") return label;
@@ -176,8 +158,10 @@ function renderCourse(screen: ScreenState, course: Course): string {
     <h1>${h(course.title)}</h1>
     ${course.summary ? `<p class="summary">${h(course.summary)}</p>` : ""}
     ${progress}
+    ${renderTodayStep(course, screen.today_step, screen.today, !focus)}
+    ${renderWeek(screen.week, screen.today)}
+    ${renderPhases(course, screen.today, screen.review_due)}
     ${renderMap(course, focus)}
-    ${renderToday(screen.today_step, focus)}
     ${renderMilestones(course)}
     ${renderDreams(screen)}
     ${renderNext(course.next_action)}`;
@@ -250,8 +234,14 @@ function next(): Promise<void> {
 root.addEventListener("click", (event) => {
   const el = (event.target as HTMLElement).closest<HTMLElement>("[data-act]");
   if (!el) return;
-  const { act, dream = "", change } = el.dataset;
-  if (act === "refresh") void refresh();
+  const { act, dream = "", change, url } = el.dataset;
+  if (act === "link" && url) {
+    event.preventDefault();
+    void app.openLink({ url }).then(
+      (opened) => opened.isError && window.open(url, "_blank", "noopener"),
+      () => window.open(url, "_blank", "noopener"),
+    );
+  } else if (act === "refresh") void refresh();
   else if (act === "next") void next();
   else if ((act === "confirm" || act === "dismiss") && dream) void decide(act, dream, change);
 });

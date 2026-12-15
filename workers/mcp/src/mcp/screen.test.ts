@@ -4,10 +4,11 @@ import { SCREEN_TOOL_NAMES } from "@day32/instructions";
 import type { LearnerBrain } from "../brain";
 import { isBrainError, type Course } from "../contract";
 import { getDream, queueDream, saveProposal } from "../learning/dreams";
+import { normalizePhase, normalizeStep, reviewStep } from "../learning/plan";
 import { saveReflection } from "../learning/reflections";
 import { callMcp, callTool, fakeUser, mockWorkos, seedCourse, signInToMcp, stubFor, type WorkosMock } from "../testing";
 import { londonDate } from "../time";
-import { SCREEN_TOOL_META, SCREEN_URI } from "./screen";
+import { renderScreen, SCREEN_TOOL_META, SCREEN_URI } from "./screen";
 import { SCREEN_HTML } from "./screen-html.generated";
 
 const MCP_APP_MIME = "text/html;profile=mcp-app";
@@ -140,5 +141,37 @@ describe("the course screen", () => {
     expect(await dreamOf(sub, dreamId)).toMatchObject({ status: "confirmed", changes: [{ state: "accepted" }, { state: "dismissed" }] });
 
     expect((await callTool(token, SCREEN_TOOL_NAMES.confirmDream, { dream_id: dreamId })).isError).toBe(true);
+  });
+});
+
+describe("renderScreen", () => {
+  it("tells the model the screen shows the phase timeline, the due review and the week strip", () => {
+    const phase = normalizePhase({ id: "ph_fakephas01", title: "Fake basics", week_start: 1, week_end: 2, status: "active" });
+    const next = normalizePhase({ id: "ph_fakephas02", title: "Fake families", week_start: 3, week_end: 4 });
+    const review = { ...reviewStep(phase, undefined, () => "st_fakerevw01"), scheduled_date: "2026-12-15" };
+    const later = normalizeStep({ id: "st_fakestep02", phase_id: next.id, title: "Fake later", kind: "study", minutes: 30, scheduled_date: "2026-12-16" });
+    const course = {
+      id: "co_fakecours1",
+      title: "Fake course",
+      next_action: "Fake next action",
+      topics: [],
+      phases: [{ ...phase, review_step_id: review.id }, next],
+      steps: [review, later],
+    } as unknown as Course;
+    const text = renderScreen({
+      today: "2026-12-15",
+      course,
+      today_step: review,
+      style: { id: "fake-style", title: "Fake style" },
+      dreams: [],
+      review_due: { kind: "both", phase_id: phase.id, step_id: review.id, date: "2026-12-15" },
+      week: [
+        { date: "2026-12-15", steps: [review] },
+        { date: "2026-12-16", steps: [later] },
+      ],
+    });
+    expect(text).toContain("It shows 2 phases on a timeline, each review as a checkpoint. Current phase: Phase 1 of 2: Fake basics (ph_fakephas01), weeks 1 to 2, active.");
+    expect(text).toContain("A phase review is due for Phase 1, Fake basics (ph_fakephas01), together with the weekly check as one sitting.");
+    expect(text).toContain("The week strip shows 2 sessions over the next 7 days.");
   });
 });
