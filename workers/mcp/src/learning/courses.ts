@@ -4,6 +4,7 @@ import {
   MAX_PHASES,
   MAX_STEPS_PER_PHASE,
   type BrainError,
+  type Commitment,
   type Course,
   type CourseChange,
   type CourseColour,
@@ -29,7 +30,24 @@ import { editSection, readFile, rebuildLinks, writeFile } from "../memory/vault"
 import { londonDate } from "../time";
 import { getGoal, newestActiveGoal } from "./goals";
 import { definedKeys, fromJson, toJson, type Row } from "./json";
-import { canExpandPhase, checkFit, currentPhase, ensurePhaseReviews, inClosedPhase, isExpanded, normalizePhase, normalizePlan, normalizeStep, phaseLocked, reviewLogged, scheduleCourse, validateOutline, type Commitments, type PlanFields } from "./plan";
+import {
+  canExpandPhase,
+  checkFit,
+  currentPhase,
+  ensurePhaseReviews,
+  inClosedPhase,
+  intoOnePhase,
+  isExpanded,
+  normalizePhase,
+  normalizePlan,
+  normalizeStep,
+  phaseLocked,
+  reviewLogged,
+  scheduleCourse,
+  validateOutline,
+  type Commitments,
+  type PlanFields,
+} from "./plan";
 import { getProfile } from "./profile";
 import { courseTopics, insertTopic, patchTopic } from "./topics";
 
@@ -43,6 +61,7 @@ const isDone = (step: Step) => step.done_on !== null;
 const isWork = (step: { kind: Step["kind"] }) => step.kind !== "review";
 
 export const coursePagePath = (id: string): string => `courses/${id}.md`;
+export const sourcePagePath = (id: string): string => `courses/${id}-source.md`;
 
 function toCourse(sql: SqlStorage, row: Row): Course {
   const id = String(row.id);
@@ -175,8 +194,12 @@ export function finishPlan(plan: PlanFields, commitments: Commitments, today: st
   return scheduleCourse(reviewed, commitments, today);
 }
 
-/** Time-bound courses, those with phases or a horizon, have to fit the learner's time. */
-const boundByTime = (plan: PlanFields): boolean => plan.phases.length > 0 || plan.horizon_weeks !== null;
+/** A course with a horizon has to fit the learner's time. Courses saved before horizons have none, so they never become unfit. */
+const boundByTime = (plan: PlanFields): boolean => plan.horizon_weeks !== null;
+
+/** Once the learner agrees to run over or to extend a phase, the horizon grows to wherever the rescheduled phases end. */
+export const stretchHorizon = (plan: PlanFields): PlanFields =>
+  plan.horizon_weeks === null ? plan : { ...plan, horizon_weeks: Math.max(plan.horizon_weeks, ...plan.phases.map((phase) => phase.week_end)) };
 
 const minutes = (n: number) => `${n} minute${n === 1 ? "" : "s"}`;
 
@@ -238,6 +261,16 @@ export function saveSteps(sql: SqlStorage, courseId: string, steps: Step[], now:
   sql.exec("UPDATE courses SET steps = ?, updated_at = ? WHERE id = ?", toJson(steps), now.toISOString(), courseId);
 }
 
+/** Keeps the text of a plan the learner brought on a page beside the course, so later phases are written out from it. */
+function saveSource(sql: SqlStorage, course: { id: string; title: string }, text: string, now: Date): void {
+  const path = sourcePagePath(course.id);
+  const section = `## Brought in on ${londonDate(now)}\n\n${text}`;
+  const saved = readFile(sql, path)?.body;
+  const body = saved ? `${saved.trimEnd()}\n\n${section}` : `# Source plan for ${course.title}\n\nThe plan as the learner brought it. Write out later phases from it.\n\n${section}`;
+  writeFile(sql, path, body, now.toISOString(), "mcp");
+  rebuildLinks(sql);
+}
+
 export function appendChange(sql: SqlStorage, course: { id: string; title: string; summary: string }, change: CourseChange, now: Date): void {
   const path = coursePagePath(course.id);
   const body = readFile(sql, path)?.body ?? [`# ${course.title}`, course.summary].filter(Boolean).join("\n\n");
@@ -254,11 +287,15 @@ export function logChange(sql: SqlStorage, course: Pick<Course, "id" | "title" |
 
 type TopicRef = Pick<Topic, "id" | "name">;
 
+/** The course topics a phase covers: the names it lists, else its steps' topics. Its review quizzes them, so it needs at least one. */
 function topicIds(names: readonly string[] | undefined, steps: readonly Step[], topics: readonly TopicRef[], phaseTitle: string): string[] | BrainError {
+  const none = brainError("invalid_input", `"${phaseTitle}" covers none of the course's topics, so its review would have nothing to quiz. List the ones it covers in topics: ${topics.map((t) => t.name).join(", ")}.`);
   if (names === undefined) {
     const named = new Set(steps.map((step) => step.topic.trim().toLowerCase()).filter(Boolean));
-    return topics.filter((topic) => named.has(topic.name.trim().toLowerCase())).map((topic) => topic.id);
+    const ids = topics.filter((topic) => named.has(topic.name.trim().toLowerCase())).map((topic) => topic.id);
+    return ids.length ? ids : none;
   }
+  if (!names.length) return none;
   const ids: string[] = [];
   for (const name of names) {
     const topic = topics.find((t) => sameTitle(t.name, name));
@@ -313,18 +350,29 @@ interface Draft {
   commitments: Commitments;
 }
 
+type DraftInput = CourseDraftInput & { study?: Commitment; practice?: Commitment };
+
+/** The saved profile's study and practice time, with any time the learner gave in this chat but hasn't saved laid over it. */
+export function commitmentsWith(sql: SqlStorage, unsaved: { study?: Commitment; practice?: Commitment }): Commitments {
+  const saved = commitmentsOf(sql);
+  return { study: unsaved.study ?? saved.study, practice: unsaved.practice ?? saved.practice };
+}
+
 /**
  * Builds, reviews and dates a course from createCourse's input without saving anything. Its topics get ids of their own,
- * which createCourse swaps for the saved topics' ids.
+ * which createCourse swaps for the saved topics' ids. A preview needs no saved goal, since the learner hasn't agreed to one yet.
  */
-export function draftCourse(sql: SqlStorage, input: CourseDraftInput, now: Date): Draft | BrainError {
+export function draftCourse(sql: SqlStorage, input: DraftInput, now: Date, preview = false): Draft | BrainError {
   const goal = input.goal_id === undefined ? newestActiveGoal(sql) : getGoal(sql, input.goal_id);
-  if (!goal) return brainError("goal_not_found", input.goal_id === undefined ? "Set a goal with brain.setGoal first." : `No goal with id ${input.goal_id}.`);
+  if (input.goal_id !== undefined && !goal) return brainError("goal_not_found", `No goal with id ${input.goal_id}.`);
+  if (!goal && !preview) return brainError("goal_not_found", "Set a goal with brain.setGoal first.");
   const title = input.title.toLowerCase();
-  const twin = sql
-    .exec<{ id: string; title: string }>("SELECT id, title FROM courses WHERE goal_id = ? AND status != 'done'", goal.id)
-    .toArray()
-    .find((row) => row.title.toLowerCase() === title);
+  const twin = goal
+    ? sql
+        .exec<{ id: string; title: string }>("SELECT id, title FROM courses WHERE goal_id = ? AND status != 'done'", goal.id)
+        .toArray()
+        .find((row) => row.title.toLowerCase() === title)
+    : undefined;
   if (twin) return brainError("course_exists", `There's already a course called "${twin.title}" for this goal: ${twin.id}. Change it with brain.updateCourse.`);
 
   const at = now.toISOString();
@@ -342,18 +390,22 @@ export function draftCourse(sql: SqlStorage, input: CourseDraftInput, now: Date)
     updated_at: at,
   }));
   const milestones = input.milestones.map((m) => newMilestone(m));
-  const structure = input.phases ? phasesFromInput(input.phases, topics, milestones) : { phases: [], steps: (input.steps ?? []).map((step) => newStep(step, "")) };
-  if ("error" in structure) return structure;
-  const commitments = commitmentsOf(sql);
-  const plan = finishPlan(
-    { milestones, ...structure, start_date: input.start_date ?? today, target_end_date: null, horizon_weeks: input.horizon_weeks ?? null, schedule: input.schedule ?? null },
-    commitments,
-    today,
-  );
+  const timeline = { start_date: input.start_date ?? today, target_end_date: null, schedule: input.schedule ?? null };
+  let laidOut: PlanFields;
+  if (input.phases) {
+    const structure = phasesFromInput(input.phases, topics, milestones);
+    if ("error" in structure) return structure;
+    laidOut = { milestones, ...structure, ...timeline, horizon_weeks: input.horizon_weeks ?? Math.max(...input.phases.map((phase) => phase.week_end)) };
+  } else {
+    const flat = { milestones, phases: [], steps: (input.steps ?? []).map((step) => newStep(step, "")), ...timeline, horizon_weeks: input.horizon_weeks ?? null };
+    laidOut = intoOnePhase(flat, { title: input.title, summary: input.summary, success: input.success }, topics.map((topic) => topic.id));
+  }
+  const commitments = commitmentsWith(sql, input);
+  const plan = finishPlan(laidOut, commitments, today);
   if ("error" in plan) return plan;
   const course: Course = {
     id,
-    goal_id: goal.id,
+    goal_id: goal?.id ?? "",
     title: input.title,
     summary: input.summary ?? "",
     colour: input.colour ?? "clay",
@@ -383,7 +435,7 @@ function remapTopics(plan: PlanFields, ids: ReadonlyMap<string, string>): PlanFi
 
 /** Validates and schedules a course like createCourse, works out whether it fits, and saves nothing. */
 export function previewCourse(sql: SqlStorage, input: PreviewCourseInput, now: Date): PreviewResult | BrainError {
-  const draft = draftCourse(sql, input, now);
+  const draft = draftCourse(sql, input, now, true);
   if ("error" in draft) return draft;
   return { course: draft.course, fit: draft.fit };
 }
@@ -394,6 +446,7 @@ export function createCourse(sql: SqlStorage, input: CreateCourseInput, now: Dat
   const { course } = draft;
   const unfit = fitProblem(draft.plan, draft.commitments, londonDate(now), input.allow_overrun);
   if (unfit) return unfit;
+  const plan = input.allow_overrun ? stretchHorizon(draft.plan) : draft.plan;
 
   sql.exec(
     `INSERT INTO courses (${COLUMNS}) VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?, '[]', '[]', ?, ?, ?)`,
@@ -410,8 +463,9 @@ export function createCourse(sql: SqlStorage, input: CreateCourseInput, now: Dat
     course.updated_at,
   );
   const ids = new Map(input.topics.map((topic, i) => [course.topics[i].id, insertTopic(sql, course.id, topic, now).id]));
-  savePlan(sql, course.id, remapTopics(draft.plan, ids), now);
+  savePlan(sql, course.id, remapTopics(plan, ids), now);
   if (!readFile(sql, course.page)) appendChange(sql, course, course.changes[0], now);
+  if (input.source_text) saveSource(sql, course, input.source_text, now);
   return getCourse(sql, course.id)!;
 }
 
@@ -519,7 +573,7 @@ export function updateCourse(sql: SqlStorage, input: UpdateCourseInput, now: Dat
     ...newTopics,
   ];
   const touchesPlan = PLAN_FIELDS.some((field) => input[field] !== undefined);
-  let plan = planOf(course);
+  let plan = course.phases.length ? planOf(course) : intoOnePhase(planOf(course), course, course.topics.map((topic) => topic.id));
   if (milestones) plan = { ...plan, milestones };
   if (touchesPlan) {
     const edited = editPlan(plan, input, topics);
@@ -527,13 +581,14 @@ export function updateCourse(sql: SqlStorage, input: UpdateCourseInput, now: Dat
     plan = edited;
   }
   const commitments = commitmentsOf(sql);
-  const finished = finishPlan(plan, commitments, today);
+  let finished = finishPlan(plan, commitments, today);
   if ("error" in finished) return finished;
   if (touchesPlan) {
     const before = finishPlan(planOf(course), commitments, today);
     const unfit = fitProblem(finished, commitments, today, input.allow_overrun, "error" in before ? undefined : before);
     if (unfit) return unfit;
   }
+  if (input.allow_overrun) finished = stretchHorizon(finished);
 
   const next = {
     title: input.title ?? course.title,
@@ -563,6 +618,7 @@ export function updateCourse(sql: SqlStorage, input: UpdateCourseInput, now: Dat
   }
   savePlan(sql, course.id, remapTopics(finished, ids), now);
   logChange(sql, { ...course, ...next }, input.reason, now);
+  if (input.source_text) saveSource(sql, { id: course.id, title: next.title }, input.source_text, now);
   return getCourse(sql, course.id)!;
 }
 
@@ -578,11 +634,10 @@ function editPlan(plan: PlanFields, input: UpdateCourseInput, topics: readonly T
     phases = patched.phases;
     patchIds.push(...patched.ids);
   }
-  if (input.horizon_weeks !== undefined || input.phases) {
-    const horizon = input.horizon_weeks ?? plan.horizon_weeks;
-    const last = Math.max(0, ...phases.map((phase) => phase.week_end));
-    if (horizon !== null && last > horizon) return brainError("invalid_input", `The phases run to week ${last} but the horizon is ${horizon} weeks.`);
-  }
+  const horizon = input.horizon_weeks ?? plan.horizon_weeks;
+  const placed = (input.phases ?? []).flatMap((patch, i) => (patch.id === undefined || patch.week_start !== undefined || patch.week_end !== undefined ? [phases.find((phase) => phase.id === patchIds[i])!] : []));
+  const beyond = placed.find((phase) => horizon !== null && phase.week_end > horizon);
+  if (beyond) return brainError("invalid_input", `"${beyond.title}" runs to week ${beyond.week_end} but the horizon is ${horizon} weeks.`);
 
   for (const id of input.remove_step_ids ?? []) {
     const step = plan.steps.find((s) => s.id === id);
@@ -592,17 +647,6 @@ function editPlan(plan: PlanFields, input: UpdateCourseInput, topics: readonly T
     if (step.kind === "review" && owner && !reviewLogged(owner)) return brainError("review_required", `"${step.title}" is the review of "${owner.title}". Every phase ends in a review, so it can't be removed.`);
   }
   upcoming = upcoming.filter((step) => !input.remove_step_ids?.includes(step.id));
-
-  if (!phases.length) {
-    if (input.steps) {
-      const saved = upcoming;
-      upcoming = input.steps.map((step) => {
-        const kept = saved.find((s) => s.id === step.id);
-        return kept ? mergedStep(kept, step, "") : newStep(step, "");
-      });
-    }
-    return { ...plan, phases, steps: [...done, ...upcoming], ...timeline(plan, input) };
-  }
 
   const current = currentPhase({ phases }) ?? phases[phases.length - 1];
   const replacements = new Map<string, StepInput[]>();

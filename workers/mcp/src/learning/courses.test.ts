@@ -3,7 +3,7 @@ import { isBrainError, type BrainError, type Course, type CreateCourseInput, typ
 import { ID_PATTERN } from "../ids";
 import { readFile } from "../memory/vault";
 import { FAKE_COURSE, FAKE_GOAL, FAKE_PHASED_COURSE, seedCourseSql, seedPhasedCourseSql, withSql } from "../testing";
-import { activeCourse, coursePagePath, createCourse, getCourse, listCourses, previewCourse, todayStep, updateCourse } from "./courses";
+import { activeCourse, coursePagePath, createCourse, getCourse, listCourses, previewCourse, sourcePagePath, todayStep, updateCourse } from "./courses";
 import { setGoal } from "./goals";
 import { setProfile } from "./profile";
 import { logSession } from "./sessions";
@@ -18,7 +18,7 @@ const updated = (sql: SqlStorage, input: UpdateCourseInput, now = LATER): Course
 };
 
 describe("createCourse", () => {
-  it("creates topics, steps and milestones with fresh ids, a changes log and its page", async () => {
+  it("creates topics, steps and milestones with fresh ids, a changes log and its page, putting steps sent without phases in one phase with a review", async () => {
     const { course, page, read } = await withSql((sql) => {
       const { course } = seedCourseSql(sql, NOW);
       return { course, page: readFile(sql, coursePagePath(course.id))?.body, read: getCourse(sql, course.id) };
@@ -34,7 +34,12 @@ describe("createCourse", () => {
       ["st_", "study", null],
       ["st_", "practice", null],
       ["st_", "study", null],
+      ["st_", "review", null],
     ]);
+    expect(course.phases).toHaveLength(1);
+    expect(course.phases[0]).toMatchObject({ status: "active", review_step_id: course.steps[3].id, topic_ids: course.topics.map((t) => t.id), exit_criteria: [FAKE_COURSE.success] });
+    expect(course.steps.every((s) => s.phase_id === course.phases[0].id)).toBe(true);
+    expect(course.horizon_weeks).toBeNull();
     expect(course.milestones.map(({ title, done }) => ({ title, done }))).toEqual(FAKE_COURSE.milestones);
     for (const milestone of course.milestones) expect(milestone.id).toMatch(/^ms_/);
     expect(page).toBe(`# ${FAKE_COURSE.title}\n\n${FAKE_COURSE.summary}\n\n## Changes\n\n- 2026-12-15: Created\n`);
@@ -81,9 +86,11 @@ describe("updateCourse", () => {
     const { course, done } = await withSql((sql) => {
       const { course } = seedCourseSql(sql, NOW);
       logSession(sql, { course_id: course.id, step_id: course.steps[0].id, kind: "study", minutes: 20, summary: "Fake reading done" }, NOW);
-      return { done: course.steps[0], course: updated(sql, { id: course.id, reason: "Fake week is shorter", steps: [{ title: "Five fake minutes of leaves", kind: "practice", minutes: 5 }] }) };
+      const review = course.steps[3];
+      const steps = [{ title: "Five fake minutes of leaves", kind: "practice" as const, minutes: 5 }, { id: review.id, title: review.title, kind: review.kind, minutes: review.minutes }];
+      return { done: course.steps[0], course: updated(sql, { id: course.id, reason: "Fake week is shorter", steps }) };
     });
-    expect(course.steps).toHaveLength(2);
+    expect(course.steps.map((s) => s.kind)).toEqual(["study", "practice", "review"]);
     expect(course.steps[0]).toEqual({ ...done, done_on: "2026-12-15" });
     expect(course.steps[1]).toMatchObject({ title: "Five fake minutes of leaves", kind: "practice", minutes: 5, topic: "", detail: "", done_on: null });
     expect(course.steps[1].id).not.toBe(done.id);
@@ -252,21 +259,47 @@ describe("createCourse with phases", () => {
     expect(result.allowed).toMatchObject({ title: THIRTEEN_WEEKS.title });
   });
 
-  it("refuses an unknown phase topic or milestone", async () => {
+  it("refuses an unknown phase topic or milestone, and a phase that covers no topic", async () => {
     const result = await withSql((sql) => {
       const goal = setGoal(sql, FAKE_GOAL, MONDAY) as Goal;
       const [first, ...rest] = FAKE_PHASED_COURSE.phases!;
       const create = (phase: typeof first) => createCourse(sql, { ...FAKE_PHASED_COURSE, goal_id: goal.id, allow_overrun: true, phases: [phase, ...rest] }, MONDAY);
-      return { topic: create({ ...first, topics: ["Fake mystery"] }), milestone: create({ ...first, milestone: "Fake nowhere" }), courses: listCourses(sql) };
+      const untagged = { ...first, topics: undefined, steps: first.steps!.map((step) => ({ ...step, topic: "Leaf shapes" })) };
+      return { topic: create({ ...first, topics: ["Fake mystery"] }), milestone: create({ ...first, milestone: "Fake nowhere" }), none: create(untagged), courses: listCourses(sql) };
     });
     expect(result.topic).toMatchObject({ error: "invalid_input" });
+    expect(result.none).toMatchObject({ error: "invalid_input", message: expect.stringContaining("covers none of the course's topics") });
     expect((result.topic as BrainError).message).toContain("Fake mystery");
     expect(result.milestone).toMatchObject({ error: "invalid_input" });
     expect(result.courses).toEqual([]);
   });
 });
 
+describe("source plans", () => {
+  it("keeps the text of a plan they brought on a page beside the course, adding a later one below it", async () => {
+    const page = await withSql((sql) => {
+      const { course } = seedPhasedCourseSql(sql, MONDAY, { source_text: "Fake week 1: read the fake leaf guide. Fake week 5: the fake roots paper." });
+      updated(sql, { id: course.id, reason: "Fake merge", source_text: "Fake extra plan: the fake soil docs." }, MONDAY);
+      return readFile(sql, sourcePagePath(course.id))?.body;
+    });
+    expect(page).toContain("# Source plan for Fake houseplants in phases");
+    expect(page).toContain("Fake week 5: the fake roots paper.");
+    expect(page!.indexOf("Fake extra plan")).toBeGreaterThan(page!.indexOf("Fake week 5"));
+  });
+});
+
 describe("previewCourse", () => {
+  it("previews before any goal or time is saved, checking the fit against the time they gave", async () => {
+    const result = await withSql((sql) => ({
+      unsaved: previewCourse(sql, { ...THIRTEEN_WEEKS, study: { minutes: 20, per_week: 5 }, practice: PRACTICE_120 }, MONDAY),
+      saved: previewCourse(sql, THIRTEEN_WEEKS, MONDAY),
+      goals: sql.exec("SELECT COUNT(*) AS n FROM goals").one().n,
+    }));
+    expect(result.unsaved).toMatchObject({ course: { goal_id: "" }, fit: { study: { available: 1300 }, practice: { available: 1560 } } });
+    expect(result.saved).toMatchObject({ fit: { study: { available: 0 }, practice: { available: 0 } } });
+    expect(result.goals).toBe(0);
+  });
+
   it("dates the course and reports the fit without saving anything", async () => {
     const result = await withSql((sql) => {
       setProfile(sql, { study: { minutes: 20, per_week: 5 }, practice: PRACTICE_120 }, MONDAY);
@@ -347,7 +380,7 @@ describe("updateCourse with phases", () => {
   it("adds a new phase with its review and dates, and refuses one that overlaps", async () => {
     const result = await withSql((sql) => {
       const { course } = seedPhasedCourseSql(sql, MONDAY);
-      const added = updated(sql, { id: course.id, reason: "Fake extra phase", phases: [{ title: "Fake repotting", purpose: "Repot fake plants", week_start: 4, week_end: 4, exit_criteria: ["Repots a fake fern"], topics: ["Fake watering"], planned: { study_sessions: 2, practice_sessions: 0, minutes: 60 } }] }, MONDAY);
+      const added = updated(sql, { id: course.id, reason: "Fake extra phase", horizon_weeks: 4, phases: [{ title: "Fake repotting", purpose: "Repot fake plants", week_start: 4, week_end: 4, exit_criteria: ["Repots a fake fern"], topics: ["Fake watering"], planned: { study_sessions: 2, practice_sessions: 0, minutes: 60 } }] }, MONDAY);
       const overlap = updateCourse(sql, { id: course.id, reason: "Fake overlap", phases: [{ title: "Fake clash", purpose: "Clash with week 4", week_start: 4, week_end: 5, exit_criteria: ["Fake"], planned: { study_sessions: 1, practice_sessions: 0, minutes: 30 } }] }, MONDAY);
       return { added, overlap };
     });

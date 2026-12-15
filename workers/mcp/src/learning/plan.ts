@@ -3,6 +3,7 @@ import {
   outlineProblem,
   PASS_RULE,
   WEEKDAYS,
+  type CheckWaits,
   type Commitment,
   type Course,
   type ExpansionDue,
@@ -435,20 +436,48 @@ export function expansionDue(course: Pick<Course, "phases" | "start_date">, toda
   return daysBetween(today, starts) <= 7 && canExpandPhase(course.phases, index) ? { phase_id: phase.id, starts } : null;
 }
 
-/**
- * A phase review is due when the next upcoming step outside a closed phase is the current phase's review. A due weekly check joins it as one
- * sitting when the review is due now or dated in the same ISO week.
- */
-export function reviewDue(course: Pick<Course, "phases" | "steps">, today: string, weeklyDue: boolean): ReviewDue | null {
+/** The current phase's upcoming review, and whether it's the next step to do. */
+function currentReview(course: Pick<Course, "phases" | "steps">): { phase: Phase; review: Step; next: boolean } | null {
   const phase = currentPhase(course);
   const review = phase ? course.steps.find((step) => step.id === phase.review_step_id && !isDone(step)) : undefined;
+  if (!phase || !review) return null;
   const next = course.steps.find((step) => !isDone(step) && !inClosedPhase(course, step));
-  const phaseDue = review !== undefined && next?.id === review.id;
-  const sameWeek = review?.scheduled_date ? weekMonday(review.scheduled_date) === weekMonday(today) : false;
-  const at = (kind: ReviewDue["kind"]): ReviewDue => ({ kind, phase_id: phase!.id, step_id: review!.id, date: review!.scheduled_date ?? today });
-  if (review && weeklyDue && (phaseDue || sameWeek)) return at("both");
-  if (phaseDue) return at("phase");
+  return { phase, review, next: next?.id === review.id };
+}
+
+/** A phase review is due once it's the next step outside a closed phase. A due weekly check then joins it as one sitting. */
+export function reviewDue(course: Pick<Course, "phases" | "steps">, today: string, weeklyDue: boolean): ReviewDue | null {
+  const current = currentReview(course);
+  if (current?.next) return { kind: weeklyDue ? "both" : "phase", phase_id: current.phase.id, step_id: current.review.id, date: current.review.scheduled_date ?? today };
   return weeklyDue ? { kind: "weekly", phase_id: null, step_id: null, date: today } : null;
+}
+
+/** A due weekly check waits for the phase review when the review is dated later the same ISO week, with sessions still before it. */
+export function checkWaits(course: Pick<Course, "phases" | "steps">, today: string, weeklyDue: boolean): CheckWaits | null {
+  const current = currentReview(course);
+  const date = current?.review.scheduled_date;
+  if (!weeklyDue || !current || current.next || !date || weekMonday(date) !== weekMonday(today)) return null;
+  return { phase_id: current.phase.id, step_id: current.review.id, date };
+}
+
+/** Steps saved or sent without phases, in one active phase that covers every topic, with the course's success as its exit criterion. */
+export function intoOnePhase(plan: PlanFields, course: { title: string; summary: string; success: string }, topicIds: readonly string[]): PlanFields {
+  const phase = normalizePhase({
+    id: newId("ph"),
+    title: course.title,
+    purpose: course.summary || course.success,
+    week_start: 1,
+    week_end: plan.horizon_weeks ?? 1,
+    exit_criteria: course.success ? [course.success] : [],
+    topic_ids: [...topicIds],
+    status: "active",
+  });
+  return {
+    ...plan,
+    milestones: plan.milestones.map((milestone) => ({ ...milestone, id: milestone.id || newId("ms") })),
+    phases: [phase],
+    steps: plan.steps.map((step) => ({ ...step, phase_id: phase.id })),
+  };
 }
 
 /** The next 7 days from today, each with its upcoming steps. Anything dated before today and not done shows today. */

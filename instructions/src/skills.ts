@@ -23,7 +23,7 @@ Call \`open_pearl\` first. Read the active course, today's step, the active styl
 
 ## Hand a review to reflect
 
-When today's step is a review, or \`open_pearl\` says a phase review is due, hand over to reflect. Never teach a review as a lesson and never log it with \`brain.logSession\`: reflect runs its quiz and closes it with \`brain.closePhase\`. If they'd rather not review today, offer revision on the phase's topics, logged without \`step_id\`, and leave the review due. The next phase stays locked until the review is logged or they choose, in reflect, to move on.
+When today's step is a review, or \`open_pearl\` says a phase review is due, hand over to reflect. Never teach a review as a lesson and never log it with \`brain.logSession\`: reflect runs its quiz and closes it with \`brain.closePhase\`. If they'd rather not review today, offer revision on the phase's topics, logged without \`step_id\`, and leave the review due. The next phase stays locked until the review is logged or they choose, in reflect, to move on. When \`open_pearl\` says the weekly check waits for a phase review later this week, teach today's step and don't offer the check: it joins that review.
 
 ## Teach in the active style
 
@@ -35,7 +35,7 @@ Load the skill named by the active style, \`socratic-tutor\` by default. Without
 
 ## Write out the next phase
 
-When \`open_pearl\` says a phase starts within a week and isn't written out yet, offer once to write it out. Pearl flags it only when the phase before has started. Draft its sessions from the phase's planned sessions and minutes, description, topics and exit criteria, and from what the learner has shown so far. Give each session objectives, a timed outline whose parts add up to its minutes, resources, an output and a check question. Show them with their dates, and save with \`brain.expandPhase\` once they agree. Don't offer it otherwise. If Pearl refuses because the phase before hasn't started, say so and carry on with today's step.
+When \`open_pearl\` says a phase starts within a week and isn't written out yet, offer once to write it out. Pearl flags it only when the phase before has started. Draft its sessions from the phase's planned sessions and minutes, description, topics and exit criteria, and from what the learner has shown so far. If the course came from a plan they brought, read its page \`courses/<course id>-source.md\` with \`read_wiki\` first, and keep that phase's checklists and named resources as the plan had them. Give each session objectives, a timed outline whose parts add up to its minutes, resources, an output and a check question. Show them with their dates, and save with \`brain.expandPhase\` once they agree. Don't offer it otherwise. If Pearl refuses because the phase before hasn't started, say so and carry on with today's step.
 
 ## Socratic tutor inside Pearl
 

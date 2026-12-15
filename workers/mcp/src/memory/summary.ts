@@ -1,10 +1,10 @@
 import { DEFAULT_STYLE_ID, findStyle } from "@day32/instructions";
-import { brainError, type BrainError, type BrainSummary, type Commitment, type Course, type ExpansionDue, type Profile, type ReviewDue, type ScreenState, type Step, type StyleRef, type WeekDay } from "../contract";
+import { brainError, type BrainError, type BrainSummary, type CheckWaits, type Commitment, type Course, type ExpansionDue, type Profile, type ReviewDue, type ScreenState, type Step, type StyleRef, type WeekDay } from "../contract";
 import { activeCourse, getCourse, listCourses, todayStep } from "../learning/courses";
 import { pendingDreams, queuedDreams } from "../learning/dreams";
 import { getGoal, newestActiveGoal } from "../learning/goals";
 import { commitmentText, getProfile } from "../learning/profile";
-import { currentPhase, expansionDue, isExpanded, reviewDue, weekAhead } from "../learning/plan";
+import { checkWaits, currentPhase, expansionDue, isExpanded, reviewDue, weekAhead } from "../learning/plan";
 import { checkDue, lastReflectionDate } from "../learning/reflections";
 import { daysBetween } from "../learning/json";
 import { phaseLabel, renderDream, renderPhaseLine, renderStep } from "../learning/render";
@@ -15,13 +15,23 @@ import { listPages } from "./vault";
 export const MAX_SUMMARY_PAGES = 50;
 export const MAX_SUMMARY_REMEMBERED = 40;
 
-/** What's due on a course, read the same way by open_pearl and the screen. */
-function dueOn(sql: SqlStorage, course: Course, today: string): { check_due: boolean; review_due: ReviewDue | null; expansion_due: ExpansionDue | null; week: WeekDay[] } {
-  const check_due = checkDue(sql, course, today);
-  return { check_due, review_due: reviewDue(course, today, check_due), expansion_due: expansionDue(course, today), week: weekAhead(course, today) };
+interface Due {
+  check_due: boolean;
+  check_waits: CheckWaits | null;
+  review_due: ReviewDue | null;
+  expansion_due: ExpansionDue | null;
+  week: WeekDay[];
 }
 
-const NOTHING_DUE = { review_due: null, expansion_due: null, week: [] };
+/** What's due on a course, read the same way by open_pearl and the screen. */
+function dueOn(sql: SqlStorage, course: Course, today: string): Due {
+  const weekly = checkDue(sql, course, today);
+  const check_waits = checkWaits(course, today, weekly);
+  const check_due = weekly && check_waits === null;
+  return { check_due, check_waits, review_due: reviewDue(course, today, check_due), expansion_due: expansionDue(course, today), week: weekAhead(course, today) };
+}
+
+const NOTHING_DUE = { check_waits: null, review_due: null, expansion_due: null, week: [] };
 
 function styleRef(profile: Profile | null): StyleRef {
   const id = profile?.active_style ?? DEFAULT_STYLE_ID;
@@ -47,6 +57,7 @@ export function buildSummary(sql: SqlStorage, now: Date): BrainSummary {
     today_step: course ? todayStep(course) : null,
     style: styleRef(profile),
     check_due: due.check_due,
+    check_waits: due.check_waits,
     review_due: due.review_due,
     expansion_due: due.expansion_due,
     week: due.week,
@@ -122,7 +133,11 @@ function renderTimeline(course: Course, today: string): string {
   return ` ${position}, ${course.start_date} to ${course.target_end_date ?? "no end date yet"}.`;
 }
 
-function renderDue({ course, review_due, check_due }: BrainSummary): string {
+function renderDue({ course, review_due, check_due, check_waits }: BrainSummary): string {
+  if (check_waits) {
+    const phase = course ? phaseLabel(course, check_waits.phase_id) : "the current phase";
+    return `A weekly check is due, but the review of ${phase} (step ${check_waits.step_id}) is dated ${shortDay(check_waits.date)}, the same week, with sessions still to do before it. Carry on with today's step and hold the check for that review, as one sitting.`;
+  }
   if (!review_due) return check_due ? "A weekly check is due." : "";
   if (review_due.kind === "weekly") return "A weekly check is due.";
   const phase = course && review_due.phase_id ? phaseLabel(course, review_due.phase_id) : "the current phase";

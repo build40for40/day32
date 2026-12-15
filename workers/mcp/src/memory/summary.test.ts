@@ -25,6 +25,7 @@ const EMPTY: BrainSummary = {
   today_step: null,
   style: DEFAULT_STYLE,
   check_due: false,
+  check_waits: null,
   review_due: null,
   expansion_due: null,
   week: [],
@@ -144,6 +145,20 @@ describe("phase reviews and weekly checks", () => {
     expect(text).not.toContain("A weekly check is due");
   });
 
+  it("holds a due weekly check for a phase review later the same week while sessions come first, and teaches today's step", async () => {
+    const summary = await withSql((sql) => {
+      const { course } = seedCourseSql(sql, new Date("2026-12-07T12:00:00Z"));
+      const one = fakePhase(1, { week_start: 1, week_end: 2, status: "active" });
+      savePlan(sql, course.id, [one], [fakeStep("st_fakenext01", one, { scheduled_date: "2026-12-16" }), fakeReview("st_fakerevw01", one, { scheduled_date: "2026-12-18" })]);
+      return buildSummary(sql, NOW);
+    });
+    expect(summary).toMatchObject({ check_due: false, review_due: null, check_waits: { phase_id: "ph_fakephas01", step_id: "st_fakerevw01", date: "2026-12-18" } });
+    expect(summary.today_step?.id).toBe("st_fakenext01");
+    const text = renderSummary(summary);
+    expect(text).toContain("A weekly check is due, but the review of Phase 1, Fake phase 1 (ph_fakephas01) (step st_fakerevw01) is dated Fri 18 Dec, the same week, with sessions still to do before it.");
+    expect(text).not.toContain("A phase review is due");
+  });
+
   it("keeps a weekly check separate from a phase review in a later week", async () => {
     const summary = await withSql((sql) => {
       const { course } = seedCourseSql(sql, new Date("2026-12-07T12:00:00Z"));
@@ -256,7 +271,7 @@ describe("renderSummary", () => {
     const text = renderSummary({ ...summary, profile: { level: "Fake beginner", interests: ["fake ferns"], study: { minutes: 20, per_week: 3 }, practice: null, styles: [], active_style: DEFAULT_STYLE_ID, preferences: [], updated_at: NOW.toISOString() } });
     expect(text).toContain("Profile:\n- Level: Fake beginner\n- Interests: fake ferns\n- Study: 20 minutes, 3 times a week");
     expect(text).toContain(`Goal (${summary.goal!.id}): ${FAKE_GOAL.x} -> ${FAKE_GOAL.y}`);
-    expect(text).toContain(`Active course: ${FAKE_COURSE.title} (${summary.course!.id}), 0 of 3 steps done.`);
+    expect(text).toContain(`Active course: ${FAKE_COURSE.title} (${summary.course!.id}), 0 of 4 steps done.`);
     expect(text).toContain(`Today's step: ${summary.today_step!.id}: Read about fake leaf shapes`);
     expect(text).toContain("A weekly check is due.");
   });

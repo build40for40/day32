@@ -18,7 +18,7 @@ When the guide or screen shows a pending proposal, show each change as **current
 
 ## Review a phase
 
-Run a phase review when `open_pearl` says one is due or today's step is a review, not only when the weekly calendar says so. The review is a required step of the course. Read the phase's topics, exit criteria, gaps and review step with `get_course`. If a weekly check falls in the same week, hold one sitting: one quiz and one reflection that covers both the phase and the week.
+Run a phase review when `open_pearl` says one is due or today's step is a review, not only when the weekly calendar says so. It's due once the phase's sessions are done and the review is the next step. If the learner asks for it earlier, finish the phase's sessions first unless they want to be tested now. The review is a required step of the course. Read the phase's topics, exit criteria, gaps and review step with `get_course`. If a weekly check is due as well, hold one sitting: one quiz and one reflection that covers both the phase and the week.
 
 1. **Quiz.** Ask about every topic in the phase, one question at a time, in fresh situations that test its exit criteria. Use the review's question count. Record the answers with `brain.recordCheck`, kind quiz, with its phase_id and a result for every topic. A phase quiz is one check towards a level and never raises a level by itself.
 2. **Compare.** Set the results against each exit criterion. Name what was met, what was not and what remains uncertain. Say whether the quiz meets the pass rule.
@@ -32,7 +32,7 @@ A learner who declines the quiz can still finish the reflection, but the phase c
 
 ## Check the week
 
-When the weekly flag is due, offer one review, even after a long absence. If a phase review is due the same week, fold the weekly check into it as above. Honour an earlier explicit request. If the learner skips, return to their lesson. A passing comment during a lesson belongs in the session log and does not start this review.
+When the weekly flag is due, offer one review, even after a long absence. If a phase review is due too, fold the weekly check into it as above. If `open_pearl` says the weekly check waits for a phase review later this week, don't run it now: it joins that review. Honour an earlier explicit request. If the learner skips, return to their lesson. A passing comment during a lesson belongs in the session log and does not start this review.
 
 When resuming, match the course and review period against history and available conversation context. Reuse saved checks, name any missing information and ask only for the next unanswered item. Never reconstruct unsaved answers. If a prior dream appears mid-review, handle its decision separately, then return to the unfinished review. Never treat an answer to one as confirmation of the other.
 

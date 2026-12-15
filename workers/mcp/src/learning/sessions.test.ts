@@ -23,6 +23,7 @@ describe("logSession", () => {
       [result.course.steps[1].id, "2026-12-15"],
       [result.course.steps[0].id, null],
       [result.course.steps[2].id, null],
+      [result.course.steps[3].id, null],
     ]);
     expect(todayStep(result.after)?.id).toBe(result.course.steps[0].id);
   });

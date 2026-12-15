@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFile } from "../memory/vault";
 import { FAKE_GOAL, withSql } from "../testing";
-import { coursePagePath, getCourse } from "./courses";
+import { coursePagePath, getCourse, updateCourse } from "./courses";
 import { setGoal } from "./goals";
 import { migrateCoursesToPhases } from "./migrate-phases";
 import { setProfile } from "./profile";
@@ -74,5 +74,21 @@ describe("migrateCoursesToPhases", () => {
     expect(migrated.changes).toEqual([...unmigrated.changes, { date: "2026-12-15", reason: "Moved into phases" }]);
     expect(result.page).toContain("- 2026-12-15: Moved into phases");
     expect(result.again).toEqual(migrated);
+  });
+
+  it("leaves a migrated course without a horizon, so more work is never refused as not fitting their time", async () => {
+    const result = await withSql((sql) => {
+      setProfile(sql, { study: { minutes: 20, per_week: 3 } }, new Date(CREATED));
+      const id = seedLegacy(sql);
+      migrateCoursesToPhases(sql, NOW);
+      const migrated = getCourse(sql, id)!;
+      const kept = migrated.steps.filter((s) => s.done_on === null).map(({ id, title, kind, minutes }) => ({ id, title, kind, minutes }));
+      const added = updateCourse(sql, { id, reason: "Fake extra reading", steps: [{ title: "Read about fake roots", kind: "study", minutes: 20 }, ...kept] }, new Date(NOW));
+      if ("error" in added) throw new Error(added.message);
+      return { migrated, added };
+    });
+    expect(result.migrated.horizon_weeks).toBeNull();
+    expect(result.added.horizon_weeks).toBeNull();
+    expect(result.added.steps.map((s) => s.title)).toContain("Read about fake roots");
   });
 });

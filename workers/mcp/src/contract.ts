@@ -41,6 +41,7 @@ export const MAX_PHASES = 16;
 export const MAX_STEPS_PER_PHASE = 40;
 export const MAX_COURSE_STEPS = 300;
 export const MAX_HORIZON_WEEKS = 104;
+export const MAX_SOURCE_CHARS = 20_000;
 export const DEFAULT_REVIEW_MINUTES = 30;
 export const MIN_REVIEW_MINUTES = 15;
 export const MAX_REVIEW_MINUTES = 90;
@@ -227,6 +228,7 @@ function rollingWaveIssues(plan: { steps?: unknown[]; phases?: { steps?: { kind:
   });
 }
 const goalStatus = z.enum(["active", "done", "dropped"]);
+const sourceText = z.string().trim().min(20).max(MAX_SOURCE_CHARS);
 const courseStatus = z.enum(["active", "paused", "done"]);
 const checkIds = (min: number) =>
   z
@@ -304,11 +306,14 @@ const courseShape = z.object({
   horizon_weeks: count(1, MAX_HORIZON_WEEKS).optional(),
   schedule: scheduleInput.optional(),
   allow_overrun: z.boolean().optional(),
+  source_text: sourceText.optional(),
 });
+/** Time the learner gave in this chat that isn't saved in their profile yet. */
+const unsavedTime = { study: commitment.optional(), practice: commitment.optional() };
 /** A course in createCourse's shape before the rolling-wave rules: what importPlan takes as its draft. */
 export const courseDraftInput = courseShape.superRefine(planIssues);
 export const createCourseInput = courseShape.superRefine(planIssues).superRefine(rollingWaveIssues);
-export const previewCourseInput = createCourseInput;
+export const previewCourseInput = courseShape.extend(unsavedTime).superRefine(planIssues).superRefine(rollingWaveIssues);
 export const updateCourseInput = z
   .object({
     id: entityId,
@@ -329,6 +334,7 @@ export const updateCourseInput = z
     horizon_weeks: count(1, MAX_HORIZON_WEEKS).optional(),
     schedule: scheduleInput.optional(),
     allow_overrun: z.boolean().optional(),
+    source_text: sourceText.optional(),
   })
   .refine((input) => hasAnyKey(input, ["id", "reason", "allow_overrun"]), "Give at least one field to change besides id and reason.")
   .superRefine(stepCapIssues);
@@ -358,14 +364,18 @@ export const closePhaseInput = z
   .refine((input) => input.outcome !== "extended" || input.catch_up !== undefined, { message: "Extending a phase needs catch_up steps for the gaps.", path: ["catch_up"] })
   .refine((input) => input.outcome === "extended" || input.catch_up === undefined, { message: "Only an extended phase takes catch_up steps.", path: ["catch_up"] })
   .refine((input) => (input.catch_up ?? []).every(isWork), { message: "catch_up holds study and practice steps. Pearl adds the fresh review itself.", path: ["catch_up"] });
-export const importPlanInput = z.object({
-  source_text: z.string().trim().min(20).max(20_000),
-  draft: courseDraftInput,
-  apparent_goal: text(500).min(3),
-  goal_id: entityId.optional(),
-  course_id: entityId.optional(),
-  mode: z.enum(IMPORT_MODES),
-});
+export const importPlanInput = z
+  .object({
+    source_text: sourceText,
+    draft: courseDraftInput,
+    apparent_goal: text(500).min(3),
+    goal_id: entityId.optional(),
+    goal: goalFields.y.optional(),
+    course_id: entityId.optional(),
+    mode: z.enum(IMPORT_MODES),
+    ...unsavedTime,
+  })
+  .refine((input) => input.goal_id === undefined || input.goal === undefined, { message: "Send goal_id for a saved goal or goal for one that isn't saved yet, not both.", path: ["goal"] });
 export const setLevelInput = z.object({
   topic_id: entityId,
   level: count(0, MAX_LEVEL),
@@ -697,6 +707,8 @@ export interface ClosePhaseResult {
 }
 export interface GoalCheck {
   active_goal: Goal | null;
+  /** The goal the plan was compared with: the unsaved goal sent, else the saved goal's y. */
+  compared_goal: string | null;
   apparent_goal: string;
   differs: boolean;
   needs_choice: boolean;
@@ -743,6 +755,12 @@ export interface ReviewDue {
   kind: "phase" | "weekly" | "both";
   phase_id: string | null;
   step_id: string | null;
+  date: string;
+}
+/** A phase review dated later in the same ISO week as a due weekly check, which waits to join it. */
+export interface CheckWaits {
+  phase_id: string;
+  step_id: string;
   date: string;
 }
 export interface ExpansionDue {
@@ -863,9 +881,11 @@ export interface BrainSummary {
   courses: CourseLine[];
   today_step: Step | null;
   style: StyleRef;
+  /** False while a due weekly check waits for a phase review later the same week. */
   check_due: boolean;
-  /** A phase review, a weekly check, or both in one sitting when they fall in the same ISO week. */
+  /** A phase review once it's the next step, a weekly check, or both in one sitting. */
   review_due: ReviewDue | null;
+  check_waits: CheckWaits | null;
   expansion_due: ExpansionDue | null;
   /** The next 7 days from today, each with its upcoming steps. */
   week: WeekDay[];

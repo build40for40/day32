@@ -209,7 +209,7 @@ describe("currentValue", () => {
       gone: currentValue(sql, { area: "course", target: "co_fake000000", field: "title" }),
       level: currentValue(sql, { area: "topic", target: course.topics[0].id, field: "level" }),
     }));
-    expect(result.steps).toHaveLength(3);
+    expect(result.steps).toHaveLength(4);
     expect(result.gone).toBeUndefined();
     expect(result.level).toBeUndefined();
   });

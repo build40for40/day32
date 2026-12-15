@@ -24,10 +24,9 @@ import {
 } from "../contract";
 import { newId } from "../ids";
 import { londonDate } from "../time";
-import { activeCourse, getCourse } from "./courses";
+import { activeCourse, commitmentsWith, getCourse } from "./courses";
 import { getGoal, newestActiveGoal } from "./goals";
 import { checkFit, ensurePhaseReviews, normalizePhase, normalizeStep, reviewLogged, scheduleCourse, type Commitments, type PlanFields } from "./plan";
-import { getProfile } from "./profile";
 
 /** A step this many of the learner's sittings long, or longer, is too big for one session. */
 export const TOO_BIG_SITTINGS = 2;
@@ -37,7 +36,7 @@ export const TOO_SMALL_SITTINGS = 0.25;
 export const MIN_MINUTES_PER_ITEM = 10;
 /** The sitting length assumed for a kind of step the learner gave no time for. */
 export const DEFAULT_SITTING_MINUTES = 30;
-/** The share of key words two goals have in common, out of the shorter goal's, from which they count as the same goal. */
+/** The share of key words two goals have in common, out of every key word either uses, from which they count as the same goal. */
 export const GOAL_MATCH_SHARE = 0.5;
 
 const WRITTEN_OUT_PHASES = 2;
@@ -72,18 +71,29 @@ function keyWords(text: string): Set<string> {
   return new Set(words.map(stem));
 }
 
-/** Whether two goals share enough key words to be the same goal. A crude check: it only decides whether to ask the learner. */
+/**
+ * Whether two goals share enough key words to be the same goal. Words only one of them uses count against a match, so a
+ * short goal that shares the field but aims elsewhere differs. A crude check that errs towards asking the learner.
+ */
 export function goalsMatch(a: string, b: string): boolean {
   const left = keyWords(a);
   const right = keyWords(b);
   if (!left.size || !right.size) return false;
   const shared = [...left].filter((word) => right.has(word)).length;
-  return shared / Math.min(left.size, right.size) >= GOAL_MATCH_SHARE;
+  return shared / (left.size + right.size - shared) >= GOAL_MATCH_SHARE;
 }
 
-export function goalCheck(activeGoal: Goal | null, apparentGoal: string): GoalCheck {
-  const differs = activeGoal !== null && !goalsMatch(activeGoal.y, apparentGoal);
-  return { active_goal: activeGoal, apparent_goal: apparentGoal, differs, needs_choice: differs };
+/** Compares the plan's goal with the goal the learner stated in this chat when it isn't saved yet, else with the saved goal. */
+export function goalCheck(activeGoal: Goal | null, apparentGoal: string, unsavedGoal?: string): GoalCheck {
+  const compared = unsavedGoal ?? activeGoal?.y ?? null;
+  const differs = compared !== null && !goalsMatch(compared, apparentGoal);
+  return { active_goal: activeGoal, compared_goal: compared, apparent_goal: apparentGoal, differs, needs_choice: differs };
+}
+
+/** The draft topics a phase covers: the names it lists, else the topics its steps name. */
+function phaseTopics(phase: DraftPhase, draft: Draft): string[] {
+  if (phase.topics) return phase.topics;
+  return draft.topics.map((topic) => topic.name).filter((name) => (phase.steps ?? []).some((step) => step.topic !== undefined && sameTitle(step.topic, name)));
 }
 
 function draftProblem(draft: Draft, mode: ImportPlanInput["mode"]): string | null {
@@ -92,6 +102,7 @@ function draftProblem(draft: Draft, mode: ImportPlanInput["mode"]): string | nul
   for (const [i, phase] of draft.phases.entries()) {
     const unknown = (phase.topics ?? []).find((name) => !draft.topics.some((topic) => sameTitle(topic.name, name)));
     if (unknown) return `Phase ${i + 1} covers "${unknown}", which isn't one of the draft's topics. Add it to topics or use a topic's name.`;
+    if (!phaseTopics(phase, draft).length) return `Phase ${i + 1} covers none of the draft's topics, so its review would have nothing to quiz. List the ones it covers in topics.`;
     if (phase.milestone && !draft.milestones.some((m) => sameTitle(m.title, phase.milestone!)))
       return `Phase ${i + 1} reaches "${phase.milestone}", which isn't one of the draft's milestones.`;
     const work = (phase.steps ?? []).filter(isWork).length;
@@ -174,7 +185,7 @@ function buildPlan(draft: Draft, today: string, topicId: (name: string) => strin
       week_start: input.week_start,
       week_end: input.week_end,
       exit_criteria: input.exit_criteria,
-      topic_ids: (input.topics ?? []).map(topicId),
+      topic_ids: phaseTopics(input, draft).map(topicId),
       milestone_id: input.milestone ? milestones.find((m) => sameTitle(m.title, input.milestone!))?.id : null,
       description: input.description,
       planned: written ? null : input.planned,
@@ -205,7 +216,7 @@ function holdPhases(plan: PlanFields, first: number): PlanFields {
 }
 
 /** The draft in createCourse's shape: reviews added, horizon set, and phases after the first two holding planned sessions. */
-function toDraft(draft: Draft, plan: PlanFields): CreateCourseInput {
+function toDraft(draft: Draft, plan: PlanFields, sourceText: string): CreateCourseInput {
   const { allow_overrun: _overrun, ...rest } = draft;
   const phases = draft.phases!.map((input, i) => {
     const phase = plan.phases[i];
@@ -217,7 +228,7 @@ function toDraft(draft: Draft, plan: PlanFields): CreateCourseInput {
       steps: plan.steps.filter((step) => step.phase_id === phase.id).map(toStepInput),
     };
   });
-  return { ...rest, horizon_weeks: plan.horizon_weeks ?? undefined, phases } as CreateCourseInput;
+  return { ...rest, horizon_weeks: plan.horizon_weeks ?? undefined, phases, source_text: sourceText } as CreateCourseInput;
 }
 
 function capProblem(plan: Pick<PlanFields, "phases" | "steps">): string | null {
@@ -307,8 +318,7 @@ export function importPlan(sql: SqlStorage, input: ImportPlanInput, now: Date): 
   const goal = input.goal_id === undefined ? ((course && getGoal(sql, course.goal_id)) ?? newestActiveGoal(sql)) : getGoal(sql, input.goal_id);
   if (input.goal_id !== undefined && !goal) return brainError("goal_not_found", `No goal with id ${input.goal_id}.`);
 
-  const profile = getProfile(sql);
-  const commitments: Commitments = { study: profile?.study ?? null, practice: profile?.practice ?? null };
+  const commitments = commitmentsWith(sql, input);
   const newTopics = new Map<string, string>();
   const topicsAdded: string[] = [];
   const topicId = (name: string): string => {
@@ -327,8 +337,8 @@ export function importPlan(sql: SqlStorage, input: ImportPlanInput, now: Date): 
   const plan = merged?.plan ?? scheduleCourse(held, commitments, today);
 
   return {
-    draft: toDraft(draft, held),
-    goal_check: goalCheck(goal, input.apparent_goal),
+    draft: toDraft(draft, held, input.source_text),
+    goal_check: goalCheck(goal, input.apparent_goal, input.goal),
     fit: checkFit(plan, commitments, today),
     flags: sizeFlags(draft.phases!, commitments),
     merge: merged?.merge ?? null,

@@ -95,10 +95,12 @@ const MILESTONES = "milestones in order, each { id, title, done }. Send a saved 
 const STEP_FIELDS =
   "{ id, phase_id, title, kind: study, practice or review, minutes 1 to 240, topic, detail, objectives, outline: [{ label, minutes, kind: concept, example, exercise, check or reading }], resources: [{ title, author, url, kind }], output, check_question, checklist, quiz: { question_count } }. The outline's minutes add up to the step's minutes. A review takes 15 to 90 minutes of study time. Keep study and practice within their separate commitments";
 const STEPS = `steps in order, each ${STEP_FIELDS}.`;
-const PHASES = `phases in order, each { title, purpose, week_start, week_end, exit_criteria, topics, milestone, description, planned: { study_sessions, practice_sessions, minutes }, steps }. Weeks count from start_date, week 1 first, and phases don't overlap. topics are topic names and milestone a milestone title. Pearl ends every phase with a review, 30 minutes of study unless one is given, and dates every step.`;
+const PHASES = `phases in order, each { title, purpose, week_start, week_end, exit_criteria, topics, milestone, description, planned: { study_sessions, practice_sessions, minutes }, steps }. Weeks count from start_date, week 1 first, and phases don't overlap. topics are the names of the course topics it covers, at least one, since its review quizzes them, and milestone is a milestone title. Pearl ends every phase with a review, 30 minutes of study unless one is given, and dates every step.`;
 const SCHEDULE = "The days they sit down, like { study_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], practice_days: ['Sat'] }. Leave out to spread their sittings a week across the week.";
 const START_DATE = `The day the course starts, ${DAY}. Leave out for today.`;
-const HORIZON = "How many weeks they want the course to take, 1 to 104, from their horizon or deadline.";
+const HORIZON = "How many weeks they want the course to take, 1 to 104, from their horizon or deadline. Leave out to end with the last phase.";
+const UNSAVED_TIME = "they gave in this chat and haven't saved yet, as { minutes, per_week }. Leave out to use their saved profile.";
+const SOURCE_TEXT = "The text of a plan they brought, as sent to brain.importPlan. Pearl keeps it on the page courses/<course id>-source.md, so later phases are written out from it.";
 const ALLOW_OVERRUN = "true only once the learner agreed to a plan that needs more time than they committed. Leave out otherwise.";
 const TOPIC_FIELDS = "name, prerequisites, evidence (what they've shown so far) and gaps";
 const COMMITMENT = "time as { minutes, per_week }: minutes a sitting (0 to 600) and sittings a week (0 to 14). null clears it.";
@@ -274,13 +276,14 @@ const COURSE_INPUTS = {
   notes: "Anything else for this course, like coaching just for it or a temporary limit.",
   next_action: "The first thing to do, with how long it takes.",
   milestones: `1 to 12 ${MILESTONES}`,
-  steps: `Only for a course without phases: 1 to 40 ${STEPS}`,
+  steps: `Only for a course without phases: 1 to 40 ${STEPS} Pearl puts them in one phase with a review at its end.`,
   topics: `1 to 12 topics in order, each with a ${TOPIC_FIELDS}. Levels start unassessed.`,
   phases: `1 to 16 ${PHASES} Write out the steps of the first two phases only, up to 40 each, and give every later phase planned instead.`,
   start_date: START_DATE,
   horizon_weeks: HORIZON,
   schedule: SCHEDULE,
   allow_overrun: ALLOW_OVERRUN,
+  source_text: SOURCE_TEXT,
 };
 
 export const CREATE_COURSE_METHOD: MethodWording = {
@@ -315,27 +318,31 @@ export const UPDATE_COURSE_METHOD: MethodWording = {
     horizon_weeks: HORIZON,
     schedule: SCHEDULE,
     allow_overrun: ALLOW_OVERRUN,
+    source_text: `${SOURCE_TEXT} Added to that page after any plan brought before.`,
   },
 };
 
 export const PREVIEW_COURSE_METHOD: MethodWording = {
   name: API_NAMES.previewCourse,
   description:
-    "Checks and dates a course exactly as brain.createCourse would, and saves nothing. Use it for the preview: phases with their weeks, every session's date, each review's date and the weekly study and practice totals against what they committed.",
-  returns: `{ course, ${FIT_RETURNS} }, the course as it would be saved`,
-  inputs: COURSE_INPUTS,
+    "Checks and dates a course exactly as brain.createCourse would, and saves nothing, so call it before their goal or time is saved. Use it for the preview: phases with their weeks, every session's date, each review's date and the weekly study and practice totals against what they committed.",
+  returns: `{ course, ${FIT_RETURNS} }, the course as it would be saved. goal_id is empty while no goal is saved`,
+  inputs: { ...COURSE_INPUTS, study: `Study time ${UNSAVED_TIME}`, practice: `Practice time ${UNSAVED_TIME}` },
 };
 
 export const IMPORT_PLAN_METHOD: MethodWording = {
   name: API_NAMES.importPlan,
   description:
-    "Checks a plan the learner brought, like a syllabus or job post, that you structured into a course draft. Adds a review to every phase, dates it, compares its goal with theirs, flags checklist items far bigger or smaller than one session and reports whether it fits their time. Saves nothing.",
-  returns: `{ draft, goal_check: { active_goal, apparent_goal, differs, needs_choice }, ${FIT_RETURNS}, flags: [{ phase_index, step_index, title, issue, message }], merge }. draft is ready for brain.createCourse, phases after the first two holding planned sessions. merge is null for new_course, else { course_id, phases_added: [{ title, week_start, week_end, written_out, steps }], steps_added: [{ phase_id, phase_title, title, kind, written_out }], topics_added }, and fit is then for the merged course`,
+    "Checks a plan the learner brought, like a syllabus or job post, that you structured into a course draft. Adds a review to every phase, dates it, compares its goal with theirs, flags checklist items far bigger or smaller than one session and reports whether it fits their time. Saves nothing, so call it before their goal or time is saved.",
+  returns: `{ draft, goal_check: { active_goal, compared_goal, apparent_goal, differs, needs_choice }, ${FIT_RETURNS}, flags: [{ phase_index, step_index, title, issue, message }], merge }. draft is ready for brain.createCourse, phases after the first two holding planned sessions, and carries source_text so the plan is kept. merge is null for new_course, else { course_id, phases_added: [{ title, week_start, week_end, written_out, steps }], steps_added: [{ phase_id, phase_title, title, kind, written_out }], topics_added }, and fit is then for the merged course`,
   inputs: {
     source_text: "The plan as they shared it, or the text of the page they linked, 20 to 20,000 characters. Fetch a link yourself first.",
     draft: `The plan in brain.createCourse's shape, every phase written out if the source has it: ${PHASES}`,
-    apparent_goal: "What the plan itself is for, in a sentence, like 'Pass interviews for an inference engineering role'.",
-    goal_id: "The goal to compare it with, like gl_ab12cd34ef. Leave out for the merged course's goal, or the newest active goal for a new course.",
+    apparent_goal: "What the plan prepares someone to do by its end, in a full sentence, like 'Pass interviews for an inference engineering role'. Not the plan's title.",
+    goal_id: "The saved goal to compare it with, like gl_ab12cd34ef. Leave out for the merged course's goal, or the newest active goal for a new course.",
+    goal: "The outcome they want, in their words, when they stated it in this chat and it isn't saved yet. Compared instead of a saved goal. Not with goal_id.",
+    study: `Study time ${UNSAVED_TIME}`,
+    practice: `Practice time ${UNSAVED_TIME}`,
     course_id: "With mode merge, the course to merge into, like co_ab12cd34ef. Leave out for the active course.",
     mode: "new_course for a course of its own, or merge to fold chosen material into an existing course.",
   },
@@ -552,13 +559,13 @@ With skills installed, load the matching skill. Otherwise follow the steps below
 
 ## Onboarding before teaching
 
-A new or changed goal starts Plan even mid-session. Pause any drill. Ask one question at a time about what they want to do and why. Clarify ambiguous references before assuming a curriculum. Reuse relevant experience. Ask whether they already have a plan, syllabus or job post, and bring it in with \`brain.importPlan\`, which saves nothing. If it serves a different goal, ask whether it's the same course, a separate course or material to merge. Ask permission for at most one relevant diagnostic, then return to planning. Ask their horizon or deadline, gather study and practice time separately and offer a choice of coaching style. Preview the course with \`brain.previewCourse\`: every phase with its purpose, weeks and exit criteria, the first phase's sessions with timed outlines, every review with its date, and the weekly study and practice totals against their commitment. If it doesn't fit, agree what to change before saving. Ask whether to save, revise or try a sample. Wait for their choice, then save every agreed detail. Give explicit one-off answers and trials without saving.
+A new or changed goal starts Plan even mid-session. Pause any drill. Ask one question at a time about what they want to do and why. Clarify ambiguous references before assuming a curriculum. Reuse relevant experience. Ask whether they already have a plan, syllabus or job post, and bring it in with \`brain.importPlan\`, which saves nothing. Send the goal they stated if it isn't saved yet. If it serves a different goal, by its result or by your own reading, ask whether it's the same course, a separate course or material to merge. Ask permission for at most one relevant diagnostic, then return to planning. Ask their horizon or deadline, gather study and practice time separately and offer a choice of coaching style. Before anything is saved, preview the course with \`brain.previewCourse\`, sending the study and practice time they gave so the fit is checked against it: every phase with its purpose, weeks and exit criteria, the first phase's sessions with timed outlines, every review with its date, and the weekly study and practice totals against their commitment. If it doesn't fit, agree what to change before saving. Ask whether to save, revise or try a sample. Wait for their choice, then save every agreed detail. Give explicit one-off answers and trials without saving.
 
 Use Socratic questions for discovery during Plan. Only when teaching a session, load the active style's skill (\`socratic-tutor\` by default) or read it with \`get_style\`. Defer its placement and lesson routines until then.
 
 ## Reviews
 
-Every phase ends with a review: a quiz on its topics against its exit criteria, a short reflection and a decision the learner agrees to. The next phase can't start until it's logged, unless the learner chooses to move on. Pearl can't start a conversation, so the summary says when a phase review is due, when a weekly check is due, or both as one sitting with one quiz and one reflection. Offer it once, early. Never teach a review as a lesson. If they'd rather carry on, do that and leave the review due.
+Every phase ends with a review: a quiz on its topics against its exit criteria, a short reflection and a decision the learner agrees to. The next phase can't start until it's logged, unless the learner chooses to move on. Pearl can't start a conversation, so the summary says when a phase review is due, when a weekly check is due, or both as one sitting with one quiz and one reflection. A phase review is due once it's the next step. A weekly check that falls in the same week as a later phase review waits for it, and the summary says so. Offer it once, early. Never teach a review as a lesson. If they'd rather carry on, do that and leave the review due.
 
 When the summary says the next phase needs writing out, offer to draft its sessions and save them with \`brain.expandPhase\` once the learner agrees.
 

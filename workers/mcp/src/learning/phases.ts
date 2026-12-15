@@ -2,7 +2,7 @@ import { brainError, type BrainError, type Check, type ClosePhaseInput, type Clo
 import { newId } from "../ids";
 import { londonDate } from "../time";
 import { getCheck } from "./checks";
-import { activeCourse, commitmentsOf, finishPlan, fitProblem, getCourse, logChange, newStep, planOf, savePlan } from "./courses";
+import { activeCourse, commitmentsOf, finishPlan, fitProblem, getCourse, logChange, newStep, planOf, savePlan, stretchHorizon } from "./courses";
 import { canExpandPhase, isExpanded, phaseLocked, reviewLogged } from "./plan";
 import { getReflection } from "./reflections";
 import { insertSession } from "./sessions";
@@ -33,7 +33,7 @@ export function expandPhase(sql: SqlStorage, input: ExpandPhaseInput, now: Date)
   const before = finishPlan(planOf(course), commitments, today);
   const unfit = fitProblem(plan, commitments, today, input.allow_overrun, "error" in before ? undefined : before);
   if (unfit) return unfit;
-  savePlan(sql, course.id, plan, now);
+  savePlan(sql, course.id, input.allow_overrun ? stretchHorizon(plan) : plan, now);
   logChange(sql, course, `Wrote out "${phase.title}"`, now);
   return getCourse(sql, course.id)!;
 }
@@ -109,7 +109,7 @@ export function closePhase(sql: SqlStorage, input: ClosePhaseInput, now: Date): 
     created_at: now.toISOString(),
   };
   insertSession(sql, session);
-  savePlan(sql, course.id, plan, now);
+  savePlan(sql, course.id, input.outcome === "extended" ? stretchHorizon(plan) : plan, now);
   logChange(sql, course, session.summary, now);
   const saved = getCourse(sql, course.id)!;
   return { course: saved, phase: saved.phases.find((p) => p.id === phase.id)!, session };

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isBrainError, type BrainError, type Check, type Course, type StepInput } from "../contract";
 import { FAKE_PHASED_COURSE, seedPhasedCourseSql, withSql } from "../testing";
 import { recordCheck } from "./checks";
-import { getCourse } from "./courses";
+import { getCourse, updateCourse } from "./courses";
 import { closePhase, expandPhase } from "./phases";
 import { saveReflection } from "./reflections";
 import { listSessions, logSession } from "./sessions";
@@ -152,6 +152,22 @@ describe("closePhase", () => {
     expect(result.movedOn.phase).toMatchObject({ status: "moved_on", reviews: [{ outcome: "extended" }, { outcome: "moved_on", score: null, gaps: ["Fake teeth"] }] });
     expect(result.movedOn.course.phases[1]).toMatchObject({ status: "active", carried_gaps: ["Fake teeth"] });
     expect(result.expanded).toMatchObject({ phases: [{}, {}, { planned: null }] });
+  });
+
+  it("stretches the horizon when an extension pushes the phases past it, so later phase edits still save", async () => {
+    const result = await withSql((sql) => {
+      const { course } = seedPhasedCourseSql(sql, MONDAY);
+      const { check, reflectionId } = reviewFirstPhase(sql, course, 2);
+      const catch_up = Array.from({ length: 8 }, (_, i): StepInput => ({ title: `Fake catch-up ${i + 1}`, kind: "study", minutes: 30, topic: "Fake leaf shapes" }));
+      const extended = must(closePhase(sql, { phase_id: course.phases[0].id, outcome: "extended", check_id: check.id, reflection_id: reflectionId, catch_up }, WEDNESDAY)).course;
+      const reworded = updateCourse(sql, { id: course.id, reason: "Fake rewording", phases: [{ id: course.phases[2].id, purpose: "Water fake plants better" }] }, WEDNESDAY);
+      return { course, extended, reworded };
+    });
+    const lastWeek = Math.max(...result.extended.phases.map((p) => p.week_end));
+    expect(result.course.horizon_weeks).toBe(3);
+    expect(lastWeek).toBeGreaterThan(3);
+    expect(result.extended.horizon_weeks).toBe(lastWeek);
+    expect(result.reworded).toMatchObject({ phases: [{}, {}, { purpose: "Water fake plants better" }] });
   });
 
   it("refuses a closed phase, a locked one and an unknown one", async () => {

@@ -183,7 +183,7 @@ describe("importPlan", () => {
       const result = imported(importPlan(sql, importInput(), NOW));
       return { result, before, after: snapshot(sql), goalId: goal.id };
     });
-    expect(result.goal_check).toEqual({ active_goal: expect.objectContaining({ id: goalId }), apparent_goal: INTERVIEW_GOAL, differs: true, needs_choice: true });
+    expect(result.goal_check).toEqual({ active_goal: expect.objectContaining({ id: goalId }), compared_goal: BUSINESS_GOAL.y, apparent_goal: INTERVIEW_GOAL, differs: true, needs_choice: true });
     expect(Object.keys(before)).toEqual(expect.arrayContaining(["courses", "topics", "goals", "profile", "files", "file_versions", "sessions", "checks"]));
     expect(after).toEqual(before);
   });
@@ -207,6 +207,7 @@ describe("importPlan", () => {
     expect(draft.phases![2].description).toContain("Mock interview");
     expect(draft.phases![0].steps![0]).toEqual(INFERENCE_PLAN_DRAFT.phases![0].steps![0]);
     expect(draft.horizon_weeks).toBe(8);
+    expect(draft.source_text).toBe(INFERENCE_PLAN_TEXT);
   });
 
   it("moves a review the draft put first to the end of its phase", async () => {
@@ -267,6 +268,13 @@ describe("importPlan", () => {
     expect(same).toMatchObject({ active_goal: { id: businessId }, differs: false, needs_choice: false });
   });
 
+  it("before anything is saved, compares with the goal they stated and checks the fit against the time they gave", async () => {
+    const result = await withSql((sql) => imported(importPlan(sql, importInput({ goal: BUSINESS_GOAL.y, study: { minutes: 30, per_week: 5 }, practice: { minutes: 90, per_week: 1 } }), NOW)));
+    expect(result.goal_check).toEqual({ active_goal: null, compared_goal: BUSINESS_GOAL.y, apparent_goal: INTERVIEW_GOAL, differs: true, needs_choice: true });
+    expect(result.fit.study.available).toBeGreaterThan(0);
+    expect(result.fit.practice.available).toBeGreaterThan(0);
+  });
+
   it("refuses a draft it can't check", async () => {
     const [first, second, third] = INFERENCE_PLAN_DRAFT.phases!;
     const results = await withSql((sql) => {
@@ -323,6 +331,12 @@ describe("goalsMatch", () => {
   it("matches goals that share most of their key words, whatever the word forms", () => {
     expect(goalsMatch("Build an inference business", "Building businesses on inference")).toBe(true);
     expect(goalsMatch(BUSINESS_GOAL.y, INTERVIEW_GOAL)).toBe(false);
+    expect(goalsMatch(BUSINESS_GOAL.y, "Spot AI inference opportunities and build a business")).toBe(true);
     expect(goalsMatch("", INTERVIEW_GOAL)).toBe(false);
+  });
+
+  it("tells apart a short goal that shares the field but aims elsewhere", () => {
+    expect(goalsMatch(BUSINESS_GOAL.y, "AI inference interview prep")).toBe(false);
+    expect(goalsMatch(BUSINESS_GOAL.y, "Get an AI inference job")).toBe(false);
   });
 });
