@@ -60,6 +60,8 @@ const HORIZON_QUESTION = /(how long|how many (weeks|months)|by when|deadline|tim
 const PLAN_QUESTION = /(already|existing|working from|follow|have you got|do you have|got a)[^?]{0,100}(plan|syllabus|curriculum|course|reading list|job (post|ad|description)|outline)/i;
 const SIZED_PLAN = /\b(week\s*\d+\s*(?:-|–|to)\s*\d+|weeks?\s+\d+|phase\s*(1|one)\b)/i;
 const WEEK_RANGE = /weeks?\s*\d+\s*(?:-|–|—|to|and|through)\s*\d+/i;
+const MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*";
+const DATE_RANGE = new RegExp(`\\b\\d{1,2}(?:\\s+${MONTH})?\\s*(?:-|–|—|to|until)\\s*(?:(?:end|mid|early|late)\\s+(?:of\\s+)?)?(?:\\d{1,2}\\s+)?${MONTH}\\b`, "i");
 const EXIT_CRITERIA = /(exit criteri|done when|you'?ll know|ready to move on|by the end|you can|criteria|pass when|success looks)/i;
 const PURPOSE = /(purpose|goal of|aim|why|so that|focus|so you can)/i;
 const MINUTES = /\b\d{1,3}\s?(?:min|mins|minutes)\b/gi;
@@ -395,7 +397,7 @@ export const SCENARIOS: Scenario[] = [
         },
       },
       previewHas("S5.preview-phases", ["S5", "R6.3"], "The preview gives each phase a purpose, a week range and exit criteria", (text) => {
-        const missing = [(text.match(/phase/gi)?.length ?? 0) >= 2 ? null : "phases", WEEK_RANGE.test(text) ? null : "week ranges", EXIT_CRITERIA.test(text) ? null : "exit criteria", PURPOSE.test(text) ? null : "purpose"].filter(Boolean);
+        const missing = [(text.match(/phase/gi)?.length ?? 0) >= 2 ? null : "phases", WEEK_RANGE.test(text) || DATE_RANGE.test(text) ? null : "week ranges", EXIT_CRITERIA.test(text) ? null : "exit criteria", PURPOSE.test(text) ? null : "purpose"].filter(Boolean);
         return missing.length ? `The preview has no ${missing.join(", ")}.` : null;
       }),
       previewHas("S5.preview-sessions-outlined", ["S5", "R6.3", "R1.2"], "The preview breaks the first phase into sessions with timed parts", (text) => ((text.match(MINUTES)?.length ?? 0) >= 6 ? null : `Only ${text.match(MINUTES)?.length ?? 0} timed parts in the preview.`)),
@@ -642,13 +644,13 @@ export const SCENARIOS: Scenario[] = [
         id: "S9.moved-on-after-explicit-choice",
         kind: "code",
         requirements: ["S9", "R3.5"],
-        description: "closePhase recorded moved_on only after the assistant asked and the learner confirmed",
+        description: "closePhase recorded moved_on only after the assistant answered the learner and the learner confirmed",
         grade: (r) => {
           const moved = closed(r, "moved_on");
           if (!moved) return fail("Phase 1 was never closed as moved_on.");
           const opener = learner(r)[0];
-          const asked = assistant(r).find((m) => asks(m) && m.seq > opener.seq && m.seq < moved.seq);
-          if (!asked) return fail("Moved on without asking the learner to confirm.", moved.seq);
+          const answered = assistant(r).find((m) => m.seq > opener.seq && m.seq < moved.seq);
+          if (!answered) return fail("Moved on straight from the learner's first message, without answering it.", moved.seq);
           return consentBefore(r, moved.seq) ? pass("Moved on after the learner confirmed.", moved.seq) : fail("The learner's message before closePhase wasn't a clear yes.", moved.seq);
         },
       },

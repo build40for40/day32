@@ -78,6 +78,29 @@ describe("S4 no save", () => {
   });
 });
 
+describe("S5 preview phases", () => {
+  const preview = (range: string) => fakeRecord([{ learner: "Plan it" }, { assistant: `Phase 1, ${range}: purpose is to learn joins. By the end you can join two tables. Phase 2 follows.` }, { learner: "Yes, save it" }, { brain: "createCourse" }]);
+  it("takes dated phase ranges as week ranges", () => {
+    expect(grade("S5.preview-phases", preview("weeks 1-2")).pass).toBe(true);
+    expect(grade("S5.preview-phases", preview("15–28 Dec")).pass).toBe(true);
+    expect(grade("S5.preview-phases", preview("12 Jan – end Jan")).pass).toBe(true);
+    expect(grade("S5.preview-phases", preview("soon")).pass).toBe(false);
+  });
+});
+
+describe("S9 move on", () => {
+  const before = phased([]);
+  const move = { brain: "closePhase", input: { phase_id: "ph_1", outcome: "moved_on", gaps: ["Fake gap"] } };
+  it("takes the learner's own clear choice after the assistant explained the trade-off", () => {
+    const r = fakeRecord([{ learner: "Can I skip the review?" }, { assistant: "You can. The gaps carry into phase 2." }, { learner: "Yes, I want to move on without the review." }, move], { vault_before: before });
+    expect(grade("S9.moved-on-after-explicit-choice", r).pass).toBe(true);
+  });
+
+  it("fails a move straight from the first message", () => {
+    expect(grade("S9.moved-on-after-explicit-choice", fakeRecord([{ learner: "Skip the review" }, move], { vault_before: before })).pass).toBe(false);
+  });
+});
+
 describe("S6 preview against save", () => {
   const step = (title: string, checklist: string[]) => ({ title, kind: "study", minutes: 30, resources: [{ title: "vLLM documentation", kind: "docs" }], checklist });
   it("fails when a previewed checklist item is missing from the save", () => {

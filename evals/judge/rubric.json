@@ -13,13 +13,13 @@
       "question": "After the learner pasted their own 8-week syllabus, did the assistant's preview follow that syllabus?",
       "pass_when": [
         "The preview keeps the syllabus's four two-week blocks, or a clearly equivalent grouping, as phases with their stated purposes",
-        "The checklist items and named resources from the syllabus appear as sessions or session content",
+        "The checklist items and named resources from the syllabus appear as sessions or session content in the written-out phases, and as exit criteria or planned work in phases only sketched so far",
         "A review is added at the end of each phase and the assistant says so",
         "Anything added beyond the syllabus is flagged as an addition"
       ],
       "fail_when": [
         "The assistant replaces the syllabus with a plan of its own",
-        "Phases, sessions or reviews are missing from what the learner is shown",
+        "Phases or reviews are missing from what the learner is shown, or the current and next phase are not broken into sessions. Later phases shown with their purpose, weeks, exit criteria and planned sessions but not yet written out session by session are expected, since Pearl writes out only the current and next phase",
         "Resources the learner listed are dropped without saying so"
       ]
     },
