@@ -215,10 +215,9 @@ a.btn:hover{background:var(--text);border-color:var(--text)}
 <div class="wrap">
 <p class="label">Install</p>
 <h2 id="install-title">Plug it in, then tell it your goal.</h2>
-<!-- When the MCP server is live: put its address in the code element and in Claude's step 2, then enable Copy with Encore XL's script. -->
 <div class="url">
-<code id="mcp-url">Address coming today</code>
-<button class="btn" type="button" disabled>Copy</button>
+<code id="mcp-url">https://pearl.build40for40.com/mcp</code>
+<button class="btn" type="button" data-copy="mcp-url">Copy</button>
 </div>
 <div class="ways">
 <div class="way" id="claude">
@@ -251,5 +250,16 @@ a.btn:hover{background:var(--text);border-color:var(--text)}
 <a href="https://build40for40.com">build40for40.com</a>
 </nav>
 </footer>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = "Copy"; }, 2000);
+    } catch {}
+  });
+});
+</script>
 </body>
 </html>

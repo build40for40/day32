@@ -39,7 +39,9 @@ describe("sign-in for MCP clients", () => {
   it("asks first, on a page that can't be framed", async () => {
     const { consent, handle, html } = await openConsent();
     expect(consent.status).toBe(200);
-    expect(html).toContain(`Let Fake MCP client into your ${CONNECTOR_NAME} memory?`);
+    expect(CONNECTOR_NAME).toBe("Pearl");
+    expect(html).toContain("<title>Connect Fake MCP client to Pearl</title>");
+    expect(html).toContain("Let Fake MCP client into your Pearl memory?");
     expect(html).toContain("<strong>client.example</strong>");
     expect(handle).not.toBe("");
     expect(consent.headers.get("X-Frame-Options")).toBe("DENY");
@@ -89,6 +91,7 @@ describe("sign-in for MCP clients", () => {
     const logout = new URL(signedOut.headers.get("Location")!);
     expect(`${logout.origin}${logout.pathname}`).toBe("https://api.workos.com/user_management/sessions/logout");
     expect(Object.fromEntries(logout.searchParams)).toEqual({ session_id: "session_fake", return_to: `${MCP_ORIGIN}/switch-account` });
+    expect(signedOut.headers.get("Set-Cookie")).toContain("__Host-pearl-switch=");
 
     const signIn = await exports.default.fetch(`${MCP_ORIGIN}/switch-account`, { headers: { Cookie: cookiesFrom(signedOut) }, redirect: "manual" });
     const workosUrl = new URL(signIn.headers.get("Location")!);

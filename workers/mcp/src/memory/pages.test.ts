@@ -48,6 +48,10 @@ describe("writePage and readPage", () => {
     expect(result.replace).toEqual({ path: "fake-5.md", created: false });
   });
 
+  it("refuses LEARNER.md, which code rebuilds from the profile and goals", async () => {
+    expect(await withSql((sql) => writePage(sql, { path: "LEARNER.md", body: "# Fake\n" }, T, "mcp"))).toMatchObject({ error: "page_protected" });
+  });
+
   it("says when there's no page at a path", async () => {
     expect(await withSql((sql) => readPage(sql, "notes/nowhere.md"))).toMatchObject({ error: "page_not_found" });
   });

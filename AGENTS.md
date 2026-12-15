@@ -15,13 +15,13 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 A pnpm workspace, so the day can add artifacts without restructuring.
 
 - `apps/landing`: the landing page. Plain HTML in `public/day32/`, served as static assets by a Cloudflare Worker named `day32`. The folder is named after the URL path so the files match it.
-- `workers/mcp`: the `day32-mcp` Worker (`@day32/mcp`). OAuth and the MCP server for ChatGPT and Claude, a REST API at `/day32/api`, and one `LearnerBrain` Durable Object per person, plus the install page in `landing/`. A scaffold with placeholder tools. See `workers/mcp/README.md`.
-- `workers/mcp/screen`: the MCP App screen that `show_screen` draws in the chat. Built into `src/mcp/screen-html.generated.ts` (gitignored) by `scripts/build-screen.mjs`.
-- `instructions`: `@day32/instructions`, every tool name, description and the guide `open_day32` returns.
-- `plugin/skills/day32`: the Claude skill, generated from `instructions` with `pnpm --filter @day32/instructions skill`.
+- `workers/mcp`: the `day32-mcp` Worker (`@day32/mcp`), which serves Pearl. OAuth and the MCP server for ChatGPT and Claude at `pearl.build40for40.com/mcp`, a REST API at `build40for40.com/day32/api`, one `LearnerBrain` Durable Object per person with the learning tables and the dream pass, and the Pearl install page in `landing/` (also at `build40for40.com/pearl/`). See `workers/mcp/README.md`.
+- `workers/mcp/screen`: the MCP App screen that `show_course` draws in the chat. Built into `src/mcp/screen-html.generated.ts` (gitignored) by `scripts/build-screen.mjs`.
+- `instructions`: `@day32/instructions`, every tool name, description and skill text, the guide `open_pearl` returns, and the learning styles.
+- `plugin/skills/{plan,session,reflect,socratic-tutor}`: the Claude skills, generated from `instructions` with `pnpm --filter @day32/instructions skill`.
 - `brand`: the brand guidelines. `brand.json` is the source of truth, `tokens.css` has the same values for code, `illustrations/` holds the course drawings, and `guidelines.html` and `guidelines.pdf` show it all to people. Change them together.
 - `design`: the unbranded UI kit. `units.html` shows every unit of a lesson (course map, key idea, quiz, reflection and so on) and three assembled pages, with its greyscale values in `tokens.css`. To brand it, swap in `brand/tokens.css`, which uses the same names.
-- `docs`: [`architecture.md`](docs/architecture.md) (how the Worker fits together and how its Cloudflare and WorkOS setup was done), `plan.md` (what the scaffold is, what it ported from Day 24 and what's still open) and `spec.md` (the contract). `docs/learning-design/` holds the team's hand-written source drafts for skills and wording, still to be folded into `@day32/instructions`. They are separate from the generated `plugin/skills/day32`.
+- `docs`: [`architecture.md`](docs/architecture.md) (how the Worker fits together and how its Cloudflare and WorkOS setup was done), `plan.md` (what the scaffold is, what it ported from Day 24 and what's still open) and `spec.md` (the contract). `docs/learning-design/` holds the team's hand-written source drafts for skills and wording. `@day32/instructions` copies the `plan` and `reflect` drafts into the generated skills in `plugin/skills/` (`plan`, `session`, `reflect` and `socratic-tutor`).
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
@@ -31,7 +31,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 - `pnpm dev`: the landing page at http://localhost:8787/day32/.
 - `pnpm test` and `pnpm typecheck`: run across every package that has them.
 - `pnpm --filter @day32/mcp dev`: the MCP Worker locally, with secrets in `workers/mcp/.dev.vars`.
-- `pnpm --filter @day32/instructions skill`: regenerate `plugin/skills/day32/SKILL.md`.
+- `pnpm --filter @day32/instructions skill`: regenerate the skills in `plugin/skills/`.
 - `pnpm run deploy`: deploy the landing page as the `40for40` wrangler profile. CI does this on every push to `main`.
 - Run wrangler as `pnpm --filter landing wrangler <args>` or `pnpm --filter @day32/mcp wrangler <args>`, never `npx wrangler`.
 
@@ -39,7 +39,7 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 
 `.github/workflows/ci.yml` runs on every PR and every push to `main`, with no paths filter so it can be a required check. It dry-runs the landing deploy, typechecks and tests `instructions` and `workers/mcp`, dry-runs the `workers/mcp` deploy, and gives PRs a preview link for the landing page in a comment once its Worker exists.
 
-Pushes to `main` deploy the landing page only. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret. The MCP Worker isn't deployed yet. Its KV namespace and WorkOS URLs are set up, and what's left before it ships is in [docs/architecture.md](docs/architecture.md).
+Pushes to `main` deploy the landing page, then the MCP Worker (Pearl, at `pearl.build40for40.com` and `build40for40.com/pearl/`). Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret, and the MCP deploy also sends `WORKOS_API_KEY` and `ANTHROPIC_API_KEY`. The MCP Worker has no PR preview, because Cloudflare gives none to a Worker with a Durable Object. Setup is in [docs/architecture.md](docs/architecture.md).
 
 ## The problem
 
@@ -105,10 +105,11 @@ These describe responsibilities. The tool names and memory tables are now under 
 - **Scope:** General-purpose learning across personal, professional and other interests. Earning £10k more is one example.
 
 - **Architecture base:** Model the MCP server on Day 24 (`encoreXL`): Cloudflare Worker with WorkOS AuthKit OAuth, one Durable Object per person (SQLite + markdown vault + FTS5 recall), an `instructions/` package that generates the Claude skill, and an MCP App UI.
-- **Tools (15 December 2026):** read tools `open_day32`, `get_course`, `get_history`, `get_style`, `recall` and `read_wiki`, the `show_course` screen, and one `execute` tool for every write, through a typed `brain.*` API. Names keep `day32` until the app is named. Details are in `docs/plan.md`.
+- **Tools (15 December 2026):** read tools `open_pearl`, `get_course`, `get_history`, `get_style`, `recall` and `read_wiki`, the `show_course` screen, and one `execute` tool for every write, through a typed `brain.*` API. Details are in `docs/plan.md`.
 - **Memory:** tables for `profile`, `goals`, `courses`, `topics` (each with a level from 0 to 5 and the evidence for it), `sessions`, `checks`, `reflections` and `dreams`, plus a vault with `LEARNER.md`, `MEMORY.md` and a page per course. No table for method switches: learned preferences are synthesised into the profile or memory.
 - **Skills:** three, `plan` (onboards on first use), `session` and `reflect` (also runs the check and quiz at weekly intervals). Samira owns their wording in `docs/learning-design/`, where `onboard-learner` becomes `plan` and `weekly-learning-review` becomes `reflect`.
 - **Learning styles:** each style is its own skill. The default is Jane Street's [`socratic-tutor`](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md) (MIT), kept word for word with its licence notice. The profile holds the active style, and `get_style` serves it to ChatGPT, which has no skills. Learners may write their own styles later.
-- **Dream pass:** only the `reflect` skill starts it, by calling `brain.reflect` at the end of a reflection. `plan` and `session` never call it, and no other write schedules it. It's a background Opus pass that proposes changes to the course, profile, goals and memory. Nothing applies until the learner confirms: `open_day32` shows pending proposals as old against new, and the learner accepts or dismisses them.
-- **Weekly check:** an MCP server can't start a conversation, so `open_day32` flags when a check is due and the model offers it.
+- **Dream pass:** only the `reflect` skill starts it, by calling `brain.reflect` at the end of a reflection. `plan` and `session` never call it, and no other write schedules it. It's a background Opus pass that proposes changes to the course, profile, goals and memory. Nothing applies until the learner confirms: `open_pearl` shows pending proposals as old against new, and the learner accepts or dismisses them.
+- **Weekly check:** an MCP server can't start a conversation, so `open_pearl` flags when a check is due and the model offers it.
+- **Name:** the app is Pearl, at pearl.build40for40.com (install page also at build40for40.com/pearl/).
 - **Keep other architecture, design or tech choices out of this section** until the team has made them.

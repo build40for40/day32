@@ -6,7 +6,7 @@ export const AUTHORIZE_PATH = "/authorize";
 export const CALLBACK_PATH = "/callback";
 export const ACCOUNT_PATH = "/account";
 export const SWITCH_ACCOUNT_PATH = "/switch-account";
-const SWITCH_COOKIE = "__Host-day32-switch";
+const SWITCH_COOKIE = "__Host-pearl-switch";
 const SIGN_IN_PATHS = new Set([AUTHORIZE_PATH, CALLBACK_PATH, ACCOUNT_PATH, SWITCH_ACCOUNT_PATH]);
 
 type SignedIn = WorkosSignIn & { client?: string };
@@ -145,10 +145,13 @@ export async function revokeMcpGrants(oauth: OAuthHelpers, userId: string): Prom
 
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-const STYLE = `body{font:17px/1.5 system-ui,sans-serif;max-width:32rem;margin:0 auto;padding:32px 16px;color:#1a1a1a;background:#fff}
-h1{font-size:1.5rem;line-height:1.25}.warn{background:#fff4e5;padding:12px;border-radius:8px}
-form{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}button{font:inherit;padding:12px 20px;border-radius:10px;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a}
-button[value=approve],button.primary{background:#1a1a1a;color:#fff}`;
+const STYLE = `:root{color-scheme:light;--page:#fff;--linen:#f6f4ef;--ink:#22252a;--pencil:#5b6067;--slate:#7b8087;--accent:#8a3219}
+*{box-sizing:border-box}body{margin:0 auto;max-width:38rem;padding:36px 16px;font:17px/1.6 "Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--page);overflow-wrap:break-word}
+h1{font:400 1.75rem/1.35 "Hedvig Letters Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:0 0 16px}p{margin:0 0 16px}
+.warn{background:var(--linen);padding:12px 16px}form{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+button{min-height:48px;padding:0 20px;font:inherit;font-weight:600;line-height:1.2;border-radius:8px;border:1px solid var(--slate);background:var(--page);color:var(--ink);cursor:pointer;max-width:100%}
+button:hover{background:var(--linen)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[value=approve],button.primary{background:var(--accent);border-color:var(--accent);color:var(--page)}button[value=approve]:hover,button.primary:hover{background:var(--ink);border-color:var(--ink)}`;
 
 function html(title: string, body: string): string {
   return `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>${STYLE}</style><body>${body}</body></html>`;
@@ -161,8 +164,8 @@ function consentPage(details: ConsentDescription, handle: string): string {
   return html(
     `Connect ${details.clientName} to ${CONNECTOR_NAME}`,
     `<h1>Let ${name} into your ${escape(CONNECTOR_NAME)} memory?</h1>
-<p>${who} It'll be able to read what this server keeps for you and add to it. Access goes to <strong>${escape(details.redirectHost)}</strong>.</p>
-${local}<p>Next you'll sign in, so it opens your own memory and nobody else's.</p>
+<p>${who} It'll be able to read your goals, courses and notes in ${escape(CONNECTOR_NAME)}, and add to them. Access goes to <strong>${escape(details.redirectHost)}</strong>.</p>
+${local}<p>Next you'll sign in, so it opens your own memory and nobody else's. Same account in Claude and ChatGPT, same memory.</p>
 <form method="post" action="${AUTHORIZE_PATH}"><input type="hidden" name="handle" value="${escape(handle)}">
 <button name="decision" value="approve">Allow</button><button name="decision" value="deny">No thanks</button></form>`,
   );

@@ -1,26 +1,53 @@
 /**
- * The one source of wording for the Day 32 MCP server: tool descriptions, the `brain.*` API that `execute`
- * scripts call, the server's instructions, what `open_day32` returns and the Claude skill.
+ * The one source of wording for Pearl's MCP server: tool descriptions, the `brain.*` API that `execute`
+ * scripts call, the server's instructions, what `open_pearl` returns and the skills.
  *
  * Tool names and descriptions stay short and stable, since Claude's "Always allow" resets whenever a
- * description changes. Change `OPEN_GUIDE`, which the server returns at runtime, before touching a description.
+ * description changes. Change `OPEN_GUIDE` or a skill, which the server returns at runtime, before touching a description.
  */
 
-export const CONNECTOR_NAME = "Day 32";
+import { PLAN_SKILL, REFLECT_SKILL, SESSION_SKILL, type SkillName, type SkillText } from "./skills.ts";
+
+export { PLAN_SKILL, REFLECT_SKILL, SESSION_SKILL, type SkillName, type SkillText } from "./skills.ts";
+export { DEFAULT_STYLE_ID, STYLES, findStyle, type LearningStyle } from "./styles/index.ts";
+
+export const CONNECTOR_NAME = "Pearl";
 
 export const TOOL_NAMES = {
-  open: "open_day32",
+  open: "open_pearl",
+  getCourse: "get_course",
+  getHistory: "get_history",
+  getStyle: "get_style",
   recall: "recall",
   readWiki: "read_wiki",
-  showScreen: "show_screen",
+  showCourse: "show_course",
   execute: "execute",
 } as const;
 
 /** Tools only the screen calls (MCP Apps visibility ["app"]). */
-export const SCREEN_TOOL_NAMES = { refresh: "screen_refresh" } as const;
+export const SCREEN_TOOL_NAMES = {
+  refresh: "screen_refresh",
+  confirmDream: "screen_confirm_dream",
+  dismissDream: "screen_dismiss_dream",
+} as const;
 
-/** brain.* methods an execute script can call. Only remember and writePage write. */
-export const API_NAMES = { recall: "recall", readPage: "readPage", remember: "remember", writePage: "writePage" } as const;
+/** brain.* methods an execute script can call. Every save goes through these. */
+export const API_NAMES = {
+  recall: "recall",
+  readPage: "readPage",
+  setProfile: "setProfile",
+  setGoal: "setGoal",
+  createCourse: "createCourse",
+  updateCourse: "updateCourse",
+  setLevel: "setLevel",
+  logSession: "logSession",
+  recordCheck: "recordCheck",
+  reflect: "reflect",
+  confirmDream: "confirmDream",
+  dismissDream: "dismissDream",
+  remember: "remember",
+  writePage: "writePage",
+} as const;
 
 export type ApiName = (typeof API_NAMES)[keyof typeof API_NAMES];
 
@@ -51,20 +78,66 @@ export interface MethodWording {
 }
 
 const read: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const tap: ToolAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const script: ToolAnnotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
+
+const COURSE_ID = "The course's id, like co_ab12cd34ef. Leave out for the active course.";
+const SCREEN_COURSE_ID = "The course on screen, like co_ab12cd34ef. Leave out for the active course.";
+const DREAM_ID = "The proposal's id, like dr_ab12cd34ef, from open_pearl or the screen.";
+const DAY = "as YYYY-MM-DD, UK time";
+const COLOURS =
+  "The course colour, picked for the subject: clay (making and cooking), moss (nature, health and the body), indigo (books, languages and ideas), ochre (money, work and technology) or plum (people and the arts).";
+const MILESTONES = "milestones in order, each { title, done }.";
+const STEPS =
+  "steps in order, each { title, kind: study or practice, minutes 1 to 240, topic, detail }. Keep study and practice within their separate commitments.";
+const TOPIC_FIELDS = "name, prerequisites, evidence (what they've shown so far) and gaps";
+const COMMITMENT = "time as { minutes, per_week }: minutes a sitting (0 to 600) and sittings a week (0 to 14). null clears it.";
+const COURSE_RETURNS =
+  "the course: { id, goal_id, title, summary, colour, status, success, notes, next_action, milestones, steps: [{ id, title, kind, minutes, topic, detail, done_on }], topics: [{ id, name, level, evidence, gaps }], changes, page }";
+const DECISION_RETURNS = "{ dream, applied, dismissed, remaining }, the last three as lists of change ids";
 
 export const OPEN_TOOL: ToolWording = {
   name: TOOL_NAMES.open,
-  title: "Open Day 32",
-  description: "Opens Day 32: how to use this server, then the pages and remembered facts it holds. Call it first in every conversation, before replying.",
+  title: "Open Pearl",
+  description:
+    "Opens Pearl, the learner's learning companion: the guide, the skill that fits now, their goal, course, today's step and any proposals waiting for them. Call it first in every conversation, before replying.",
   inputs: {},
+  annotations: read,
+};
+
+export const GET_COURSE_TOOL: ToolWording = {
+  name: TOOL_NAMES.getCourse,
+  title: "Read a course",
+  description:
+    "Reads one course in full: topics with their levels, evidence and gaps, milestones, steps done and coming up, the next action and why it changed. The active course by default.",
+  inputs: { course_id: COURSE_ID },
+  annotations: read,
+};
+
+export const GET_HISTORY_TOOL: ToolWording = {
+  name: TOOL_NAMES.getHistory,
+  title: "Read the learning log",
+  description: "Reads sessions, checks and reflections over a date range, newest first. The last two weeks by default.",
+  inputs: {
+    from: `The first day, ${DAY}. The default is 13 days before to.`,
+    to: `The last day, ${DAY}. The default is today.`,
+    course_id: "Only this course, like co_ab12cd34ef. Leave out for every course.",
+  },
+  annotations: read,
+};
+
+export const GET_STYLE_TOOL: ToolWording = {
+  name: TOOL_NAMES.getStyle,
+  title: "Read a learning style",
+  description: "Reads a learning style's full instructions, to teach in it when you can't load skills. The learner's active style by default.",
+  inputs: { id: "The style's id, like socratic-tutor. Leave out for the active style." },
   annotations: read,
 };
 
 export const RECALL_TOOL: ToolWording = {
   name: TOOL_NAMES.recall,
   title: "Search the pages",
-  description: "Searches every page in the vault, remembered facts included, and returns the best matches. Use a few plain words.",
+  description: "Searches every page in the vault, remembered facts and course pages included, and returns the best matches. Use a few plain words.",
   inputs: { query: "A few plain words to search for, 2 to 200 characters." },
   annotations: read,
 };
@@ -73,37 +146,69 @@ export const READ_WIKI_TOOL: ToolWording = {
   name: TOOL_NAMES.readWiki,
   title: "Read a page",
   description: "Reads one markdown page from the vault by path, with its title, summary, links and the pages that link to it.",
-  inputs: { path: "The page's path, like MEMORY.md or notes/example.md." },
+  inputs: { path: "The page's path, like LEARNER.md, MEMORY.md or courses/co_ab12cd34ef.md." },
   annotations: read,
 };
 
-export const SHOW_SCREEN_TOOL: ToolWording = {
-  name: TOOL_NAMES.showScreen,
-  title: "Show the screen",
-  description: "Opens the Day 32 screen in the chat. The screen is still being built and only shows the date and how many pages there are.",
-  inputs: {},
+export const SHOW_COURSE_TOOL: ToolWording = {
+  name: TOOL_NAMES.showCourse,
+  title: "Show the course",
+  description:
+    "Opens the course screen in the chat: topics, levels, progress, today's step and any proposals for the learner to accept or dismiss. The active course by default.",
+  inputs: { course_id: COURSE_ID },
   annotations: read,
 };
 
 export const EXECUTE_TOOL: ToolWording = {
   name: TOOL_NAMES.execute,
-  title: "Run a script",
+  title: "Save to Pearl",
   description:
-    "Runs a short JavaScript function against the brain.* API: every save goes through here. Chain several steps in one call, like searching, reading a page and writing it back.",
+    "Runs a short JavaScript function against the brain.* API: every save goes through here. Chain several steps in one call, like recording a check, setting a level and logging the session.",
   inputs: { code: "An async arrow function in plain JavaScript that calls brain.* and returns only what you need for your reply." },
   annotations: script,
 };
 
-export const TOOLS: readonly ToolWording[] = [OPEN_TOOL, RECALL_TOOL, READ_WIKI_TOOL, SHOW_SCREEN_TOOL, EXECUTE_TOOL];
+export const TOOLS: readonly ToolWording[] = [
+  OPEN_TOOL,
+  GET_COURSE_TOOL,
+  GET_HISTORY_TOOL,
+  GET_STYLE_TOOL,
+  RECALL_TOOL,
+  READ_WIKI_TOOL,
+  SHOW_COURSE_TOOL,
+  EXECUTE_TOOL,
+];
 
 /** What the screen calls. Hidden from the model, so the wording is for anyone reading the tool list. */
 export const SCREEN_TOOLS: readonly ToolWording[] = [
   {
     name: SCREEN_TOOL_NAMES.refresh,
-    title: "Refresh the screen",
-    description: "Returns the screen's current state: today's date and how many pages the vault holds.",
-    inputs: {},
+    title: "Refresh the course",
+    description: "Returns the course screen's current state: the course, today's step, the active style and any pending proposals.",
+    inputs: { course_id: SCREEN_COURSE_ID },
     annotations: read,
+  },
+  {
+    name: SCREEN_TOOL_NAMES.confirmDream,
+    title: "Accept proposed changes",
+    description: "Applies the changes the learner accepted from a proposal on the screen, then returns the course screen.",
+    inputs: {
+      dream_id: DREAM_ID,
+      change_ids: "The changes they accepted, like c1. Leave out to accept every pending change.",
+      course_id: SCREEN_COURSE_ID,
+    },
+    annotations: tap,
+  },
+  {
+    name: SCREEN_TOOL_NAMES.dismissDream,
+    title: "Dismiss proposed changes",
+    description: "Drops the changes the learner turned down from a proposal on the screen, then returns the course screen.",
+    inputs: {
+      dream_id: DREAM_ID,
+      change_ids: "The changes they turned down, like c2. Leave out to dismiss every pending change.",
+      course_id: SCREEN_COURSE_ID,
+    },
+    annotations: tap,
   },
 ];
 
@@ -117,6 +222,158 @@ export const READ_PAGE_METHOD: MethodWording = readMethod(
   "{ path, title, summary, updated_at, body, links, linked_from }",
 );
 
+export const SET_PROFILE_METHOD: MethodWording = {
+  name: API_NAMES.setProfile,
+  description:
+    "Saves lasting preferences the learner confirmed: overall level, interests, separate study and practice time, learning styles, the active style and learned preferences. Send only what changed: each field replaces the old value whole. Rewrites LEARNER.md.",
+  returns: "the profile: { level, interests, study, practice, styles, active_style, preferences, updated_at }",
+  inputs: {
+    level: "Where they are overall, in a sentence and in their words, like 'Uses AI chat for emails, never built anything'.",
+    interests: "Up to 12 interests, each a short phrase. Replaces the list.",
+    study: `Regular study ${COMMITMENT}`,
+    practice: `Regular practice ${COMMITMENT}`,
+    styles: "Up to 8 words for how they like to learn, like visual or hands-on. Replaces the list.",
+    active_style: "The id of the style to teach in, like socratic-tutor. It must be a known style.",
+    preferences:
+      "Up to 20 lasting preferences across every course, each a short sentence, like 'Wants direct feedback'. Replaces the list, so send the ones you keep.",
+  },
+};
+
+export const SET_GOAL_METHOD: MethodWording = {
+  name: API_NAMES.setGoal,
+  description:
+    "Creates a goal from where they are (x) to where they want to be (y), or changes one by id. Keep the aspiration in their words. Rewrites LEARNER.md.",
+  returns: "the goal: { id, x, y, motivation, status, created_at, updated_at }",
+  inputs: {
+    id: "The goal's id, like gl_ab12cd34ef, to change it. Leave out to create a goal, and send x and y.",
+    x: "Where they are now, in their words.",
+    y: "Where they want to get to, in their words.",
+    motivation: "Why it matters to them, in a sentence.",
+    status: "active, done when they got there, or dropped.",
+  },
+};
+
+export const CREATE_COURSE_METHOD: MethodWording = {
+  name: API_NAMES.createCourse,
+  description:
+    "Creates a course for a goal once the learner agreed to it: topics in order, milestones, the steps ahead with times, how they'll notice success and the first action. Fails with the existing id when the same course is already there.",
+  returns: COURSE_RETURNS,
+  inputs: {
+    goal_id: "The goal it serves, like gl_ab12cd34ef. Leave out for the newest active goal.",
+    title: "A meaningful title, like 'Ask better follow-up questions'.",
+    summary: "A few sentences: their motivation, starting point, use cases and what they'll be able to do by the end.",
+    colour: `${COLOURS} The default is clay.`,
+    success: "How they'll notice they got there: something they can observe.",
+    notes: "Anything else for this course, like coaching just for it or a temporary limit.",
+    next_action: "The first thing to do, with how long it takes.",
+    milestones: `1 to 12 ${MILESTONES}`,
+    steps: `1 to 40 ${STEPS}`,
+    topics: `1 to 12 topics in order, each with a ${TOPIC_FIELDS}. Levels start unassessed.`,
+  },
+};
+
+export const UPDATE_COURSE_METHOD: MethodWording = {
+  name: API_NAMES.updateCourse,
+  description:
+    "Changes one course after the learner agreed, with the reason. Only the fields you send change. Done steps and done milestones are kept, and levels never change here.",
+  returns: COURSE_RETURNS,
+  inputs: {
+    id: "The course's id, like co_ab12cd34ef.",
+    reason: "Why it changed, in a sentence. It goes in the course's change log and on its page.",
+    title: "A new title.",
+    summary: "A new summary.",
+    colour: COLOURS,
+    success: "How they'll notice they got there.",
+    notes: "Notes for this course. Replaces the old ones.",
+    next_action: "The next thing to do, with how long it takes.",
+    status: "active, paused or done.",
+    milestones: `Every milestone, 0 to 12 ${MILESTONES} Keep done ones done.`,
+    steps: `The upcoming steps only, 0 to 40 ${STEPS} They replace the upcoming ones. Done steps stay as they are.`,
+    topics: `1 to 12 topics, each with an optional id and a ${TOPIC_FIELDS}. With an id it changes that topic, without one it adds a new topic.`,
+  },
+};
+
+export const SET_LEVEL_METHOD: MethodWording = {
+  name: API_NAMES.setLevel,
+  description:
+    "Sets one topic's level from 0 to 5 with evidence. Needs at least two independent checks from brain.recordCheck, each with a result on that topic.",
+  returns: "the topic: { id, course_id, name, level, evidence, gaps, updated_at }",
+  inputs: {
+    topic_id: "The topic's id, like tp_ab12cd34ef.",
+    level: "0 unaware, 1 heard of it, 2 can follow along, 3 can do with help, 4 can do it alone, 5 can teach it and handle edge cases.",
+    check_ids: "The ids of 2 to 10 checks that support it, like ck_ab12cd34ef. Two retries of the same question don't count as two checks.",
+    evidence: "What they showed, in a sentence.",
+  },
+};
+
+export const LOG_SESSION_METHOD: MethodWording = {
+  name: API_NAMES.logSession,
+  description:
+    "Logs one study or practice sitting in the dated learning log. step_id marks that step done, and a retry with the same step returns the first log. What the learner says about how it's going goes in learner_notes.",
+  returns: "the session: { id, course_id, step_id, date, kind, minutes, summary, learner_notes, topic_ids, created_at }",
+  inputs: {
+    course_id: COURSE_ID,
+    step_id: "The step they finished, like st_ab12cd34ef. It's marked done. Leave out when they stopped partway or did something off plan.",
+    date: `The day it happened, ${DAY}. Leave out for today. It can't be in the future.`,
+    kind: "study or practice.",
+    minutes: "How long it actually took, in minutes.",
+    summary: "What happened, in a few sentences.",
+    learner_notes: "What the learner said about it, in their words: what clicked, what didn't, anything they reflected on.",
+    topic_ids: "Up to 12 topics it worked on, like tp_ab12cd34ef.",
+  },
+};
+
+export const RECORD_CHECK_METHOD: MethodWording = {
+  name: API_NAMES.recordCheck,
+  description:
+    "Records a diagnostic, check or quiz: per topic, the questions asked, right, skipped and hinted, and the gaps it showed. A skipped question is never counted wrong.",
+  returns: "the check: { id, course_id, date, kind, results: [{ topic_id, topic, asked, right, skipped, hints, gaps, notes }], created_at }",
+  inputs: {
+    course_id: COURSE_ID,
+    date: `The day it happened, ${DAY}. Leave out for today.`,
+    kind: "diagnostic to place them, check during a lesson, or quiz at a milestone or weekly review.",
+    results:
+      "1 to 12 results, one per topic: { topic_id, asked, right, skipped, hints, gaps, notes }. right can't be more than asked.",
+  },
+};
+
+export const REFLECT_METHOD: MethodWording = {
+  name: API_NAMES.reflect,
+  description:
+    "Saves a finished reflection and starts the dream pass, which may propose changes later. Only the reflect skill calls this, once at the end of a review. A second call for the same course on the same day returns the saved one.",
+  returns: "{ reflection: { id, course_id, date, summary, ... }, created, dream: 'scheduled' | 'unavailable' | 'not_scheduled' }",
+  inputs: {
+    course_id: COURSE_ID,
+    summary: "The week in a few sentences: what they did, the evidence and what comes next.",
+    learner_said: "Their feedback, in their words.",
+    requests: "Up to 10 things they asked for, like 'More rehearsal'.",
+    limits: "Up to 10 constraints, like 'Only 10 minutes of practice next week'. Say when one is temporary.",
+    next_action: "What to do next under the current plan.",
+    check_ids: "Up to 10 checks from this review, like ck_ab12cd34ef.",
+  },
+};
+
+export const CONFIRM_DREAM_METHOD: MethodWording = {
+  name: API_NAMES.confirmDream,
+  description:
+    "Applies a pending proposal, all of it or the changes the learner chose, once they said yes. Applies nothing if what it would change has moved on since.",
+  returns: DECISION_RETURNS,
+  inputs: {
+    dream_id: DREAM_ID,
+    change_ids: "The changes they accepted, like ['c1', 'c3']. Leave out to apply every pending change.",
+  },
+};
+
+export const DISMISS_DREAM_METHOD: MethodWording = {
+  name: API_NAMES.dismissDream,
+  description: "Drops a pending proposal, all of it or the changes the learner turned down. Nothing else changes.",
+  returns: DECISION_RETURNS,
+  inputs: {
+    dream_id: DREAM_ID,
+    change_ids: "The changes they turned down, like ['c2']. Leave out to dismiss every pending change.",
+  },
+};
+
 export const REMEMBER_METHOD: MethodWording = {
   name: API_NAMES.remember,
   description: "Adds one lasting fact to the Remembered list in MEMORY.md, unless the same fact is already there.",
@@ -126,7 +383,8 @@ export const REMEMBER_METHOD: MethodWording = {
 
 export const WRITE_PAGE_METHOD: MethodWording = {
   name: API_NAMES.writePage,
-  description: "Creates a markdown page in the vault, or replaces one with a new body. Every version is kept. MEMORY.md is written only by brain.remember.",
+  description:
+    "Creates a markdown page in the vault, or replaces one with a new body. Every version is kept. MEMORY.md is written only by brain.remember, and LEARNER.md is rebuilt from the profile and goals.",
   returns: "{ path, created }",
   inputs: {
     path: "Where it goes, like notes/example.md: up to four folders, names of letters, digits, hyphens and underscores, ending .md.",
@@ -134,63 +392,108 @@ export const WRITE_PAGE_METHOD: MethodWording = {
   },
 };
 
-export const BRAIN_API: readonly MethodWording[] = [RECALL_METHOD, READ_PAGE_METHOD, REMEMBER_METHOD, WRITE_PAGE_METHOD];
+export const BRAIN_API: readonly MethodWording[] = [
+  RECALL_METHOD,
+  READ_PAGE_METHOD,
+  SET_PROFILE_METHOD,
+  SET_GOAL_METHOD,
+  CREATE_COURSE_METHOD,
+  UPDATE_COURSE_METHOD,
+  SET_LEVEL_METHOD,
+  LOG_SESSION_METHOD,
+  RECORD_CHECK_METHOD,
+  REFLECT_METHOD,
+  CONFIRM_DREAM_METHOD,
+  DISMISS_DREAM_METHOD,
+  REMEMBER_METHOD,
+  WRITE_PAGE_METHOD,
+];
 
 /** The full `execute` description: the short one, how to write the script, an example, then the typed API the Worker generates. */
 export function executeToolDescription(types: string): string {
   return `${EXECUTE_TOOL.description}
 
-Write one async arrow function in plain JavaScript, with no TypeScript. Each brain.* call takes one object and saves as it runs. A call that fails throws with a message saying why, and the calls before it stay saved. Return only what you need for your reply. console.log lines come back too. There's no network, only brain.*.
+Write one async arrow function in plain JavaScript, with no TypeScript. Each brain.* call takes one object and saves as it runs. A call that fails throws with a message saying why, and the calls before it stay saved, so retry only the one that failed. Return only what you need for your reply. console.log lines come back too. There's no network, only brain.*.
 
 Example:
 async () => {
-  const { saved } = await brain.remember({ fact: "Prefers short replies" });
-  const { path, created } = await brain.writePage({ path: "notes/example.md", body: "# Example\\n\\nA one-line summary." });
-  return { saved, path, created };
+  const check = await brain.recordCheck({
+    kind: "check",
+    results: [{ topic_id: "tp_ab12cd34ef", asked: 3, right: 2, gaps: ["Mixes up mean and median"] }],
+  });
+  const session = await brain.logSession({
+    step_id: "st_ab12cd34ef",
+    kind: "study",
+    minutes: 20,
+    summary: "Worked through averages with three questions.",
+    learner_notes: "Said medians finally make sense.",
+    topic_ids: ["tp_ab12cd34ef"],
+  });
+  return { check: check.id, session: session.id, date: session.date };
 }
 
 ${types}`;
 }
 
 /** ChatGPT reads this and may only keep the first 512 characters; claude.ai drops it. */
-export const SERVER_INSTRUCTIONS = `Day 32 is a memory server that is still being built, shared across ChatGPT and Claude. Call open_day32 at the start of every conversation, before replying. Never store ${NEVER_STORE}.
+export const SERVER_INSTRUCTIONS = `Pearl is this person's learning companion, with a memory shared across ChatGPT and Claude. Call open_pearl at the start of every conversation, before replying: it returns the guide and the steps for now. Save only through execute, and only what the learner agreed to. A proposal changes nothing until they accept it. Never store ${NEVER_STORE}.
 
-recall searches the vault's pages and read_wiki reads one page. execute runs a short script against brain.*, whose only writes are brain.remember and brain.writePage. show_screen opens the Day 32 screen.`;
+get_course and get_history read their course and learning log, get_style a learning style, recall and read_wiki their pages. show_course opens the course screen. Only the reflect skill saves a reflection, at the end of a review.`;
 
-/** Returned by `open_day32` with the summary appended. It lives on the server, so it can change without touching a tool description. */
-export const OPEN_GUIDE = `# Day 32
+/** Returned by `open_pearl`, then the skill that fits now and the summary. It lives on the server, so it can change without touching a tool description. */
+export const OPEN_GUIDE = `# Pearl
 
-This server is still being built. For now it holds a vault of markdown pages and a list of remembered facts in MEMORY.md, shared across conversations.
+Pearl is the learner's learning companion. It works out where they are (x) and where they want to get to (y), builds a course at their level, teaches each step in the style they chose, and adapts the course from what actually happens. It's shared across ChatGPT and Claude, so a new chat picks up where the last one stopped. Speak like a sharp mentor a few levels above them who never talks down: plain words first, then the proper term, and always say what to do next and how long it takes.
 
 ## Tools
 
-- \`open_day32\` returns this guide and what the vault holds.
-- \`recall\` searches every page, MEMORY.md included.
-- \`read_wiki\` reads one page by path.
-- \`show_screen\` opens the Day 32 screen.
-- \`execute\` runs a short script against \`brain.*\`: \`brain.recall\`, \`brain.readPage\`, \`brain.remember\` and \`brain.writePage\`. Only the last two write.
+- \`open_pearl\` returns this guide, the skill that fits now and what Pearl holds: profile, goal, active course, today's step, the active style, whether a weekly check is due and any proposals waiting.
+- \`get_course\` reads one course: topics with levels, evidence and gaps, milestones, steps and the change log. The active course by default.
+- \`get_history\` reads sessions, checks and reflections over a date range, the last two weeks by default.
+- \`get_style\` reads a learning style's full text. Use it when you can't load skills.
+- \`recall\` searches the vault and \`read_wiki\` reads one page: LEARNER.md, MEMORY.md and a page per course.
+- \`show_course\` opens the course screen: topics, levels, progress, today's step and any proposals.
+- \`execute\` runs a short script against \`brain.*\`. Every save goes through it, and nothing else writes.
+
+## Which skill
+
+Pearl has three skills. Use the one that fits, and switch when the learner asks for something else.
+
+- **plan:** there's no course yet, or they want to start, change or add one. It onboards with Socratic questions to map x and y, then saves the agreed plan with \`brain.setProfile\`, \`brain.setGoal\` and \`brain.createCourse\` or \`brain.updateCourse\`.
+- **session:** there's a course and they want to learn. It runs today's step in the active style, records checks with \`brain.recordCheck\`, earns levels with \`brain.setLevel\` and logs the sitting with \`brain.logSession\`.
+- **reflect:** a weekly check is due, a proposal is waiting, or they ask to look back. It runs the check and quiz, saves the reflection at the end of the review and goes through proposals with them.
+
+With skills installed, load the one that fits and the active style's skill (\`socratic-tutor\` by default). Without them, follow the steps after this guide, which are the skill that fits now, and read the style with \`get_style\`.
+
+## Weekly check
+
+Pearl can't start a conversation, so the summary flags when a weekly check is due. Offer it once, early. If they'd rather carry on with the lesson, do that.
+
+## Proposals
+
+After a reflection, a background pass may propose changes to the profile, goals, course, topics or memory. A proposal changes nothing on its own. When one is waiting, show each change as current, then proposed, with its reason and evidence, and ask which to keep. Only \`brain.confirmDream\` applies a change, and only after the learner said yes to it. \`brain.dismissDream\` drops what they turn down, and anything they don't decide stays pending. Levels are never proposed: they're earned through checks.
+
+## Saving
+
+- Only the reflect skill saves a reflection, once at the end of a finished review. Plan and session never do. A thought shared mid-lesson goes in \`brain.logSession\` as \`learner_notes\`.
+- Levels run from 0 to 5 per topic. \`brain.setLevel\` needs at least two independent checks on that topic.
+- Save only what the learner agreed to. A failed call throws and the ones before it stay saved, so retry only what's missing. Never say something saved until \`execute\` returned it.
+- Every time is UK time.
 
 ## Never store
 
-Never store ${NEVER_STORE}, in a page or anywhere else. Leave that part out and carry on.`;
+Never store ${NEVER_STORE}, in a page or anywhere else. Keep private stories and other people's details out of memory too. Leave that part out and carry on.`;
 
-/** What `open_day32` returns: the guide, then the summary built from the vault. */
-export function openDay32Text(summary: string): string {
-  return `${OPEN_GUIDE}\n\n## What it holds\n\n${summary}`;
+const SKILL_TEXTS: Record<SkillName, SkillText> = { plan: PLAN_SKILL, session: SESSION_SKILL, reflect: REFLECT_SKILL };
+
+/** No course means plan. A waiting proposal or a due check means reflect. Otherwise it's a session. */
+export function skillRoute(state: { course: boolean; check_due: boolean; pending_dreams: number }): SkillName {
+  if (!state.course) return "plan";
+  if (state.pending_dreams > 0 || state.check_due) return "reflect";
+  return "session";
 }
 
-export const SKILL_NAME = "day32";
-
-export const SKILL_DESCRIPTION =
-  "Use when the person mentions Day 32 or asks to use the Day 32 connector. The connector is a memory server that is still being built: it holds markdown pages and remembered facts shared across chats.";
-
-export const SKILL_BODY = `# Day 32
-
-The Day 32 connector is a memory server that is still being built. It holds a vault of markdown pages and a list of remembered facts, shared across all their AIs.
-
-It reads with \`open_day32\`, \`recall\` and \`read_wiki\`, opens a screen with \`show_screen\`, and saves with \`execute\`, which runs a short JavaScript function against the \`brain.*\` API. If you can't see them, search your tools for "day32".
-
-1. **Open it first.** At the start of the conversation, call \`open_day32\` before you reply. It returns the guide and what the vault holds.
-2. **Search and read.** Use \`recall\` to search the pages and \`read_wiki\` to read one.
-3. **Save through execute.** \`brain.remember\` adds a lasting fact to MEMORY.md and \`brain.writePage\` creates or replaces a page. One script can chain several calls.
-4. **Never store** ${NEVER_STORE}, in a page or anywhere else. Leave that part out and carry on.`;
+/** What `open_pearl` returns: the guide, the routed skill's steps, then the summary built from the brain. */
+export function openPearlText(summary: string, route: SkillName): string {
+  return `${OPEN_GUIDE}\n\n${SKILL_TEXTS[route].body.trimEnd()}\n\n## What it holds\n\n${summary}`;
+}

@@ -4,25 +4,43 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
 import { z } from "zod";
 import {
+  CONNECTOR_NAME,
+  DEFAULT_STYLE_ID,
   EXECUTE_TOOL,
+  GET_COURSE_TOOL,
+  GET_HISTORY_TOOL,
+  GET_STYLE_TOOL,
   OPEN_TOOL,
   READ_WIKI_TOOL,
   RECALL_TOOL,
   SERVER_INSTRUCTIONS,
   executeToolDescription,
-  openDay32Text,
+  findStyle,
+  openPearlText,
+  skillRoute,
   type ToolWording,
 } from "@day32/instructions";
 import { brainFor, type Brain } from "../brain";
-import { executeInput, isBrainError, openInput, readWikiInput, recallInput, type BrainError, type ToolReply } from "../contract";
+import {
+  brainError,
+  executeInput,
+  getCourseInput,
+  getHistoryInput,
+  getStyleInput,
+  isBrainError,
+  openInput,
+  readWikiInput,
+  recallInput,
+  type BrainError,
+  type ToolReply,
+} from "../contract";
+import { renderCourse, renderHistory, renderStyle } from "../learning/render";
 import { renderPage } from "../memory/pages";
 import { renderRecall } from "../memory/recall";
 import { renderSummary } from "../memory/summary";
 import { API_TYPES, describedInputs, runScript, type ScriptRun } from "./api";
 import { registerScreen } from "./screen";
 import type { McpProps } from "./signin";
-
-const SERVER_NAME = "day32-mcp";
 
 function signedInBrain(): Brain {
   const sub = (getMcpAuthContext()?.props as McpProps | undefined)?.sub;
@@ -97,11 +115,29 @@ function registerExecute(server: McpServer): void {
 
 /** A new server per request: clients share one MCP session across chats and send no conversation id, so nothing is kept between calls. */
 export function createServer(): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, version: "0.1.0" }, { instructions: SERVER_INSTRUCTIONS, capabilities: { tools: {}, resources: {} } });
+  const server = new McpServer({ name: CONNECTOR_NAME, version: "0.1.0" }, { instructions: SERVER_INSTRUCTIONS, capabilities: { tools: {}, resources: {} } });
 
   register(server, OPEN_TOOL, openInput, async (brain) => {
     const summary = await brain.summary();
-    return { text: openDay32Text(renderSummary(summary)), data: { summary } };
+    const route = skillRoute({ course: summary.course !== null, check_due: summary.check_due, pending_dreams: summary.dreams.length });
+    return { text: openPearlText(renderSummary(summary), route), data: { summary } };
+  });
+
+  register(server, GET_COURSE_TOOL, getCourseInput, async (brain, { course_id }) => {
+    const course = await brain.getCourse(course_id);
+    return isBrainError(course) ? course : { text: renderCourse(course), data: { course } };
+  });
+
+  register(server, GET_HISTORY_TOOL, getHistoryInput, async (brain, input) => {
+    const history = await brain.history(input);
+    return isBrainError(history) ? history : { text: renderHistory(history), data: { history } };
+  });
+
+  register(server, GET_STYLE_TOOL, getStyleInput, async (brain, { id }) => {
+    const wanted = id || (await brain.profile())?.active_style || DEFAULT_STYLE_ID;
+    const style = findStyle(wanted);
+    if (!style) return brainError("style_not_found", `No style called "${wanted}". Leave the id out for the learner's active style.`);
+    return { text: renderStyle(style), data: { style: { id: style.id, title: style.title, skill: style.skill } } };
   });
 
   register(server, RECALL_TOOL, recallInput, async (brain, { query }) => {

@@ -1,4 +1,5 @@
 import { brainError, MAX_PAGE_CHARS, type BrainError, type Page, type WritePageInput, type WritePageResult } from "../contract";
+import { LEARNER_MD } from "../learning/profile";
 import { londonDate } from "../time";
 import { MEMORY_MD } from "./remember";
 import { linkedFrom, pageSummary, pageTitle, readFile, rebuildLinks, writeFile } from "./vault";
@@ -26,9 +27,10 @@ function save(sql: SqlStorage, path: string, body: string, now: string, actor: s
   return { path, created };
 }
 
-/** MEMORY.md gives page_protected, over MAX_PAGE_CHARS gives invalid_input, a new page past MAX_PAGES gives vault_full. Rebuilds links. */
+/** MEMORY.md and LEARNER.md give page_protected, over MAX_PAGE_CHARS gives invalid_input, a new page past MAX_PAGES gives vault_full. Rebuilds links. */
 export function writePage(sql: SqlStorage, { path, body }: WritePageInput, now: string, actor: string): WritePageResult | BrainError {
   if (path === MEMORY_MD) return brainError("page_protected", `${MEMORY_MD} is written by brain.remember.`);
+  if (path === LEARNER_MD) return brainError("page_protected", `${LEARNER_MD} is rebuilt from the profile and goals. Change them with brain.setProfile and brain.setGoal.`);
   return save(sql, path, body, now, actor);
 }
 

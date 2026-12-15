@@ -1,14 +1,37 @@
+import { DEFAULT_STYLE_ID, findStyle } from "@day32/instructions";
 import { describe, expect, it } from "vitest";
-import { withSql } from "../testing";
+import { isBrainError, type BrainSummary } from "../contract";
+import { queueDream, saveProposal } from "../learning/dreams";
+import { saveReflection } from "../learning/reflections";
+import { FAKE_COURSE, FAKE_GOAL, seedCourseSql, withSql } from "../testing";
 import { remember } from "./remember";
-import { buildSummary, MAX_SUMMARY_PAGES, MAX_SUMMARY_REMEMBERED, renderSummary } from "./summary";
+import { buildScreenState, buildSummary, MAX_SUMMARY_PAGES, MAX_SUMMARY_REMEMBERED, renderSummary } from "./summary";
 import { writeFile } from "./vault";
 
 const NOW = new Date("2026-12-15T14:05:00Z");
+const DEFAULT_STYLE = { id: DEFAULT_STYLE_ID, title: findStyle(DEFAULT_STYLE_ID)?.title ?? DEFAULT_STYLE_ID };
+
+const EMPTY: BrainSummary = {
+  today: "2026-12-15",
+  time: "14:05",
+  page_count: 0,
+  pages: [],
+  remembered: [],
+  profile: null,
+  goal: null,
+  course: null,
+  courses: [],
+  today_step: null,
+  style: DEFAULT_STYLE,
+  check_due: false,
+  last_reflection: null,
+  dreams: [],
+  dream_queued: false,
+};
 
 describe("buildSummary", () => {
-  it("gives an empty brain the London time and nothing else", async () => {
-    expect(await withSql((sql) => buildSummary(sql, NOW))).toEqual({ today: "2026-12-15", time: "14:05", page_count: 0, pages: [], remembered: [] });
+  it("gives an empty learner the London time, the default style and nothing else", async () => {
+    expect(await withSql((sql) => buildSummary(sql, NOW))).toEqual(EMPTY);
   });
 
   it("lists pages newest first and what was remembered", async () => {
@@ -34,19 +57,61 @@ describe("buildSummary", () => {
     expect(summary.remembered).toHaveLength(MAX_SUMMARY_REMEMBERED);
     expect(summary.remembered.at(-1)).toBe(`Fake fact ${MAX_SUMMARY_REMEMBERED + 1}`);
   });
+
+  it("shows the goal, the active course with today's step and a weekly check once a week has passed", async () => {
+    const summary = await withSql((sql) => {
+      seedCourseSql(sql, new Date("2026-12-07T12:00:00Z"));
+      return buildSummary(sql, NOW);
+    });
+    expect(summary.goal).toMatchObject({ x: FAKE_GOAL.x, y: FAKE_GOAL.y });
+    expect(summary.course).toMatchObject({ title: FAKE_COURSE.title });
+    expect(summary.courses.map((c) => c.title)).toEqual([FAKE_COURSE.title]);
+    expect(summary.today_step).toEqual(summary.course!.steps[0]);
+    expect(summary.check_due).toBe(true);
+    expect(summary.last_reflection).toBeNull();
+  });
+
+  it("lists a pending dream, and a queued one as still running", async () => {
+    const summary = await withSql((sql) => {
+      seedCourseSql(sql, NOW);
+      const saved = saveReflection(sql, { summary: "Fake reflection" }, NOW);
+      if (isBrainError(saved)) throw new Error(saved.message);
+      const pending = queueDream(sql, saved.reflection.id, NOW);
+      saveProposal(sql, pending.id, { summary: "Fake proposal", changes: [{ area: "memory", target: null, field: "fact", proposed: "Fake fact", reason: "Fake reason", evidence: "Fake evidence" }] }, "fake-model", NOW);
+      queueDream(sql, saved.reflection.id, NOW);
+      return buildSummary(sql, NOW);
+    });
+    expect(summary.dreams.map((d) => [d.status, d.summary])).toEqual([["pending", "Fake proposal"]]);
+    expect(summary.dream_queued).toBe(true);
+    expect(summary.last_reflection).toBe("2026-12-15");
+    expect(renderSummary(summary)).toContain(`Dream proposals waiting for the learner:\nDream ${summary.dreams[0].id}`);
+  });
+});
+
+describe("buildScreenState", () => {
+  it("uses the active course, a given one, or refuses an unknown id", async () => {
+    const result = await withSql((sql) => {
+      const empty = buildScreenState(sql, NOW);
+      const { course } = seedCourseSql(sql, NOW);
+      return { empty, course, active: buildScreenState(sql, NOW), given: buildScreenState(sql, NOW, course.id), unknown: buildScreenState(sql, NOW, "co_fake000000") };
+    });
+    expect(result.empty).toEqual({ today: "2026-12-15", course: null, today_step: null, style: DEFAULT_STYLE, dreams: [] });
+    expect(result.active).toEqual({ today: "2026-12-15", course: result.course, today_step: result.course.steps[0], style: DEFAULT_STYLE, dreams: [] });
+    expect(result.given).toEqual(result.active);
+    expect(result.unknown).toMatchObject({ error: "course_not_found" });
+  });
 });
 
 describe("renderSummary", () => {
-  it("says there's nothing yet for an empty brain", () => {
-    expect(renderSummary({ today: "2026-12-15", time: "14:05", page_count: 0, pages: [], remembered: [] })).toBe(
-      "It's 14:05 on Tuesday 15 December 2026, UK time.\n\nNo pages yet.\n\nNothing remembered yet.",
+  it("says there's nothing yet for an empty learner", () => {
+    expect(renderSummary(EMPTY)).toBe(
+      `It's 14:05 on Tuesday 15 December 2026, UK time.\n\nNo profile yet.\n\nNo goal yet.\n\nNo active course yet.\n\nStyle: ${DEFAULT_STYLE.title} (${DEFAULT_STYLE_ID}).\n\nNo pages yet.\n\nNothing remembered yet.`,
     );
   });
 
   it("lists pages and remembered lines, and says when the list is cut", () => {
     const text = renderSummary({
-      today: "2026-12-15",
-      time: "14:05",
+      ...EMPTY,
       page_count: 3,
       pages: [
         { path: "notes/fake-a.md", title: "Fake A", summary: "First line.", updated_at: NOW.toISOString() },
@@ -54,8 +119,19 @@ describe("renderSummary", () => {
       ],
       remembered: ["Fake fact"],
     });
-    expect(text).toBe(
-      "It's 14:05 on Tuesday 15 December 2026, UK time.\n\nPages (the newest 2 of 3):\n- notes/fake-a.md: Fake A. First line.\n- notes/fake-b.md: Fake B\n\nRemembered:\n- Fake fact",
-    );
+    expect(text).toContain("\n\nPages (the newest 2 of 3):\n- notes/fake-a.md: Fake A. First line.\n- notes/fake-b.md: Fake B\n\nRemembered:\n- Fake fact");
+  });
+
+  it("shows the profile, goal, course, today's step and a due check", async () => {
+    const summary = await withSql((sql) => {
+      seedCourseSql(sql, new Date("2026-12-07T12:00:00Z"));
+      return buildSummary(sql, NOW);
+    });
+    const text = renderSummary({ ...summary, profile: { level: "Fake beginner", interests: ["fake ferns"], study: { minutes: 20, per_week: 3 }, practice: null, styles: [], active_style: DEFAULT_STYLE_ID, preferences: [], updated_at: NOW.toISOString() } });
+    expect(text).toContain("Profile:\n- Level: Fake beginner\n- Interests: fake ferns\n- Study: 20 minutes, 3 times a week");
+    expect(text).toContain(`Goal (${summary.goal!.id}): ${FAKE_GOAL.x} -> ${FAKE_GOAL.y}`);
+    expect(text).toContain(`Active course: ${FAKE_COURSE.title} (${summary.course!.id}), 0 of 3 steps done.`);
+    expect(text).toContain(`Today's step: ${summary.today_step!.id}: Read about fake leaf shapes`);
+    expect(text).toContain("A weekly check is due.");
   });
 });

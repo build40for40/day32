@@ -4,7 +4,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
+const brand = new URL("../../brand/", root);
 const SLOT = "<!-- screen script -->";
+const TOKENS_SLOT = "<!-- brand tokens -->";
 
 /** zod, which the MCP Apps SDK validates messages with, bundles every language's error messages. The screen only needs English. */
 const englishOnlyZod = {
@@ -28,12 +30,14 @@ const { outputFiles } = await build({
   target: "es2022",
   legalComments: "none",
   plugins: [englishOnlyZod],
+  loader: { ".svg": "text" },
   write: false,
 });
 const script = outputFiles[0].text.replaceAll("</script", "<\\/script");
 const template = await readFile(new URL("screen/index.html", root), "utf8");
-if (!template.includes(SLOT)) throw new Error(`screen/index.html has no ${SLOT}`);
-const html = template.replace(SLOT, () => `<script>${script}</script>`);
+for (const slot of [TOKENS_SLOT, SLOT]) if (!template.includes(slot)) throw new Error(`screen/index.html has no ${slot}`);
+const tokens = await readFile(new URL("tokens.css", brand), "utf8");
+const html = template.replace(TOKENS_SLOT, () => `<style>${tokens}</style>`).replace(SLOT, () => `<script>${script}</script>`);
 
 await writeFile(
   new URL("src/mcp/screen-html.generated.ts", root),

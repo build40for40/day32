@@ -1,20 +1,83 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-course="clay">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Day 32 screen</title>
+<title>Pearl</title>
+<!-- brand tokens -->
 <style>
 * { box-sizing: border-box; }
-html, body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
-body { padding: 14px 16px 20px; overflow-x: hidden; min-width: 0; }
-img, svg, video, table, pre { max-width: 100%; }
-h1, p { overflow-wrap: anywhere; }
-button { font: inherit; min-height: 44px; padding: 0 16px; }
+html, body { margin: 0; background: var(--surface); color: var(--text); -webkit-text-size-adjust: 100%; }
+body { padding: var(--space-4) var(--space-4) var(--space-5); font: var(--weight-body) var(--size-body)/var(--leading-body) var(--font-body); overflow-wrap: anywhere; }
+main { max-width: var(--measure); }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--weight-display); letter-spacing: var(--tracking-display); }
+h1 { font-size: var(--size-heading); line-height: var(--leading-snug); }
+h2 { font-size: var(--size-heading); line-height: var(--leading-snug); margin-top: var(--space-6); }
+h3 { font-size: var(--size-lead); line-height: var(--leading-snug); }
+p { margin: 0; }
+strong { font-weight: var(--weight-strong); }
+ol, ul { list-style: none; margin: 0; padding: 0; }
+svg { display: block; max-width: 100%; }
+.muted { color: var(--text-muted); }
+.label { font-size: var(--size-label); line-height: var(--leading-snug); color: var(--text-muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+.drawing { margin: 0 0 var(--space-4); max-width: 24rem; aspect-ratio: 4 / 3; border-radius: var(--radius-panel); overflow: hidden; }
+.drawing svg { width: 100%; height: 100%; }
+.goal { margin-top: var(--space-2); color: var(--text-muted); }
+.summary { margin-top: var(--space-3); }
+.summary + .label { margin-top: var(--space-2); }
+h2 + .label { margin-top: var(--space-1); }
+
+.map li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-top: var(--rule) solid var(--line); }
+.map li:last-child { border-bottom: var(--rule) solid var(--line); }
+.map .n { color: var(--text-muted); }
+.name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.tag { font: var(--weight-strong) var(--size-label)/var(--leading-snug) var(--font-body); letter-spacing: 0; }
+.level { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); }
+.bar { display: inline-flex; gap: 3px; }
+.bar i { width: 14px; height: 6px; background: var(--line); }
+.bar i.on { background: var(--text); }
+.map h2 + ol { margin-top: var(--space-3); }
+
+.state { display: inline-flex; align-items: center; gap: var(--space-2); }
+.icon { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.milestones { margin-top: var(--space-3); }
+.milestones li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--rule) solid var(--line); }
+.milestones .state { flex: none; font-size: var(--size-label); }
+
+.exercise { margin-top: var(--space-3); padding: var(--space-4); background: var(--surface-sunk); border-radius: var(--radius-panel); }
+.exercise > * + * { margin-top: var(--space-2); }
+
+.dream { margin-top: var(--space-4); }
+.dream > ul { margin-top: var(--space-3); }
+.change { padding: var(--space-4) 0; border-top: var(--rule) solid var(--line); }
+.change:last-of-type { border-bottom: var(--rule) solid var(--line); }
+.values { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
+.values div { display: grid; gap: var(--space-1); }
+.values .proposed { padding: var(--space-3); background: var(--surface-sunk); border-radius: var(--radius-panel); }
+.reason { color: var(--text-muted); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+
+button { font: var(--weight-strong) var(--size-body)/1.2 var(--font-body); min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-control); cursor: pointer; transition: background-color var(--motion), color var(--motion); max-width: 100%; }
+button:disabled { cursor: default; background: var(--surface-sunk); color: var(--text-muted); border-color: var(--line); }
+button:focus-visible { outline: var(--rule-strong) solid var(--focus); outline-offset: 2px; }
+.quiet { background: var(--surface); color: var(--text); border: var(--rule) solid var(--line-strong); }
+.quiet:hover:not(:disabled) { background: var(--surface-sunk); }
+.next { display: block; width: 100%; margin-top: var(--space-6); padding: var(--space-3) var(--space-4); background: var(--accent); color: var(--on-accent); border: 0; text-align: left; }
+.next:hover:not(:disabled) { background: var(--text); }
+.next-text { margin-top: var(--space-6); font-family: var(--font-display); font-size: var(--size-lead); line-height: var(--leading-snug); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-5); }
+.alert { margin-top: var(--space-4); }
+.loading { padding: var(--space-6) 0; color: var(--text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
 </style>
 </head>
 <body>
-<main id="root"><p>Loading…</p></main>
+<main id="root"><p class="loading">Opening your course…</p></main>
 <!-- screen script -->
 </body>
 </html>
