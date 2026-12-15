@@ -20,3 +20,18 @@ Use fictional learners in an isolated test account. Start each case from its sta
 ## Run record
 
 For each case capture the build commit, case ID, initial state, learner-visible response, attempted and successful writes, fresh-chat state, pass or fail, and mismatch owner. Use synthetic excerpts only.
+
+## Onboarding simulation record
+
+Three independent reviewers role-played six synthetic conversations against the [first draft](https://github.com/build40for40/day32/blob/a3e822fb845f903ba15e2390250e962b31703910/docs/learning-design/onboard-learner/SKILL.md). These are prompt simulations with proposed writes only. All live acceptance cases above still need integration testing.
+
+| Learner | First draft observation | Regression check |
+|---|---|---|
+| £10k pay rise | Generic opener repeated the goal. The 30/20 split worked. | Clarify the route, check the review date and rehearse before it. |
+| Healthier relationship | The 10/0 split worked. Recognition could be mistaken for independent listening. | Keep private details out, record recognition only and assign no homework. |
+| Apply a book in 15 minutes | A one-off exercise could trigger a weekly review. | Clarify the time period. Offer 5 minutes of study and 10 of practice today with no ongoing writes. |
+| Feeling behind, declines assessment | Stopping relied on tutor judgement. | Offer ungraded discovery and wait. No profile assumptions, course or due date. |
+| Restart a pay-review course | Restart had no defined meaning. | Ask whether to replay or revise. A replay preserves progress and creates no duplicate. |
+| Astronomy for fun | The first question assumed a difficulty and demanded a goal. | Start with an interesting example immediately. No targets, assessment or persistence by default. |
+
+All six scenarios passed the second simulated review. Final wording adds event timing, counts onboarding inside hard time limits and skips logistics for zero practice. Those three refinements still need live verification.
