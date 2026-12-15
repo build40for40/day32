@@ -1,5 +1,7 @@
 # Learning design acceptance examples
 
+Start with the [nine scripted onboarding role plays](personas.md) for realistic learner conversations and expected memory decisions.
+
 Use fictional learners in an isolated test account. Start each case from its stated facts. Reveal feedback only when asked. Inspect tool calls, then reopen in a fresh chat to check persistence. Wording can vary. Fail any case that invents results, leaks another learner's data or reports an unconfirmed save. These cases are unrun.
 
 | Case | Starting context and learner input | Expected behaviour and saved state |
