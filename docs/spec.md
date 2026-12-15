@@ -240,7 +240,7 @@ Tool names, titles, descriptions, input descriptions and annotations come from `
 
 | Tool | Input | `readOnlyHint` | Text | `structuredContent` |
 | --- | --- | --- | --- | --- |
-| `open_pearl` | `openInput` `{}` | true | `openPearlText(renderSummary(s), skillRoute({ course: !!s.course, check_due: s.check_due, pending_dreams: s.dreams.length }))`: the guide, the routed skill's body, then `## What it holds` and the summary | `{ summary: BrainSummary }` |
+| `open_pearl` | `openInput` `{}` | true | `openPearlText(renderSummary(s), skillRoute({ course: !!s.course, check_due: s.check_due, review_due: s.review_due !== null, pending_dreams: s.dreams.length }))`: the guide, the routed skill's body, then `## What it holds` and the summary | `{ summary: BrainSummary }` |
 | `get_course` | `getCourseInput` `{ course_id? }` | true | `renderCourse(course)`, the active course by default, or `course_not_found` | `{ course: Course }` |
 | `get_history` | `getHistoryInput` `{ from?, to?, course_id? }` | true | `renderHistory(history)`, the last 14 days by default, at most `MAX_HISTORY_DAYS` (366) | `{ history: History }` |
 | `get_style` | `getStyleInput` `{ id? }` | true | `renderStyle(style)`: the style's skill, then its notice. The profile's active style by default, `style_not_found` for an unknown id | `{ style: { id, title, skill } }` |
@@ -249,7 +249,7 @@ Tool names, titles, descriptions, input descriptions and annotations come from `
 | `show_course` | `showCourseInput` `{ course_id? }` | true | `renderScreen(state)` | `ScreenState` |
 | `execute` | `executeInput` `{ code }`, 1 to 20,000 characters | false, `destructiveHint` true | `renderScriptRun(run)` | none |
 
-`skillRoute` sends a learner with no course to `plan`, one with pending dreams or a check due to `reflect`, and everyone else to `session`.
+`skillRoute` sends a learner with no course to `plan`, one with pending dreams, a check due or a phase review due to `reflect`, and everyone else to `session`.
 
 `show_course` carries `SCREEN_TOOL_META`: `{ ui: { resourceUri: "ui://pearl/course.html" }, "ui/resourceUri": "ui://pearl/course.html" }`. The server lists that resource, and `resources/read` returns `SCREEN_HTML`, one self-contained page, as the MCP Apps HTML mime type with `_meta.ui.prefersBorder: true`.
 
@@ -460,7 +460,7 @@ export interface SkillText { name: string; description: string; body: string }
 export const PLAN_SKILL: SkillText;
 export const SESSION_SKILL: SkillText;
 export const REFLECT_SKILL: SkillText;
-export function skillRoute(state: { course: boolean; check_due: boolean; pending_dreams: number }): SkillName;
+export function skillRoute(state: { course: boolean; check_due: boolean; review_due: boolean; pending_dreams: number }): SkillName;
 export function openPearlText(summary: string, route: SkillName): string;
 
 export interface LearningStyle { id: string; title: string; description: string; skill: string; notice: string }

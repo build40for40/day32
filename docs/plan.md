@@ -39,7 +39,7 @@ The same as Day 24, at the same versions: a Cloudflare Worker, `@cloudflare/work
 | App, connector and skill display name | Pearl |
 | Skills | `plugin/skills/{plan,session,reflect,socratic-tutor}/SKILL.md` |
 | Tools | `open_pearl`, `get_course`, `get_history`, `get_style`, `recall`, `read_wiki`, `show_course`, `execute`, and `screen_refresh`, `screen_confirm_dream` and `screen_dismiss_dream` for the screen only |
-| `brain.*` methods | `recall`, `readPage`, `setProfile`, `setGoal`, `createCourse`, `updateCourse`, `setLevel`, `logSession`, `recordCheck`, `reflect`, `confirmDream`, `dismissDream`, `remember`, `writePage` |
+| `brain.*` methods | `recall`, `readPage`, `setProfile`, `setGoal`, `createCourse`, `updateCourse`, `previewCourse`, `importPlan`, `expandPhase`, `closePhase`, `setLevel`, `logSession`, `recordCheck`, `reflect`, `confirmDream`, `dismissDream`, `remember`, `writePage` |
 | Vars | `WORKOS_CLIENT_ID` (the shared client), `MCP_RESOURCE=https://pearl.build40for40.com/mcp`, `DREAM_MODEL=claude-opus-5-5` |
 | Secrets | `WORKOS_API_KEY`, and `ANTHROPIC_API_KEY` (optional, the dream pass) |
 | Hosts | `pearl.build40for40.com` (the MCP host and install page), `build40for40.com/pearl/` (the same install page) |
@@ -53,12 +53,12 @@ Locked on 15 December 2026 (see Decided in `AGENTS.md`). The names above are thi
 
 | Tool | What it does |
 | --- | --- |
-| `open_pearl` | Called first. The guide, profile, goal, active course and today's step, the active style, the wiki index, whether a weekly check is due, and any dream proposals waiting for the learner |
-| `get_course` | One course with its topics, their levels and progress (the active course by default) |
+| `open_pearl` | Called first. The guide, profile, goal, active course, today's step and the coming week, the active style, the wiki index, whether a phase review, a weekly check or both are due, whether the next phase needs writing out, and any dream proposals waiting for the learner |
+| `get_course` | One course with its topics, levels, phases, reviews, dated steps and progress (the active course by default) |
 | `get_history` | Sessions, checks and reflections over a date range |
 | `get_style` | The text of a learning style, for clients without skills |
 | `recall` / `read_wiki` | Search the vault, and read one page |
-| `show_course` | The MCP App screen: course, topics, levels and progress (replaces `show_screen`) |
+| `show_course` | The MCP App screen: a phase timeline with review checkpoints, expandable session cards, the coming week, topics and levels (replaces `show_screen`) |
 | `execute` | Runs a script against `brain.*`. The only way anything is saved |
 
 `brain.*` writes:
@@ -67,10 +67,14 @@ Locked on 15 December 2026 (see Decided in `AGENTS.md`). The names above are thi
 | --- | --- |
 | `setProfile` | Level, interests, study and practice time, learning styles, the active style |
 | `setGoal` | The before and after state (`x -> y`) |
-| `createCourse` / `updateCourse` | A course and its topics. An update changes only the affected future work and records why |
+| `createCourse` / `updateCourse` | A course with its topics, phases, sessions and timeline. Refused with the shortfall when it doesn't fit the learner's time, unless they agreed to overrun. An update changes only the affected future work and records why |
+| `previewCourse` | Checks and dates a course as `createCourse` would, with a fit report, and saves nothing |
+| `importPlan` | Checks a plan the learner brought, structured by the chat model: adds reviews, dates it, compares its goal with theirs and flags oversized items. Saves nothing |
+| `expandPhase` | Writes out a later phase's sessions once the phase before has started |
+| `closePhase` | The agreed decision at a phase review: passed, extended with catch-up sessions, or moved on |
 | `setLevel` | A topic's level from 0 to 5, with evidence. Levels are earned across two or more independent checks |
 | `logSession` | One dated session in the learning log, including anything the learner reflects on mid-session |
-| `recordCheck` | A check or quiz: answers, score and gaps per topic |
+| `recordCheck` | A check or quiz: answers, score and gaps per topic, linked to a phase for a phase review |
 | `reflect` | Saves a reflection and starts the dream pass. Only the `reflect` skill calls it |
 | `confirmDream` / `dismissDream` | Applies all or part of a dream proposal, or drops it |
 | `remember` / `writePage` | A lasting fact in `MEMORY.md`, or a vault page |
@@ -81,7 +85,7 @@ Locked on 15 December 2026 (see Decided in `AGENTS.md`). The names above are thi
 | --- | --- |
 | `profile` | Level, interests, study and practice commitments, styles, the active style, learned preferences |
 | `goals` | `x` and `y` per goal |
-| `courses` | A course per goal, its milestones and next action |
+| `courses` | A course per goal: milestones, phases, steps, start date, horizon, schedule and next action |
 | `topics` | A course's skills, prerequisites, level 0 to 5, evidence and gaps |
 | `sessions` | The dated learning log |
 | `checks` | Check and quiz results per topic |
@@ -89,11 +93,22 @@ Locked on 15 December 2026 (see Decided in `AGENTS.md`). The names above are thi
 | `dreams` | Each dream pass's proposed changes, old against new, and whether the learner confirmed or dismissed them |
 | Vault | `LEARNER.md`, `MEMORY.md`, a notes page per course |
 
+### Phased, time-bound courses
+
+Added on 15 December 2026, after a learner asked for three months and got a flat five-week list of titles.
+
+- **Phases:** a course runs across a horizon in weeks, split into phases with a purpose, a week range and exit criteria. Sessions carry objectives, a timed outline, resources, an output and a check question, and every upcoming one has a date worked out from the start date, the schedule and the learner's commitments.
+- **Reviews:** every phase ends with a required review: a quiz on its topics against its exit criteria, a short reflection and a decision. The next phase can't start until the review is logged, unless the learner chooses to move on. A weekly check in the same week joins it as one sitting.
+- **Rolling wave:** every phase is defined at creation, but only the first two are written out. Later phases hold a planned session count and a description until `expandPhase` writes them out, once the phase before has started.
+- **Fit:** a plan that needs more time than the learner committed is refused with the shortfall, and saved only after they agree to overrun.
+- **Imports:** the chat model structures a plan the learner brings, and `importPlan` checks it without saving. When its goal differs from the active one, plan asks whether it's the same course, a separate course or material to merge.
+- **Levels:** a phase quiz counts as one check, so passing a phase never raises a level by itself.
+
 ### Skills and styles
 
-- **`plan`:** onboards on first use (Socratic questions to map `x` and `y`), then creates or updates the course.
-- **`session`:** runs today's step in the active style and logs it. With `socratic-tutor`, its skill map levels are saved through `setLevel` and its "save state" happens automatically.
-- **`reflect`:** runs when asked or when `open_pearl` says a week has passed. It runs the check and quiz, records the reflection, and `brain.reflect` starts the dream pass.
+- **`plan`:** onboards on first use (Socratic questions to map `x` and `y`), asks the horizon and whether they already have a plan, previews the full dated course, then creates or updates it.
+- **`session`:** runs today's step in the active style and logs it, hands a review step to `reflect`, and offers to write out the next phase when it's a week away. With `socratic-tutor`, its skill map levels are saved through `setLevel` and its "save state" happens automatically.
+- **`reflect`:** runs when asked, when a phase review is due, or when `open_pearl` says a week has passed. It runs the check and quiz, records the reflection, and `brain.reflect` starts the dream pass. At a phase review it ends with the decision the learner agrees to, through `closePhase`.
 - **Styles:** one skill per style, generated alongside the three above. The default is Jane Street's `socratic-tutor`, kept word for word with its MIT notice. Learner-written styles come later, stored in the brain and read through `get_style`.
 
 ### Dream pass

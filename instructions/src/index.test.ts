@@ -140,6 +140,7 @@ describe("the server's wording", () => {
       ...Object.values(SCREEN_TOOL_NAMES),
       ...[...TOOLS, ...SCREEN_TOOLS, ...BRAIN_API].flatMap((w) => Object.keys(w.inputs)),
     ]);
+    for (const documented of allText(BRAIN_API.map((m) => [m.returns, m.inputs]))) for (const [word] of documented.matchAll(/\b[a-z]+_[a-z0-9_]+\b/g)) known.add(word);
     const methods = new Set<string>(Object.values(API_NAMES));
     const texts = [
       OPEN_GUIDE,
@@ -160,7 +161,7 @@ describe("the server's wording", () => {
   });
 
   it("tells the guide what Pearl needs said every time", () => {
-    for (const phrase of ["`execute`", "brain.confirmDream", "brain.dismissDream", "weekly check", "current, then proposed", NEVER_STORE]) {
+    for (const phrase of ["`execute`", "brain.confirmDream", "brain.dismissDream", "weekly check", "phase review", "brain.previewCourse", "brain.importPlan", "current, then proposed", NEVER_STORE]) {
       expect(OPEN_GUIDE).toContain(phrase);
     }
     expect(OPEN_GUIDE).not.toContain("brain.reflect");
@@ -169,22 +170,26 @@ describe("the server's wording", () => {
 
 describe("skillRoute", () => {
   it("plans when there's no course, even with a check or proposal waiting", () => {
-    expect(skillRoute({ course: false, check_due: true, pending_dreams: 2 })).toBe("plan");
+    expect(skillRoute({ course: false, check_due: true, review_due: true, pending_dreams: 2 })).toBe("plan");
   });
 
   it("reflects when a check is due or a proposal is waiting", () => {
-    expect(skillRoute({ course: true, check_due: true, pending_dreams: 0 })).toBe("reflect");
-    expect(skillRoute({ course: true, check_due: false, pending_dreams: 1 })).toBe("reflect");
+    expect(skillRoute({ course: true, check_due: true, review_due: false, pending_dreams: 0 })).toBe("reflect");
+    expect(skillRoute({ course: true, check_due: false, review_due: false, pending_dreams: 1 })).toBe("reflect");
+  });
+
+  it("reflects when today's step is a phase review", () => {
+    expect(skillRoute({ course: true, check_due: false, review_due: true, pending_dreams: 0 })).toBe("reflect");
   });
 
   it("runs a session otherwise", () => {
-    expect(skillRoute({ course: true, check_due: false, pending_dreams: 0 })).toBe("session");
+    expect(skillRoute({ course: true, check_due: false, review_due: false, pending_dreams: 0 })).toBe("session");
   });
 });
 
 describe("openPearlText", () => {
   it("puts discovery before teaching for a new learner and keeps goal switches visible in a session (case 31)", () => {
-    const route = skillRoute({ course: false, check_due: false, pending_dreams: 0 });
+    const route = skillRoute({ course: false, check_due: false, review_due: false, pending_dreams: 0 });
     const first = openPearlText("No course yet.", route);
     expect(SERVER_INSTRUCTIONS).toContain("use Plan first");
     expect(first).toContain("Stay in planning until the learner chooses");

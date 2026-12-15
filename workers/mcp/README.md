@@ -26,8 +26,8 @@ The install page in `landing/` is served at the MCP host's root in a browser and
 
 | Tool | Does |
 | --- | --- |
-| `open_pearl` | Call first. The guide, the skill that fits right now (`plan`, `session` or `reflect`), and a summary: profile, goal, active course and today's step, the active style, the wiki index, whether a weekly check is due and any dream proposals waiting |
-| `get_course` | One course with its topics, levels, milestones and steps. The active course by default |
+| `open_pearl` | Call first. The guide, the skill that fits right now (`plan`, `session` or `reflect`), and a summary: profile, goal, active course, today's step and the coming week, the active style, the wiki index, whether a phase review, a weekly check or both are due, whether the next phase needs writing out and any dream proposals waiting |
+| `get_course` | One course with its topics, levels, milestones, phases and dated steps. The active course by default |
 | `get_history` | Sessions, checks and reflections over a date range, the last 14 days by default |
 | `get_style` | The text of a learning style, the active one by default, for clients without skills |
 | `recall` | Searches the vault with full-text search |
@@ -45,18 +45,22 @@ All but `execute` are read-only, so ChatGPT doesn't ask before using them, and a
 | `readPage` | One page by path, with its links and what links to it |
 | `setProfile` | Level, interests, study and practice time, learning styles, the active style and learned preferences. Regenerates `LEARNER.md` |
 | `setGoal` | Creates or updates a goal: where the learner is (`x`) and where they want to be (`y`). Regenerates `LEARNER.md` |
-| `createCourse` | A course for a goal, with its topics, milestones, steps, next action and its page in `courses/` |
-| `updateCourse` | Changes only the given parts of a course and records why. Done steps and done milestones are kept |
+| `createCourse` | A course for a goal, with its topics, milestones, phases, the first two phases' sessions, its timeline, next action and its page in `courses/`. Every phase ends with a review. Refused with the shortfall when it doesn't fit the learner's time, unless `allow_overrun` |
+| `updateCourse` | Changes only the given parts and phases of a course and records why. Done steps and done milestones are kept, reviews can't be removed and upcoming dates are worked out again |
+| `previewCourse` | Checks and dates a course as `createCourse` would, with a fit report, and saves nothing |
+| `importPlan` | Checks a plan the learner brought, structured by the chat model: adds reviews, dates it, compares its goal with theirs and flags oversized checklist items. Saves nothing |
+| `expandPhase` | Writes out a later phase's sessions once the phase before has started |
+| `closePhase` | Logs the agreed decision at a phase review: passed, extended with catch-up sessions, or moved on |
 | `setLevel` | A topic's level from 0 to 5, with evidence from at least two checks on that topic |
-| `logSession` | One dated study or practice session, marking its step done |
-| `recordCheck` | A check, quiz or diagnostic: asked, right, skipped, hints and gaps per topic |
+| `logSession` | One dated study or practice session, marking its step done. Not for review steps, which `closePhase` closes |
+| `recordCheck` | A check, quiz or diagnostic: asked, right, skipped, hints and gaps per topic, with a `phase_id` for a phase review's quiz |
 | `reflect` | Saves a reflection and schedules the dream pass. Only the `reflect` skill calls it |
 | `confirmDream` | Applies all or some of a dream's proposed changes |
 | `dismissDream` | Drops all or some of them |
 | `remember` | Saves one lasting fact to `MEMORY.md` |
 | `writePage` | Creates or replaces a page |
 
-The screen is an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview) at `ui://pearl/course.html`, one self-contained HTML page that Claude and ChatGPT draw in a sandboxed frame. It shows the course, its topics and levels, today's step and any dream proposals. Its tools, `screen_refresh`, `screen_confirm_dream` and `screen_dismiss_dream`, have `visibility: ["app"]`, so the model never sees them, and they reply with the same state `show_course` returns.
+The screen is an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview) at `ui://pearl/course.html`, one self-contained HTML page that Claude and ChatGPT draw in a sandboxed frame. It shows a phase timeline with each review as a checkpoint, expandable session cards, the coming week, the topics and levels, and any dream proposals. Its tools, `screen_refresh`, `screen_confirm_dream` and `screen_dismiss_dream`, have `visibility: ["app"]`, so the model never sees them, and they reply with the same state `show_course` returns.
 
 The page lives in `screen/`. `scripts/build-screen.mjs` bundles it with esbuild into one inline script and writes `src/mcp/screen-html.generated.ts`, which is gitignored. `test`, `typecheck`, and wrangler's `build` step before `dev` and `deploy` all run it, or run it on its own with `pnpm --filter @day32/mcp screen`.
 
@@ -77,10 +81,10 @@ Without `ANTHROPIC_API_KEY`, `brain.reflect` still saves the reflection, no drea
 | --- | --- | --- |
 | `profile` | One row: level, interests, study and practice commitments, styles, the active style and learned preferences | `setProfile` |
 | `goals` | Each goal's `x`, `y`, motivation and status | `setGoal` |
-| `courses` | A course per goal: summary, colour, success, milestones, steps, next action and its change log | `createCourse`, `updateCourse` |
+| `courses` | A course per goal: summary, colour, success, milestones, phases, steps, start date, horizon, schedule, next action and its change log | `createCourse`, `updateCourse`, `expandPhase`, `closePhase` |
 | `topics` | A course's skills, prerequisites, level 0 to 5, evidence and gaps | `createCourse`, `updateCourse`, `setLevel` |
 | `sessions` | The dated learning log | `logSession` |
-| `checks` | Check and quiz results per topic | `recordCheck` |
+| `checks` | Check and quiz results per topic, and the phase a quiz reviews | `recordCheck` |
 | `reflections` | Dated reflections | `reflect` |
 | `dreams` | Each dream pass's proposed changes and what the learner decided | The alarm, `confirmDream`, `dismissDream` |
 | `files` | The markdown vault, one row per page: `LEARNER.md`, `MEMORY.md`, `courses/<id>.md` and the model's own pages | `writePage`, `remember`, and code for `LEARNER.md` and course pages |
