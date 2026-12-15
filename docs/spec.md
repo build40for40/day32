@@ -204,20 +204,35 @@ CREATE INDEX dreams_status ON dreams (status, created_at);
 | --- | --- |
 | `profile` | One row (`id = 1`): `level`, `interests`, `study` and `practice` commitments (`{ minutes, per_week }` or NULL), `styles`, `active_style` (default `socratic-tutor`), `preferences` |
 | `goals` | `id`, `x`, `y`, `motivation`, `status` (`active`, `done`, `dropped`) |
-| `courses` | `id`, `goal_id`, `title`, `summary`, `colour` (`clay`, `moss`, `indigo`, `ochre`, `plum`), `status` (`active`, `paused`, `done`), `success`, `notes`, `next_action`, `milestones`, `steps` (done ones first, then upcoming), `changes` (newest last) |
+| `courses` | `id`, `goal_id`, `title`, `summary`, `colour` (`clay`, `moss`, `indigo`, `ochre`, `plum`), `status` (`active`, `paused`, `done`), `success`, `notes`, `next_action`, `milestones`, `steps` (done ones first, then upcoming by phase, each phase ending in its review), `changes` (newest last), and from migration 3 `phases`, `start_date`, `target_end_date`, `horizon_weeks`, `schedule` |
 | `topics` | `id`, `course_id`, `position`, `name`, `prerequisites`, `level` (0 to 5, NULL until assessed), `evidence`, `gaps` |
 | `sessions` | `id`, `course_id`, `step_id`, `date`, `kind` (`study`, `practice`), `minutes`, `summary`, `learner_notes`, `topic_ids` |
-| `checks` | `id`, `course_id`, `date`, `kind` (`check`, `quiz`, `diagnostic`), `results` (per topic: asked, right, skipped, hints, gaps, notes) |
+| `checks` | `id`, `course_id`, `date`, `kind` (`check`, `quiz`, `diagnostic`), `results` (per topic: asked, right, skipped, hints, gaps, notes), and from migration 3 `phase_id` (the phase a review quiz belongs to, or NULL) |
 | `reflections` | `id`, `course_id`, `date`, `summary`, `learner_said`, `requests`, `limits`, `next_action`, `check_ids` |
 | `dreams` | `id`, `reflection_id`, `course_id`, `status` (`queued`, `pending`, `confirmed`, `dismissed`, `failed`, `empty`), `summary`, `changes`, `model`, `attempts`, `error` |
 
-Every table has `created_at` and `updated_at` timestamps where they apply. Ids are `newId(prefix)`: goal `gl`, course `co`, topic `tp`, step `st`, session `se`, check `ck`, reflection `rf`, dream `dr`. Dream change ids are `c1`, `c2` and so on within one dream.
+Migration 3 gives courses phases and a timeline. Phases stay JSON on the course row beside the steps, and every course write reads the whole course, validates it, schedules it and saves it in one `UPDATE`:
+
+```sql
+ALTER TABLE courses ADD COLUMN phases TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE courses ADD COLUMN start_date TEXT;
+ALTER TABLE courses ADD COLUMN target_end_date TEXT;
+ALTER TABLE courses ADD COLUMN horizon_weeks INTEGER;
+ALTER TABLE courses ADD COLUMN schedule TEXT;
+ALTER TABLE checks  ADD COLUMN phase_id TEXT;
+```
+
+`sessions.kind` stays `study` or `practice`: a review is logged as study time.
+
+Every table has `created_at` and `updated_at` timestamps where they apply. Ids are `newId(prefix)`: goal `gl`, course `co`, phase `ph`, milestone `ms`, topic `tp`, step `st`, session `se`, check `ck`, reflection `rf`, dream `dr`. Dream change ids are `c1`, `c2` and so on within one dream.
 
 The vault keeps three kinds of page beside the model's own: `MEMORY.md` (only `remember` writes it), `LEARNER.md` (regenerated from the profile and goals on every `setProfile` and `setGoal`, so `writePage` on it is `page_protected`) and `courses/<course id>.md` (written by `createCourse`, with a `## Changes` line appended on every `updateCourse`).
 
 New migrations go on the end of the list, never edited in place. `RECALL_INDEX_VERSION` (1) is the version whose recall index covers every source in `documents.ts`. When a migration adds a source, raise it to that migration's number, and `LearnerBrain.init` rebuilds the index once for every brain that started below it, so existing rows become searchable.
 
-`RECALL_INDEX_VERSION` stays 1, since migration 2 adds no recall source. New recall sources plug in through `allDocuments` in `src/memory/documents.ts`.
+`RECALL_INDEX_VERSION` stays 1, since migrations 2 and 3 add no recall source. New recall sources plug in through `allDocuments` in `src/memory/documents.ts`.
+
+`PHASES_VERSION` (3) is the version that gives courses phases. `prepare()` runs `migrateCoursesToPhases` once for a brain that started below it: milestones get ids, each course gets one active phase covering every topic with `success` as its exit criterion, every step is tagged with it and has the new fields filled, a 30-minute review step goes on the end, `start_date` becomes the London date of `created_at`, upcoming steps are dated, and the change log gains "Moved into phases". Reading a course fills any missing field too (`normalizePlan`), so an unmigrated row still loads.
 
 ## 3. MCP tools
 
@@ -246,7 +261,7 @@ The screen has three tools of its own, each with `_meta.ui.visibility: ["app"]`,
 | `screen_confirm_dream` | `screenDreamInput` `{ dream_id, change_ids?, course_id? }` | `brain.confirmDream({ dream_id, change_ids })`, then re-reads the screen |
 | `screen_dismiss_dream` | `screenDreamInput` | `brain.dismissDream(...)`, then re-reads the screen |
 
-`ScreenState` is `{ today, course, today_step, style, dreams }`, from `brain.screen(course_id)`.
+`ScreenState` is `{ today, course, today_step, style, dreams, review_due, week }`, from `brain.screen(course_id)`. The screen draws a phase timeline with each review as a checkpoint (passed, due, extended and the quiz score), expandable session cards and a dated strip of the coming week.
 
 ### execute
 
@@ -264,11 +279,15 @@ It replies with the returned value as compact JSON (a string as it is, `Done.` f
 | `brain.readPage` | `readPageInput` `{ path }` | `Page` | no |
 | `brain.setProfile` | `setProfileInput`: at least one of `level`, `interests`, `study`, `practice`, `styles`, `active_style`, `preferences` | `Profile` | `profile`, `LEARNER.md` |
 | `brain.setGoal` | `setGoalInput`: `{ x, y, motivation? }` to create, `{ id, ...changes }` to update | `Goal` | `goals`, `LEARNER.md` |
-| `brain.createCourse` | `createCourseInput`: `goal_id?`, `title`, `summary`, `colour`, `success`, `notes?`, `next_action`, `milestones`, `steps`, `topics` | `Course` | `courses`, `topics`, the course page |
-| `brain.updateCourse` | `updateCourseInput`: `id`, `reason` and at least one change. `steps` replaces only the upcoming steps | `Course` | `courses`, `topics`, the course page |
+| `brain.createCourse` | `createCourseInput`: `goal_id?`, `title`, `summary`, `colour`, `success`, `notes?`, `next_action`, `milestones`, `topics`, and either `phases` or, for a course without phases, `steps`. Also `start_date?`, `horizon_weeks?`, `schedule?`, `allow_overrun?` | `Course` | `courses`, `topics`, the course page |
+| `brain.updateCourse` | `updateCourseInput`: `id`, `reason` and at least one change. `steps` replaces only the upcoming steps, `phases` changes only the phases it names, `remove_step_ids` drops upcoming steps. Also `start_date?`, `horizon_weeks?`, `schedule?`, `allow_overrun?` | `Course` | `courses`, `topics`, the course page |
+| `brain.previewCourse` | `previewCourseInput`, the same as `createCourseInput` | `{ course: Course, fit: FitReport }` | no |
+| `brain.importPlan` | `importPlanInput` `{ source_text, draft, apparent_goal, goal_id?, course_id?, mode: "new_course" \| "merge" }`, `draft` in `createCourseInput`'s shape without the rolling-wave rule | `ImportResult` | no |
+| `brain.expandPhase` | `expandPhaseInput` `{ course_id, phase_id, steps, allow_overrun? }` | `Course` | `courses`, the course page |
+| `brain.closePhase` | `closePhaseInput` `{ course_id?, phase_id, outcome: "passed" \| "extended" \| "moved_on", check_id?, reflection_id?, catch_up?, gaps?, minutes? }` | `{ course: Course, phase: Phase, session: Session }` | `courses`, `sessions`, the course page |
 | `brain.setLevel` | `setLevelInput` `{ topic_id, level, check_ids, evidence }` | `Topic` | `topics` |
 | `brain.logSession` | `logSessionInput` `{ course_id?, step_id?, date?, kind, minutes, summary, learner_notes?, topic_ids? }` | `Session` | `sessions`, the step's `done_on` |
-| `brain.recordCheck` | `recordCheckInput` `{ course_id?, date?, kind, results }` | `Check` | `checks` |
+| `brain.recordCheck` | `recordCheckInput` `{ course_id?, date?, kind, results, phase_id? }` | `Check` | `checks` |
 | `brain.reflect` | `reflectInput` `{ course_id?, summary, learner_said?, requests?, limits?, next_action?, check_ids? }` | `{ reflection, created, dream: "scheduled" \| "unavailable" \| "not_scheduled" }` | `reflections`, `dreams`, the alarm |
 | `brain.confirmDream` | `confirmDreamInput` `{ dream_id, change_ids? }`, every pending change when omitted | `DreamDecision` | whatever each accepted change touches, and `dreams` |
 | `brain.dismissDream` | `dismissDreamInput`, the same shape | `DreamDecision` | `dreams` |
@@ -283,6 +302,48 @@ The learning writes behave like this:
 - **Sessions:** a date can't be in the future. Logging a step that's already done returns the session that did it and writes nothing.
 - **Reflections:** a second reflection on the same course and day returns the first with `created: false` and schedules nothing.
 - **Weekly check:** `check_due` is true when there's an active course and at least `CHECK_INTERVAL_DAYS` (7) have passed since its last reflection, or since it was created.
+- **Phases:** a new course defines every phase up front and writes out the steps of only the first two. Later phases hold `planned` and their review step. Caps are `MAX_STEPS_PER_PHASE` (40), `MAX_PHASES` (16) and `MAX_COURSE_STEPS` (300). Phases are listed in order with no overlapping weeks and end by `horizon_weeks` when it's set. An outline's parts add up to its step's minutes, else `invalid_input`.
+- **Reviews:** every open phase ends in exactly one required review step, `DEFAULT_REVIEW_MINUTES` (30, allowed 15 to 90) of study, with a quiz on every topic in the phase and `PASS_RULE` `{ min_percent: 70, every_topic: true }`. `createCourse`, `updateCourse`, `expandPhase` and `importPlan` add a missing one and move a misplaced one to the end. Removing one (through `remove_step_ids`, changing its kind, or dropping it while its phase stays) is `review_required`.
+- **The gate:** starting phase N needs phase N-1's review logged as passed or moved on, else its steps are `phase_locked`. Writing out phase N needs phase N-1 to have started. Passing phase N's review starts N+1 and opens N+2 for writing out.
+- **Closing a phase:** `passed` needs a quiz recorded with that `phase_id` covering every phase topic and meeting the pass rule, and a `reflection_id`, else `invalid_input`. `extended` adds `catch_up` steps and a fresh review at the end of the phase and pushes later phases back. `moved_on` records the choice and `carried_gaps`. Each marks the review step done and writes a study session. `logSession` refuses a review step (use `closePhase`) and a step in a locked phase.
+- **Scheduling:** every write dates the upcoming steps from max(`start_date`, today) over the schedule's days, one sitting a day per kind of the profile's minutes, packing steps into a sitting while they fit. Steps keep their order and none is dated before the one ahead of it. A review is study time but may sit on a practice day. Done steps are never touched. No phase starts before its first week, and one that overruns its last week pushes every later phase back. Without a schedule the profile's sittings a week are spread across the week. Dates are Europe/London `YYYY-MM-DD`.
+- **Fit:** a plan whose upcoming minutes, reviews and unexpanded phases' planned minutes included, need more study or practice time than the learner committed between max(`start_date`, today) and the end of its last week is refused with `plan_does_not_fit`, naming the shortfall in minutes and weeks, unless `allow_overrun: true` after the learner agreed. Nothing is ever dropped to make it fit.
+- **Levels and phases:** a phase quiz is one check towards `setLevel`'s two, and passing a phase never sets a level.
+- **Due flags:** `review_due` is a phase review when the next step is the current phase's review, the weekly check, or `both` as one sitting when they fall in the same ISO week. `expansion_due` is the first unexpanded phase when it starts within 7 days and its gate is open. `week` lists the next 7 days and their steps, anything overdue showing today. `skillRoute` sends a review step to `reflect`.
+
+### Courses, phases and steps
+
+```ts
+interface Milestone { id: string; title: string; done: boolean }
+interface Step {
+  id: string; phase_id: string; title: string; kind: "study" | "practice" | "review"; minutes: number; topic: string; detail: string; done_on: string | null;
+  objectives: string[]; outline: { label: string; minutes: number; kind: "concept" | "example" | "exercise" | "check" | "reading" }[];
+  resources: { title: string; author?: string; url?: string; kind: "paper" | "docs" | "book" | "article" | "video" | "course" | "tool" | "other" }[];
+  output: string; check_question: string; checklist: string[]; scheduled_date: string | null;
+  quiz?: { topic_ids: string[]; question_count: number; pass_rule: { min_percent: number; every_topic: boolean } }; // review steps only
+  required?: true;                                                                                                   // review steps only
+}
+interface Phase {
+  id: string; title: string; purpose: string; week_start: number; week_end: number; exit_criteria: string[]; topic_ids: string[];
+  milestone_id: string | null; review_step_id: string; description: string;
+  planned: { study_sessions: number; practice_sessions: number; minutes: number } | null; // set while unexpanded
+  status: "planned" | "active" | "in_review" | "passed" | "extended" | "moved_on";
+  reviews: { date: string; outcome: "passed" | "extended" | "moved_on"; check_id: string | null; reflection_id: string | null; score: number | null; gaps: string[] }[];
+  carried_gaps: string[];
+}
+// Course adds: phases: Phase[]; start_date: string; target_end_date: string | null; horizon_weeks: number | null;
+//   schedule: { study_days: Weekday[]; practice_days: Weekday[] } | null, with Weekday "Mon" to "Sun".
+interface FitReport {
+  fits: boolean; study: { needed: number; available: number }; practice: { needed: number; available: number };
+  shortfall_minutes: number; extra_weeks_needed: number | null; per_week: { week: number; study_minutes: number; practice_minutes: number }[];
+}
+interface ImportResult {
+  draft: CreateCourseInput; goal_check: { active_goal: Goal | null; apparent_goal: string; differs: boolean; needs_choice: boolean };
+  fit: FitReport; flags: { phase_index: number; step_index: number; title: string; issue: "too_big" | "too_small"; message: string }[];
+}
+```
+
+Weeks count from `start_date`, week 1 first. `importPlan` makes no model call: the chat model structures the source into `draft` and `apparent_goal`, fetching any link itself, and the server validates, adds missing reviews, schedules, checks the fit, compares the goals and flags checklist items far bigger or smaller than one session. A dream may still propose `course.steps` (upcoming, phase-tagged), confirmed through `updateCourse` so the review rules and scheduling apply. Phases and dates aren't proposable.
 
 ### The dream pass
 
@@ -335,6 +396,9 @@ A page path matches `PAGE_PATH`: up to four folders, each name of letters, digit
 | `change_not_found` | 404 | A change id that isn't pending in that dream |
 | `dream_stale` | 409 | A change whose current value moved since it was proposed |
 | `style_not_found` | 404 | `get_style` with an unknown id |
+| `plan_does_not_fit` | 400 | A course write whose plan needs more time than the learner committed, without `allow_overrun` |
+| `review_required` | 409 | `updateCourse` removing a phase's review step |
+| `phase_locked` | 409 | Logging or expanding a step in a phase whose gate is closed |
 
 `BRAIN_ERROR_STATUS` maps each code to its status, and `brainErrorResponse` turns one into `{ error, message }` for the REST API.
 
@@ -368,7 +432,7 @@ All Worker paths are under `workers/mcp/`. Imports inside the Worker are relativ
 export const CONNECTOR_NAME = "Pearl";
 export const TOOL_NAMES = { open: "open_pearl", getCourse: "get_course", getHistory: "get_history", getStyle: "get_style", recall: "recall", readWiki: "read_wiki", showCourse: "show_course", execute: "execute" } as const;
 export const SCREEN_TOOL_NAMES = { refresh: "screen_refresh", confirmDream: "screen_confirm_dream", dismissDream: "screen_dismiss_dream" } as const;
-export const API_NAMES; // recall, readPage, setProfile, setGoal, createCourse, updateCourse, setLevel, logSession, recordCheck, reflect, confirmDream, dismissDream, remember, writePage, each value equal to its key
+export const API_NAMES; // recall, readPage, setProfile, setGoal, createCourse, updateCourse, previewCourse, importPlan, expandPhase, closePhase, setLevel, logSession, recordCheck, reflect, confirmDream, dismissDream, remember, writePage, each value equal to its key
 export type ApiName = (typeof API_NAMES)[keyof typeof API_NAMES];
 export const NEVER_STORE: string;
 
@@ -379,8 +443,8 @@ export interface MethodWording { name: ApiName; description: string; returns: st
 export const OPEN_TOOL, GET_COURSE_TOOL, GET_HISTORY_TOOL, GET_STYLE_TOOL, RECALL_TOOL, READ_WIKI_TOOL, SHOW_COURSE_TOOL, EXECUTE_TOOL: ToolWording;
 export const TOOLS: readonly ToolWording[];        // those 8, in that order
 export const SCREEN_TOOLS: readonly ToolWording[]; // refresh, confirm, dismiss
-export const RECALL_METHOD, READ_PAGE_METHOD, SET_PROFILE_METHOD, SET_GOAL_METHOD, CREATE_COURSE_METHOD, UPDATE_COURSE_METHOD, SET_LEVEL_METHOD, LOG_SESSION_METHOD, RECORD_CHECK_METHOD, REFLECT_METHOD, CONFIRM_DREAM_METHOD, DISMISS_DREAM_METHOD, REMEMBER_METHOD, WRITE_PAGE_METHOD: MethodWording;
-export const BRAIN_API: readonly MethodWording[];  // 14, in API_NAMES order
+export const RECALL_METHOD, READ_PAGE_METHOD, SET_PROFILE_METHOD, SET_GOAL_METHOD, CREATE_COURSE_METHOD, UPDATE_COURSE_METHOD, PREVIEW_COURSE_METHOD, IMPORT_PLAN_METHOD, EXPAND_PHASE_METHOD, CLOSE_PHASE_METHOD, SET_LEVEL_METHOD, LOG_SESSION_METHOD, RECORD_CHECK_METHOD, REFLECT_METHOD, CONFIRM_DREAM_METHOD, DISMISS_DREAM_METHOD, REMEMBER_METHOD, WRITE_PAGE_METHOD: MethodWording;
+export const BRAIN_API: readonly MethodWording[];  // 18, in API_NAMES order
 
 export function executeToolDescription(types: string): string;
 export const SERVER_INSTRUCTIONS: string;          // the first 512 characters stand alone and name open_pearl
@@ -422,10 +486,21 @@ export const MAX_LEVEL = 5;
 export const MIN_LEVEL_CHECKS = 2;
 export const MAX_HISTORY_DAYS = 366;
 // Tool inputs: getCourseInput, getHistoryInput, getStyleInput, showCourseInput, screenRefreshInput, screenDreamInput.
-// brain.* inputs: setProfileInput, setGoalInput, createCourseInput, updateCourseInput, setLevelInput, logSessionInput,
-// recordCheckInput, reflectInput, confirmDreamInput, dismissDreamInput. No input schema carries a .transform.
-// Types: Profile, Goal, Course, CourseLine, Milestone, Step, Topic, Session, Check, CheckResult, Reflection, History,
-// ReflectResult, Dream, DreamChange, ProposedChange, DreamProposal, DreamDecision, StyleRef.
+// brain.* inputs: setProfileInput, setGoalInput, createCourseInput, previewCourseInput, updateCourseInput, expandPhaseInput,
+// closePhaseInput, importPlanInput (its draft is courseDraftInput), setLevelInput, logSessionInput, recordCheckInput,
+// reflectInput, confirmDreamInput, dismissDreamInput. Parts: stepInput, phaseInput, phasePatch, milestoneInput, scheduleInput.
+// No input schema carries a .transform.
+// Types: Profile, Goal, Course, CourseLine, Milestone, Phase, PhaseReview, PhasePlanned, Step, OutlinePart, Resource, Quiz,
+// Schedule, Topic, Session, Check, CheckResult, Reflection, History, FitReport, PreviewResult, ImportResult, GoalCheck,
+// ImportFlag, ClosePhaseResult, ReviewDue, ExpansionDue, WeekDay, ReflectResult, Dream, DreamChange, ProposedChange,
+// DreamProposal, DreamDecision, StyleRef.
+export const MAX_PHASES = 16;
+export const MAX_STEPS_PER_PHASE = 40;
+export const MAX_COURSE_STEPS = 300;
+export const MAX_HORIZON_WEEKS = 104;
+export const DEFAULT_REVIEW_MINUTES = 30; // MIN_REVIEW_MINUTES 15, MAX_REVIEW_MINUTES 90
+export const PASS_RULE = { min_percent: 70, every_topic: true };
+export function outlineProblem(minutes: number, outline?: { minutes: number }[]): string | null;
 export const DREAM_AREAS = ["profile", "goal", "course", "topic", "memory"] as const;
 export const DREAM_FIELDS; // per area, the fields a dream may propose and the schema each value must pass
 export function parseProposedChange(raw: unknown): ProposedChange | null;
@@ -447,12 +522,16 @@ export interface WritePageResult { path: string; created: boolean }
 export interface BrainSummary {
   today: string; time: string; page_count: number; pages: PageSummary[]; remembered: string[];
   profile: Profile | null; goal: Goal | null; course: Course | null; courses: CourseLine[]; today_step: Step | null;
-  style: StyleRef; check_due: boolean; last_reflection: string | null; dreams: Dream[]; dream_queued: boolean;
+  style: StyleRef; check_due: boolean; review_due: ReviewDue | null; expansion_due: ExpansionDue | null; week: WeekDay[];
+  last_reflection: string | null; dreams: Dream[]; dream_queued: boolean;
 }
-export interface ScreenState { today: string; course: Course | null; today_step: Step | null; style: StyleRef; dreams: Dream[] }
+export interface ReviewDue { kind: "phase" | "weekly" | "both"; phase_id: string | null; step_id: string | null; date: string }
+export interface ExpansionDue { phase_id: string; starts: string }
+export interface WeekDay { date: string; steps: Step[] }
+export interface ScreenState { today: string; course: Course | null; today_step: Step | null; style: StyleRef; dreams: Dream[]; review_due: ReviewDue | null; week: WeekDay[] }
 export interface ToolReply { text: string; data?: object }
 
-export type BrainErrorCode = "invalid_input" | "page_not_found" | "page_protected" | "vault_full" | "goal_not_found" | "course_not_found" | "course_exists" | "topic_not_found" | "step_not_found" | "check_not_found" | "not_enough_evidence" | "completed_work" | "dream_not_found" | "dream_not_pending" | "change_not_found" | "dream_stale" | "style_not_found";
+export type BrainErrorCode = "invalid_input" | "page_not_found" | "page_protected" | "vault_full" | "goal_not_found" | "course_not_found" | "course_exists" | "topic_not_found" | "step_not_found" | "check_not_found" | "not_enough_evidence" | "completed_work" | "dream_not_found" | "dream_not_pending" | "change_not_found" | "dream_stale" | "style_not_found" | "plan_does_not_fit" | "review_required" | "phase_locked";
 export const BRAIN_ERROR_STATUS: Record<BrainErrorCode, number>;
 export interface BrainError { error: BrainErrorCode; message: string }
 export function brainError(error: BrainErrorCode, message: string): BrainError;
@@ -473,6 +552,7 @@ export function longDay(date: string): string;  // "Tuesday 15 December 2026"
 export function shortDay(date: string): string; // "Tue 15 Dec"
 export function isDate(value: string): boolean;
 export function addDays(date: string, days: number): string;
+export function mondayIndex(date: string): number; // 0 Monday to 6 Sunday
 
 // src/ids.ts
 export const ID_PATTERN: RegExp; // /^[a-z]{2}_[a-z0-9]{10}$/
@@ -519,7 +599,7 @@ export function revokeMcpGrants(oauth: OAuthHelpers, userId: string): Promise<vo
 
 ```ts
 // src/brain.ts
-export function prepare(sql: SqlStorage, now: string, recallIndexVersion?: number): void;
+export function prepare(sql: SqlStorage, now: string, recallIndexVersion?: number, phasesVersion?: number): void;
 export class LearnerBrain extends DurableObject<Env> {
   get sql(): SqlStorage;
   init(): void;
@@ -536,6 +616,10 @@ export class LearnerBrain extends DurableObject<Env> {
   setGoal(input: SetGoalInput): Goal | BrainError;
   createCourse(input: CreateCourseInput): Course | BrainError;
   updateCourse(input: UpdateCourseInput): Course | BrainError;
+  previewCourse(input: PreviewCourseInput): PreviewResult | BrainError;
+  importPlan(input: ImportPlanInput): ImportResult | BrainError;
+  expandPhase(input: ExpandPhaseInput): Course | BrainError;
+  closePhase(input: ClosePhaseInput): ClosePhaseResult | BrainError;
   setLevel(input: SetLevelInput): Topic | BrainError;
   logSession(input: LogSessionInput): Session | BrainError;
   recordCheck(input: RecordCheckInput): Check | BrainError;
@@ -551,6 +635,7 @@ export function brainFor(env: Pick<Env, "LEARNER_BRAIN">, userId: string): Brain
 // src/schema.ts
 export const SCHEMA_VERSION: number;
 export const RECALL_INDEX_VERSION: number;
+export const PHASES_VERSION: number;
 export function migrate(sql: SqlStorage, now: string, to?: number): number;
 
 // src/memory/wikilinks.ts
@@ -615,7 +700,32 @@ export function renderSummary(summary: BrainSummary): string;
 export function buildScreenState(sql: SqlStorage, now: Date, courseId?: string): ScreenState | BrainError;
 ```
 
-The `src/learning/*` modules export one read and one write function per table (`getProfile`, `setProfile`, `getGoal`, `listGoals`, `setGoal`, `getCourse`, `activeCourse`, `listCourses`, `todayStep`, `createCourse`, `updateCourse`, `getTopic`, `setLevel`, `logSession`, `listSessions`, `recordCheck`, `getCheck`, `listChecks`, `saveReflection`, `getReflection`, `listReflections`, `checkDue`, `history`), each write taking `now: Date`. `src/learning/dreams.ts` is the only module that writes `dreams`: `queueDream`, `queuedDreams`, `getDream`, `pendingDreams`, `currentValue`, `saveProposal`, `failDream`, `confirmDream`, `dismissDream` and the `DreamRollback` error. A caller of `confirmDream` runs it inside a transaction and catches `DreamRollback`. `src/learning/render.ts` holds `renderLevel`, `renderStep`, `renderCourse`, `renderDream`, `renderHistory` and `renderStyle`.
+The `src/learning/*` modules export one read and one write function per table (`getProfile`, `setProfile`, `getGoal`, `listGoals`, `setGoal`, `getCourse`, `activeCourse`, `listCourses`, `todayStep`, `createCourse`, `updateCourse`, `getTopic`, `setLevel`, `logSession`, `listSessions`, `recordCheck`, `getCheck`, `listChecks`, `saveReflection`, `getReflection`, `listReflections`, `checkDue`, `history`), each write taking `now: Date`. `src/learning/dreams.ts` is the only module that writes `dreams`: `queueDream`, `queuedDreams`, `getDream`, `pendingDreams`, `currentValue`, `saveProposal`, `failDream`, `confirmDream`, `dismissDream` and the `DreamRollback` error. A caller of `confirmDream` runs it inside a transaction and catches `DreamRollback`. `src/learning/render.ts` holds `renderLevel`, `renderStep`, `renderCourse`, `renderDream`, `renderHistory` and `renderStyle`. `src/learning/courses.ts` also holds `previewCourse`, `src/learning/phases.ts` holds `expandPhase` and `closePhase`, `src/learning/import.ts` holds `importPlan`, and `src/learning/migrate-phases.ts` holds `migrateCoursesToPhases`.
+
+```ts
+// src/learning/plan.ts: pure, no SQL
+export interface Commitments { study: Commitment | null; practice: Commitment | null }
+export type PlanFields = Pick<Course, "milestones" | "phases" | "steps" | "start_date" | "target_end_date" | "horizon_weeks" | "schedule">;
+export function normalizeStep(raw: StepLike): Step;
+export function normalizePhase(raw: PhaseLike): Phase;
+export function normalizeMilestone(raw: MilestoneLike): Milestone;
+export function normalizePlan(raw: RawPlan): PlanFields;
+export function reviewOutline(minutes: number): OutlinePart[];
+export function reviewStep(phase: Pick<Phase, "id" | "title" | "topic_ids" | "exit_criteria">, from?: StepLike, makeId?: () => string): Step;
+export function ensurePhaseReviews(plan: Pick<PlanFields, "phases" | "steps">, makeId?: () => string): Pick<PlanFields, "phases" | "steps">;
+export function validateOutline(steps: readonly Pick<Step, "title" | "minutes" | "outline">[]): string | null;
+export function trackDays(track: "study" | "practice", schedule: Schedule | null, commitments: Commitments): number[];
+export function scheduleCourse(plan: PlanFields, commitments: Commitments | null, today: string): PlanFields;
+export function checkFit(plan: PlanFields, commitments: Commitments | null, today: string): FitReport;
+export const reviewLogged, phaseStarted, isExpanded; // (phase) => boolean
+export const canStartPhase, canExpandPhase;           // (phases, index) => boolean
+export function phaseLocked(phases: readonly Pick<Phase, "id" | "status">[], phaseId: string): boolean;
+export const currentPhase: (course: Pick<Course, "phases">) => Phase | null;
+export const phaseStartDate: (course: Pick<Course, "start_date">, phase: Pick<Phase, "week_start">) => string;
+export function expansionDue(course: Pick<Course, "phases" | "start_date">, today: string): ExpansionDue | null;
+export function reviewDue(course: Pick<Course, "phases" | "steps">, today: string, weeklyDue: boolean): ReviewDue | null;
+export function weekAhead(course: Pick<Course, "steps">, today: string): WeekDay[];
+```
 
 ```ts
 // src/claude.ts

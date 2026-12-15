@@ -39,6 +39,10 @@ export const API_NAMES = {
   setGoal: "setGoal",
   createCourse: "createCourse",
   updateCourse: "updateCourse",
+  previewCourse: "previewCourse",
+  importPlan: "importPlan",
+  expandPhase: "expandPhase",
+  closePhase: "closePhase",
   setLevel: "setLevel",
   logSession: "logSession",
   recordCheck: "recordCheck",
@@ -87,13 +91,21 @@ const DREAM_ID = "The proposal's id, like dr_ab12cd34ef, from open_pearl or the 
 const DAY = "as YYYY-MM-DD, UK time";
 const COLOURS =
   "The course colour, picked for the subject: clay (making and cooking), moss (nature, health and the body), indigo (books, languages and ideas), ochre (money, work and technology) or plum (people and the arts).";
-const MILESTONES = "milestones in order, each { title, done }.";
-const STEPS =
-  "steps in order, each { title, kind: study or practice, minutes 1 to 240, topic, detail }. Keep study and practice within their separate commitments.";
+const MILESTONES = "milestones in order, each { id, title, done }. Send a saved milestone's id to keep it.";
+const STEP_FIELDS =
+  "{ id, phase_id, title, kind: study, practice or review, minutes 1 to 240, topic, detail, objectives, outline: [{ label, minutes, kind: concept, example, exercise, check or reading }], resources: [{ title, author, url, kind }], output, check_question, checklist, quiz: { question_count } }. The outline's minutes add up to the step's minutes. A review takes 15 to 90 minutes of study time. Keep study and practice within their separate commitments";
+const STEPS = `steps in order, each ${STEP_FIELDS}.`;
+const PHASES = `phases in order, each { title, purpose, week_start, week_end, exit_criteria, topics, milestone, description, planned: { study_sessions, practice_sessions, minutes }, steps }. Weeks count from start_date, week 1 first, and phases don't overlap. topics are topic names and milestone a milestone title. Pearl ends every phase with a review, 30 minutes of study unless one is given, and dates every step.`;
+const SCHEDULE = "The days they sit down, like { study_days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], practice_days: ['Sat'] }. Leave out to spread their sittings a week across the week.";
+const START_DATE = `The day the course starts, ${DAY}. Leave out for today.`;
+const HORIZON = "How many weeks they want the course to take, 1 to 104, from their horizon or deadline.";
+const ALLOW_OVERRUN = "true only once the learner agreed to a plan that needs more time than they committed. Leave out otherwise.";
 const TOPIC_FIELDS = "name, prerequisites, evidence (what they've shown so far) and gaps";
 const COMMITMENT = "time as { minutes, per_week }: minutes a sitting (0 to 600) and sittings a week (0 to 14). null clears it.";
 const COURSE_RETURNS =
-  "the course: { id, goal_id, title, summary, colour, status, success, notes, next_action, milestones, steps: [{ id, title, kind, minutes, topic, detail, done_on }], topics: [{ id, name, level, evidence, gaps }], changes, page }";
+  "the course: { id, goal_id, title, summary, colour, status, success, notes, next_action, milestones: [{ id, title, done }], phases: [{ id, title, purpose, week_start, week_end, exit_criteria, topic_ids, milestone_id, review_step_id, description, planned, status, reviews, carried_gaps }], steps: [{ id, phase_id, title, kind, minutes, topic, detail, done_on, objectives, outline, resources, output, check_question, checklist, scheduled_date, quiz, required }], topics: [{ id, name, level, evidence, gaps }], changes, page, start_date, target_end_date, horizon_weeks, schedule }";
+const FIT_RETURNS =
+  "fit: { fits, study: { needed, available }, practice: { needed, available }, shortfall_minutes, extra_weeks_needed, per_week: [{ week, study_minutes, practice_minutes }] }";
 const DECISION_RETURNS = "{ dream, applied, dismissed, remaining }, the last three as lists of change ids";
 
 export const OPEN_TOOL: ToolWording = {
@@ -253,29 +265,36 @@ export const SET_GOAL_METHOD: MethodWording = {
   },
 };
 
+const COURSE_INPUTS = {
+  goal_id: "The goal it serves, like gl_ab12cd34ef. Leave out for the newest active goal.",
+  title: "A meaningful title, like 'Ask better follow-up questions'.",
+  summary: "A few sentences: their motivation, starting point, use cases and what they'll be able to do by the end.",
+  colour: `${COLOURS} The default is clay.`,
+  success: "How they'll notice they got there: something they can observe.",
+  notes: "Anything else for this course, like coaching just for it or a temporary limit.",
+  next_action: "The first thing to do, with how long it takes.",
+  milestones: `1 to 12 ${MILESTONES}`,
+  steps: `Only for a course without phases: 1 to 40 ${STEPS}`,
+  topics: `1 to 12 topics in order, each with a ${TOPIC_FIELDS}. Levels start unassessed.`,
+  phases: `1 to 16 ${PHASES} Write out the steps of the first two phases only, up to 40 each, and give every later phase planned instead.`,
+  start_date: START_DATE,
+  horizon_weeks: HORIZON,
+  schedule: SCHEDULE,
+  allow_overrun: ALLOW_OVERRUN,
+};
+
 export const CREATE_COURSE_METHOD: MethodWording = {
   name: API_NAMES.createCourse,
   description:
-    "Creates a course for a goal once the learner agreed to it: topics in order, milestones, the steps ahead with times, how they'll notice success and the first action. Fails with the existing id when the same course is already there.",
+    "Creates a course for a goal once the learner agreed to it: topics, milestones, phases across their horizon with a review closing each, the first two phases' sessions, how they'll notice success and the first action. Refuses a plan that doesn't fit their time, with the shortfall, unless allow_overrun. Fails with the existing id when the same course is already there.",
   returns: COURSE_RETURNS,
-  inputs: {
-    goal_id: "The goal it serves, like gl_ab12cd34ef. Leave out for the newest active goal.",
-    title: "A meaningful title, like 'Ask better follow-up questions'.",
-    summary: "A few sentences: their motivation, starting point, use cases and what they'll be able to do by the end.",
-    colour: `${COLOURS} The default is clay.`,
-    success: "How they'll notice they got there: something they can observe.",
-    notes: "Anything else for this course, like coaching just for it or a temporary limit.",
-    next_action: "The first thing to do, with how long it takes.",
-    milestones: `1 to 12 ${MILESTONES}`,
-    steps: `1 to 40 ${STEPS}`,
-    topics: `1 to 12 topics in order, each with a ${TOPIC_FIELDS}. Levels start unassessed.`,
-  },
+  inputs: COURSE_INPUTS,
 };
 
 export const UPDATE_COURSE_METHOD: MethodWording = {
   name: API_NAMES.updateCourse,
   description:
-    "Changes one course after the learner agreed, with the reason. Only the fields you send change. Done steps and done milestones are kept, and levels never change here.",
+    "Changes one course after the learner agreed, with the reason. Only the fields you send change, and only the phases you name. Done steps and done milestones are kept, every phase keeps its review, upcoming dates are worked out again, and levels never change here.",
   returns: COURSE_RETURNS,
   inputs: {
     id: "The course's id, like co_ab12cd34ef.",
@@ -288,8 +307,67 @@ export const UPDATE_COURSE_METHOD: MethodWording = {
     next_action: "The next thing to do, with how long it takes.",
     status: "active, paused or done.",
     milestones: `Every milestone, 0 to 12 ${MILESTONES} Keep done ones done.`,
-    steps: `The upcoming steps only, 0 to 40 ${STEPS} They replace the upcoming ones. Done steps stay as they are.`,
+    steps: `The upcoming steps only, up to 40 a phase, ${STEPS} They replace the upcoming ones. Send a step's id to keep it. Done steps stay as they are.`,
     topics: `1 to 12 topics, each with an optional id and a ${TOPIC_FIELDS}. With an id it changes that topic, without one it adds a new topic.`,
+    phases: `The phases to change, each with its id and only the fields that change, or a new phase without an id. ${PHASES}`,
+    remove_step_ids: "Upcoming steps to drop, like ['st_ab12cd34ef']. A phase's review can't be removed.",
+    start_date: START_DATE,
+    horizon_weeks: HORIZON,
+    schedule: SCHEDULE,
+    allow_overrun: ALLOW_OVERRUN,
+  },
+};
+
+export const PREVIEW_COURSE_METHOD: MethodWording = {
+  name: API_NAMES.previewCourse,
+  description:
+    "Checks and dates a course exactly as brain.createCourse would, and saves nothing. Use it for the preview: phases with their weeks, every session's date, each review's date and the weekly study and practice totals against what they committed.",
+  returns: `{ course, ${FIT_RETURNS} }, the course as it would be saved`,
+  inputs: COURSE_INPUTS,
+};
+
+export const IMPORT_PLAN_METHOD: MethodWording = {
+  name: API_NAMES.importPlan,
+  description:
+    "Checks a plan the learner brought, like a syllabus or job post, that you structured into a course draft. Adds a review to every phase, dates it, compares its goal with theirs, flags checklist items far bigger or smaller than one session and reports whether it fits their time. Saves nothing.",
+  returns: `{ draft, goal_check: { active_goal, apparent_goal, differs, needs_choice }, ${FIT_RETURNS}, flags: [{ phase_index, step_index, title, issue, message }] }`,
+  inputs: {
+    source_text: "The plan as they shared it, or the text of the page they linked, 20 to 20,000 characters. Fetch a link yourself first.",
+    draft: `The plan in brain.createCourse's shape, every phase written out if the source has it: ${PHASES}`,
+    apparent_goal: "What the plan itself is for, in a sentence, like 'Pass interviews for an inference engineering role'.",
+    goal_id: "The goal to compare it with, like gl_ab12cd34ef. Leave out for the newest active goal.",
+    course_id: "With mode merge, the course to merge into, like co_ab12cd34ef. Leave out for the active course.",
+    mode: "new_course for a course of its own, or merge to fold chosen material into an existing course.",
+  },
+};
+
+export const EXPAND_PHASE_METHOD: MethodWording = {
+  name: API_NAMES.expandPhase,
+  description:
+    "Writes out the sessions of a phase that so far holds only its plan, once the phase before it has started. Adds the review if it's missing and dates every upcoming step again.",
+  returns: COURSE_RETURNS,
+  inputs: {
+    course_id: "The course's id, like co_ab12cd34ef.",
+    phase_id: "The phase to write out, like ph_ab12cd34ef.",
+    steps: `1 to 40 ${STEPS}`,
+    allow_overrun: ALLOW_OVERRUN,
+  },
+};
+
+export const CLOSE_PHASE_METHOD: MethodWording = {
+  name: API_NAMES.closePhase,
+  description:
+    "Logs the decision at the end of a phase review that the learner agreed to: passed, extended or moved on. Marks the review step done and logs it as a study session. Passing needs the phase quiz from brain.recordCheck meeting its pass rule and the reflection from brain.reflect. Extending adds catch-up sessions and a fresh review and pushes later phases back.",
+  returns: "{ course, phase, session }",
+  inputs: {
+    course_id: COURSE_ID,
+    phase_id: "The phase under review, like ph_ab12cd34ef.",
+    outcome: "passed when the quiz met the pass rule, extended to add catch-up sessions for the gaps, or moved_on when the learner chose to carry on anyway.",
+    check_id: "The phase quiz, like ck_ab12cd34ef. Needed to pass.",
+    reflection_id: "The review's reflection, like rf_ab12cd34ef. Needed to pass.",
+    catch_up: `With extended only: 1 to 40 study or practice ${STEPS}`,
+    gaps: "Up to 12 gaps the review showed, each a short phrase. With moved_on they're carried into the next phase.",
+    minutes: "How long the review took, in minutes. Leave out for the review step's minutes.",
   },
 };
 
@@ -327,13 +405,14 @@ export const RECORD_CHECK_METHOD: MethodWording = {
   name: API_NAMES.recordCheck,
   description:
     "Records a diagnostic, check or quiz: per topic, the questions asked, right, skipped and hinted, and the gaps it showed. A skipped question is never counted wrong.",
-  returns: "the check: { id, course_id, date, kind, results: [{ topic_id, topic, asked, right, skipped, hints, gaps, notes }], created_at }",
+  returns: "the check: { id, course_id, phase_id, date, kind, results: [{ topic_id, topic, asked, right, skipped, hints, gaps, notes }], created_at }",
   inputs: {
     course_id: COURSE_ID,
     date: `The day it happened, ${DAY}. Leave out for today.`,
-    kind: "diagnostic to place them, check during a lesson, or quiz at a milestone or weekly review.",
+    kind: "diagnostic to place them, check during a lesson, or quiz at a phase or weekly review.",
     results:
       "1 to 12 results, one per topic: { topic_id, asked, right, skipped, hints, gaps, notes }. right can't be more than asked.",
+    phase_id: "The phase this quiz reviews, like ph_ab12cd34ef. Send it with a phase review's quiz. It counts as one check towards a level, never more.",
   },
 };
 
@@ -399,6 +478,10 @@ export const BRAIN_API: readonly MethodWording[] = [
   SET_GOAL_METHOD,
   CREATE_COURSE_METHOD,
   UPDATE_COURSE_METHOD,
+  PREVIEW_COURSE_METHOD,
+  IMPORT_PLAN_METHOD,
+  EXPAND_PHASE_METHOD,
+  CLOSE_PHASE_METHOD,
   SET_LEVEL_METHOD,
   LOG_SESSION_METHOD,
   RECORD_CHECK_METHOD,

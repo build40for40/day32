@@ -153,7 +153,7 @@ describe("confirmDream", () => {
     expect(result.decision).toMatchObject({ error: "completed_work" });
     expect(result.level).toBe("Fake beginner");
     expect(result.dream?.changes.map((c) => c.state)).toEqual(["pending", "pending"]);
-    expect(result.course?.milestones).toEqual([{ title: "Fake leaf shapes known", done: true }]);
+    expect(result.course?.milestones).toMatchObject([{ title: "Fake leaf shapes known", done: true }]);
   });
 
   it("refuses an unknown dream or change, and a dream already decided", async () => {

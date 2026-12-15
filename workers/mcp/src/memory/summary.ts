@@ -4,6 +4,7 @@ import { activeCourse, getCourse, listCourses, todayStep } from "../learning/cou
 import { pendingDreams, queuedDreams } from "../learning/dreams";
 import { getGoal, newestActiveGoal } from "../learning/goals";
 import { commitmentText, getProfile } from "../learning/profile";
+import { expansionDue, reviewDue, weekAhead } from "../learning/plan";
 import { checkDue, lastReflectionDate } from "../learning/reflections";
 import { renderDream, renderStep } from "../learning/render";
 import { londonDate, londonTime, longDay } from "../time";
@@ -23,6 +24,7 @@ export function buildSummary(sql: SqlStorage, now: Date): BrainSummary {
   const pages = listPages(sql);
   const profile = getProfile(sql);
   const course = activeCourse(sql);
+  const weeklyDue = checkDue(sql, course, today);
   return {
     today,
     time: londonTime(now),
@@ -35,7 +37,10 @@ export function buildSummary(sql: SqlStorage, now: Date): BrainSummary {
     courses: listCourses(sql),
     today_step: course ? todayStep(course) : null,
     style: styleRef(profile),
-    check_due: checkDue(sql, course, today),
+    check_due: weeklyDue,
+    review_due: course ? reviewDue(course, today, weeklyDue) : null,
+    expansion_due: course ? expansionDue(course, today) : null,
+    week: course ? weekAhead(course, today) : [],
     last_reflection: course ? lastReflectionDate(sql, course.id) : null,
     dreams: pendingDreams(sql),
     dream_queued: queuedDreams(sql).length > 0,
@@ -46,7 +51,16 @@ export function buildSummary(sql: SqlStorage, now: Date): BrainSummary {
 export function buildScreenState(sql: SqlStorage, now: Date, courseId?: string): ScreenState | BrainError {
   const course = courseId === undefined ? activeCourse(sql) : getCourse(sql, courseId);
   if (courseId !== undefined && !course) return brainError("course_not_found", `No course with id ${courseId}.`);
-  return { today: londonDate(now), course, today_step: course ? todayStep(course) : null, style: styleRef(getProfile(sql)), dreams: pendingDreams(sql) };
+  const today = londonDate(now);
+  return {
+    today,
+    course,
+    today_step: course ? todayStep(course) : null,
+    style: styleRef(getProfile(sql)),
+    dreams: pendingDreams(sql),
+    review_due: course ? reviewDue(course, today, checkDue(sql, course, today)) : null,
+    week: course ? weekAhead(course, today) : [],
+  };
 }
 
 const commitment = (label: string, c: Commitment | null) => (c ? `${label}: ${commitmentText(c)}` : "");

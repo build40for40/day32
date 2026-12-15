@@ -24,6 +24,9 @@ const EMPTY: BrainSummary = {
   today_step: null,
   style: DEFAULT_STYLE,
   check_due: false,
+  review_due: null,
+  expansion_due: null,
+  week: [],
   last_reflection: null,
   dreams: [],
   dream_queued: false,
@@ -95,8 +98,9 @@ describe("buildScreenState", () => {
       const { course } = seedCourseSql(sql, NOW);
       return { empty, course, active: buildScreenState(sql, NOW), given: buildScreenState(sql, NOW, course.id), unknown: buildScreenState(sql, NOW, "co_fake000000") };
     });
-    expect(result.empty).toEqual({ today: "2026-12-15", course: null, today_step: null, style: DEFAULT_STYLE, dreams: [] });
-    expect(result.active).toEqual({ today: "2026-12-15", course: result.course, today_step: result.course.steps[0], style: DEFAULT_STYLE, dreams: [] });
+    const week = ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"].map((date) => ({ date, steps: [] }));
+    expect(result.empty).toEqual({ today: "2026-12-15", course: null, today_step: null, style: DEFAULT_STYLE, dreams: [], review_due: null, week: [] });
+    expect(result.active).toEqual({ today: "2026-12-15", course: result.course, today_step: result.course.steps[0], style: DEFAULT_STYLE, dreams: [], review_due: null, week });
     expect(result.given).toEqual(result.active);
     expect(result.unknown).toMatchObject({ error: "course_not_found" });
   });

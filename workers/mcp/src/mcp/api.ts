@@ -3,11 +3,15 @@ import { BRAIN_API, type ApiName } from "@day32/instructions";
 import { z } from "zod";
 import type { Brain } from "../brain";
 import {
+  closePhaseInput,
   confirmDreamInput,
   createCourseInput,
   dismissDreamInput,
+  expandPhaseInput,
+  importPlanInput,
   isBrainError,
   logSessionInput,
+  previewCourseInput,
   readPageInput,
   recallInput,
   recordCheckInput,
@@ -42,6 +46,10 @@ export const METHODS: Record<ApiName, Method<z.ZodObject>> = {
   setGoal: method(setGoalInput, (brain, input) => brain.setGoal(input)),
   createCourse: method(createCourseInput, (brain, input) => brain.createCourse(input)),
   updateCourse: method(updateCourseInput, (brain, input) => brain.updateCourse(input)),
+  previewCourse: method(previewCourseInput, (brain, input) => brain.previewCourse(input)),
+  importPlan: method(importPlanInput, (brain, input) => brain.importPlan(input)),
+  expandPhase: method(expandPhaseInput, (brain, input) => brain.expandPhase(input)),
+  closePhase: method(closePhaseInput, (brain, input) => brain.closePhase(input)),
   setLevel: method(setLevelInput, (brain, input) => brain.setLevel(input)),
   logSession: method(logSessionInput, (brain, input) => brain.logSession(input)),
   recordCheck: method(recordCheckInput, (brain, input) => brain.recordCheck(input)),

@@ -5,16 +5,23 @@ import {
   type BrainError,
   type BrainSummary,
   type Check,
+  type ClosePhaseInput,
+  type ClosePhaseResult,
   type ConfirmDreamInput,
   type Course,
   type CreateCourseInput,
   type DismissDreamInput,
   type DreamDecision,
+  type ExpandPhaseInput,
   type GetHistoryInput,
   type Goal,
   type History,
+  type ImportPlanInput,
+  type ImportResult,
   type LogSessionInput,
   type Page,
+  type PreviewCourseInput,
+  type PreviewResult,
   type Profile,
   type RecallHit,
   type RecordCheckInput,
@@ -34,10 +41,13 @@ import {
 } from "./contract";
 import { runDreams, scheduleDream } from "./dream";
 import { recordCheck } from "./learning/checks";
-import { activeCourse, createCourse, getCourse, updateCourse } from "./learning/courses";
+import { activeCourse, createCourse, getCourse, previewCourse, updateCourse } from "./learning/courses";
 import { confirmDream, dismissDream, DreamRollback } from "./learning/dreams";
 import { setGoal } from "./learning/goals";
 import { history } from "./learning/history";
+import { importPlan } from "./learning/import";
+import { migrateCoursesToPhases } from "./learning/migrate-phases";
+import { closePhase, expandPhase } from "./learning/phases";
 import { getProfile, setProfile } from "./learning/profile";
 import { saveReflection } from "./learning/reflections";
 import { logSession } from "./learning/sessions";
@@ -46,7 +56,7 @@ import * as pages from "./memory/pages";
 import { rebuildRecallIndex, recall } from "./memory/recall";
 import { remember } from "./memory/remember";
 import { buildScreenState, buildSummary } from "./memory/summary";
-import { migrate, RECALL_INDEX_VERSION } from "./schema";
+import { migrate, PHASES_VERSION, RECALL_INDEX_VERSION } from "./schema";
 
 const ACTOR = "mcp";
 
@@ -58,7 +68,7 @@ export class LearnerBrain extends DurableObject<Env> {
     return this.ctx.storage.sql;
   }
 
-  /** Migrates the database the first time this instance is used and backfills a new recall index. Safe to call from every method. */
+  /** Migrates the database the first time this instance is used, backfills a new recall index and moves older courses into phases. Safe to call from every method. */
   init(): void {
     if (this.ready) return;
     this.ctx.storage.transactionSync(() => prepare(this.sql, new Date().toISOString()));
@@ -143,6 +153,22 @@ export class LearnerBrain extends DurableObject<Env> {
     return this.write((sql, now) => updateCourse(sql, input, now));
   }
 
+  previewCourse(input: PreviewCourseInput): PreviewResult | BrainError {
+    return this.read((sql, now) => previewCourse(sql, input, now));
+  }
+
+  importPlan(input: ImportPlanInput): ImportResult | BrainError {
+    return this.read((sql, now) => importPlan(sql, input, now));
+  }
+
+  expandPhase(input: ExpandPhaseInput): Course | BrainError {
+    return this.write((sql, now) => expandPhase(sql, input, now));
+  }
+
+  closePhase(input: ClosePhaseInput): ClosePhaseResult | BrainError {
+    return this.write((sql, now) => closePhase(sql, input, now));
+  }
+
   setLevel(input: SetLevelInput): Topic | BrainError {
     return this.write((sql, now) => setLevel(sql, input, now));
   }
@@ -180,9 +206,10 @@ export class LearnerBrain extends DurableObject<Env> {
   }
 }
 
-export function prepare(sql: SqlStorage, now: string, recallIndexVersion = RECALL_INDEX_VERSION): void {
+export function prepare(sql: SqlStorage, now: string, recallIndexVersion = RECALL_INDEX_VERSION, phasesVersion = PHASES_VERSION): void {
   const from = migrate(sql, now);
   if (from > 0 && from < recallIndexVersion) rebuildRecallIndex(sql);
+  if (from > 0 && from < phasesVersion) migrateCoursesToPhases(sql, now);
 }
 
 export type Brain = Rpc<LearnerBrain>;

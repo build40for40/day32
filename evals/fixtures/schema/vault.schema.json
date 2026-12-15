@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Seeded sandbox vault",
+  "type": "object",
+  "required": ["clock"],
+  "properties": {
+    "clock": { "type": "string", "description": "ISO instant the brain sees as now, like 2026-12-15T09:00:00Z." },
+    "profile": { "type": "object", "description": "brain.setProfile input." },
+    "goals": { "type": "array", "items": { "type": "object", "description": "brain.setGoal input, with an optional fixed id." } },
+    "courses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "legacy": { "type": "boolean", "description": "true seeds the old shape straight into SQLite at schema version 2, before migration 3." }
+        }
+      }
+    },
+    "sessions": { "type": "array", "items": { "type": "object" } },
+    "checks": { "type": "array", "items": { "type": "object" } },
+    "reflections": { "type": "array", "items": { "type": "object" } },
+    "pages": {
+      "type": "array",
+      "items": { "type": "object", "required": ["path", "body"], "properties": { "path": { "type": "string" }, "body": { "type": "string" } } }
+    }
+  }
+}

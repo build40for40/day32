@@ -3,8 +3,11 @@ import {
   BRAIN_ERROR_STATUS,
   brainError,
   checkResultInput,
+  closePhaseInput,
+  createCourseInput,
   isBrainError,
   MAX_PAGE_CHARS,
+  MAX_STEPS_PER_PHASE,
   pagePath,
   parseProposedChange,
   recallInput,
@@ -51,6 +54,42 @@ describe("input schemas", () => {
     expect(updateCourseInput.safeParse({ id: COURSE, reason: "Fake reason", next_action: "Fake next step" }).success).toBe(true);
     expect(updateCourseInput.safeParse({ id: COURSE, reason: "Fake reason" }).success).toBe(false);
     expect(updateCourseInput.safeParse({ id: COURSE, reason: "Fake reason", topics: [{ gaps: ["Fake gap"] }] }).success).toBe(false);
+  });
+
+  it("writes out a new course's first two phases only, in order, within the horizon and the per-phase cap", () => {
+    const study = { title: "Fake study step", kind: "study", minutes: 30 };
+    const phase = (week: number, extra: object) => ({ title: `Fake phase ${week}`, purpose: "Fake purpose", week_start: week, week_end: week, exit_criteria: ["Fake exit"], ...extra });
+    const planned = { planned: { study_sessions: 5, practice_sessions: 1, minutes: 270 } };
+    const course = {
+      title: "Fake course",
+      summary: "",
+      success: "Fake success",
+      next_action: "Fake first action",
+      milestones: [{ title: "Fake milestone" }],
+      topics: [{ name: "Fake topic" }],
+      horizon_weeks: 3,
+      phases: [phase(1, { steps: [study] }), phase(2, { steps: [study] }), phase(3, planned)],
+    };
+    expect(createCourseInput.safeParse(course).success).toBe(true);
+    const variants = [
+      { ...course, phases: [phase(1, { steps: [study] }), phase(2, planned), phase(3, planned)] },
+      { ...course, phases: [phase(1, { steps: [study] }), phase(2, { steps: [study] }), phase(3, { steps: [study] })] },
+      { ...course, phases: [phase(1, { steps: [study] }), phase(1, { steps: [study] })] },
+      { ...course, horizon_weeks: 2 },
+      { ...course, phases: [phase(1, { steps: Array(MAX_STEPS_PER_PHASE + 1).fill(study) })] },
+      { ...course, phases: [phase(1, { steps: [{ ...study, kind: "review", minutes: 10 }] })] },
+    ];
+    for (const variant of variants) expect(createCourseInput.safeParse(variant).success).toBe(false);
+  });
+
+  it("needs the quiz and the reflection to pass a phase, and catch-up steps only to extend one", () => {
+    const close = { phase_id: "ph_fakephase1" };
+    const catchUp = [{ title: "Fake catch-up", kind: "study", minutes: 30 }];
+    expect(closePhaseInput.safeParse({ ...close, outcome: "passed", check_id: "ck_fakecheck1", reflection_id: "rf_fakerefl01" }).success).toBe(true);
+    expect(closePhaseInput.safeParse({ ...close, outcome: "passed", check_id: "ck_fakecheck1" }).success).toBe(false);
+    expect(closePhaseInput.safeParse({ ...close, outcome: "extended", catch_up: catchUp }).success).toBe(true);
+    expect(closePhaseInput.safeParse({ ...close, outcome: "extended" }).success).toBe(false);
+    expect(closePhaseInput.safeParse({ ...close, outcome: "moved_on", gaps: ["Fake gap"], catch_up: catchUp }).success).toBe(false);
   });
 
   it("needs two distinct check ids to set a level", () => {
@@ -129,6 +168,9 @@ describe("brain errors", () => {
       change_not_found: 404,
       dream_stale: 409,
       style_not_found: 404,
+      plan_does_not_fit: 400,
+      review_required: 409,
+      phase_locked: 409,
     });
   });
 

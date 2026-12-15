@@ -34,7 +34,8 @@ describe("createCourse", () => {
       ["st_", "practice", null],
       ["st_", "study", null],
     ]);
-    expect(course.milestones).toEqual(FAKE_COURSE.milestones);
+    expect(course.milestones.map(({ title, done }) => ({ title, done }))).toEqual(FAKE_COURSE.milestones);
+    for (const milestone of course.milestones) expect(milestone.id).toMatch(/^ms_/);
     expect(page).toBe(`# ${FAKE_COURSE.title}\n\n${FAKE_COURSE.summary}\n\n## Changes\n\n- 2026-12-15: Created\n`);
     expect(read).toEqual(course);
   });

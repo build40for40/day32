@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Course, Dream, Step } from "../contract";
+import { normalizeStep } from "./plan";
 import { renderCourse, renderDream, renderHistory, renderLevel, renderStep, renderStyle } from "./render";
 
 const AT = "2026-12-14T10:00:00.000Z";
 
-const doneStep: Step = { id: "st_fakestep01", title: "Fake reading", kind: "study", minutes: 20, topic: "Fake topic", detail: "", done_on: "2026-12-14" };
-const nextStep: Step = { id: "st_fakestep02", title: "Fake drill", kind: "practice", minutes: 15, topic: "", detail: "Fake detail", done_on: null };
+const doneStep: Step = normalizeStep({ id: "st_fakestep01", title: "Fake reading", kind: "study", minutes: 20, topic: "Fake topic", detail: "", done_on: "2026-12-14" });
+const nextStep: Step = normalizeStep({ id: "st_fakestep02", title: "Fake drill", kind: "practice", minutes: 15, topic: "", detail: "Fake detail", done_on: null });
 
 const course: Course = {
   id: "co_fakecours1",
@@ -18,9 +19,10 @@ const course: Course = {
   notes: "",
   next_action: "Fake next action",
   milestones: [
-    { title: "Fake first milestone", done: true },
-    { title: "Fake second milestone", done: false },
+    { id: "ms_fakemile01", title: "Fake first milestone", done: true },
+    { id: "ms_fakemile02", title: "Fake second milestone", done: false },
   ],
+  phases: [],
   steps: [doneStep, nextStep],
   topics: [
     { id: "tp_faketopic1", course_id: "co_fakecours1", position: 0, name: "Fake topic", prerequisites: [], level: null, evidence: [], gaps: ["Fake gap"], updated_at: AT },
@@ -28,6 +30,10 @@ const course: Course = {
   ],
   changes: [{ date: "2026-12-01", reason: "Created" }],
   page: "courses/co_fakecours1.md",
+  start_date: "2026-12-01",
+  target_end_date: null,
+  horizon_weeks: null,
+  schedule: null,
   created_at: AT,
   updated_at: AT,
 };
@@ -108,6 +114,7 @@ describe("renderHistory", () => {
         {
           id: "ck_fakecheck1",
           course_id: "co_fakecours1",
+          phase_id: null,
           date: "2026-12-14",
           kind: "quiz",
           results: [{ topic_id: "tp_faketopic1", topic: "Fake topic", asked: 5, right: 4, skipped: 1, hints: 0, gaps: [], notes: "" }],
