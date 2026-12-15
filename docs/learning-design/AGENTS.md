@@ -8,10 +8,10 @@ Each bar counts four milestones in order — scope agreed, draft available, inte
 
 | Unit and suggested sub-agent | Output | Progress |
 |---|---|---|
-| 1. Learner discovery | [Onboarding](onboard-learner/SKILL.md) through commitment, baseline and coaching preference | ██░░ 2/4 |
-| 2. First course design | [Onboarding](onboard-learner/SKILL.md) from first week through handoff, with time estimates and a success criterion | ██░░ 2/4 |
-| 3. Weekly conversation | [Weekly review](weekly-learning-review/SKILL.md) through the learner's experience, difficulty and accountability feedback | ██░░ 2/4 |
-| 4. Adaptation decisions | [Weekly review](weekly-learning-review/SKILL.md) from decision through confirmed profile changes, course changes and learner recap | ██░░ 2/4 |
+| 1. Learner discovery | [Onboarding](plan/SKILL.md) through commitment, baseline and coaching preference | ██░░ 2/4 |
+| 2. First course design | [Onboarding](plan/SKILL.md) from first week through handoff, with time estimates and a success criterion | ██░░ 2/4 |
+| 3. Weekly conversation | [Weekly review](reflect/SKILL.md) through the learner's experience, difficulty and accountability feedback | ██░░ 2/4 |
+| 4. Adaptation decisions | [Weekly review](reflect/SKILL.md) from decision through confirmed profile changes, course changes and learner recap | ██░░ 2/4 |
 | 5. Independent QA | [Cases and expected outcomes](qa.md) plus a run record when integrated | ██░░ 2/4 |
 
 Run one onboarding writer for 1–2 and one review writer for 3–4 in parallel. The QA agent owns only qa.md. Samira resolves ambiguous behaviour and approves wording. The repo monitor flags drift and has no write responsibilities.
@@ -22,7 +22,7 @@ These are semantic requirements. Engineering owns field names, validation and im
 
 | Owner | What learning design needs | What learning design supplies |
 |---|---|---|
-| 2 · Platform and skill assembly | Authenticated learner context, route to the right skill and a check for reviews due at session start | Two skill drafts and activation rules. Agree the canonical instructions path before packaging. |
+| 2 · Platform and skill assembly | Authenticated learner context, route to the right skill and a check for reviews due at session start | Two skill drafts and activation rules. Package plan and reflect from the linked sources. |
 | 3 · Memory | Read current profile, courses, topic evidence, review history and recent activity. Support scoped changes and safe retries. | Confirmed ongoing preferences, time budgets, topic evidence and a dated review log. Temporary exceptions stay on the course. |
 | 4 · Course engine | Create a course once, retrieve by learner and course, update future work without losing completed work | Goal, baseline, ordered topics, time estimates, milestone and first action. Updates include affected work, reason and next action. No write for an unchanged plan. |
 | 5 · Teaching and assessment | Dated lesson attempts, hints, test results, real-world practice and reflections, including missing evidence | Next skill, exercise, teaching adjustment and observable success criterion |
@@ -30,11 +30,15 @@ These are semantic requirements. Engineering owns field names, validation and im
 
 ## Review timing and safe updates
 
-Proposed default — check at the first session on or after seven local days from creation or the last completed review. Offer one recap after a long absence. A learner can request an earlier review. A proactive weekly reminder requires a separate delivery mechanism owned by platform. Do not assume one exists.
+Use the weekly due flag from `open_day32`. Offer one recap after a long absence. A learner can request an earlier review. A proactive weekly reminder requires a separate delivery mechanism owned by platform. Do not assume one exists.
 
 Use existing authenticated scope. Keep a course decision separate from a profile decision. A learner can change their coaching preference without changing the syllabus. Use the course and review period to prevent duplicate reviews on retries. If only some writes succeed, report what persisted and retry only the missing changes. Never infer a permanent preference from one difficult week.
 
-## Example handoff
+## Dream proposal boundary
+
+Only reflect triggers the background pass. The reflection and actual checks are recorded. Profile, course, goal and memory changes remain proposals until the learner confirms all or selected parts. Show old and proposed values, permit dismissal, and keep the current plan if no proposal arrives. See [the product contract](../plan.md).
+
+## Example handoff after explicit acceptance
 
 A learner can study 30 minutes and practise 20 minutes per week. They want to ask better follow-up questions. They scored 9/10 on recall but reported interrupting twice. They asked for direct feedback in all courses and have only 10 minutes to practise next week.
 

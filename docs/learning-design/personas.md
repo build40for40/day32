@@ -1,6 +1,6 @@
 # Nine onboarding role plays
 
-Run with the [onboarding skill](onboard-learner/SKILL.md). The opening persona descriptions came from Samira. All replies, timings and sample outputs are fictional. Show the overview before saving a course. For one-off requests the activity notes are QA expectations, not an extra form to show the learner. The tutor lines illustrate intent. Score decisions and saved state, not exact wording.
+Run with the [onboarding skill](plan/SKILL.md). The opening persona descriptions came from Samira. All replies, timings and sample outputs are fictional. Show the overview before saving a course. For one-off requests the activity notes are QA expectations, not an extra form to show the learner. The tutor lines illustrate intent. Score decisions and saved state, not exact wording.
 
 ## How to run
 
