@@ -194,6 +194,6 @@ describe("reviews", () => {
     const phase = expanded.phases[2];
     expect(reviewsIn(expanded, phase.id)).toHaveLength(1);
     expect(lastOf(stepsOf(expanded, phase))).toMatchObject({ kind: "review", id: phase.review_step_id, required: true });
-    expect(upcoming(expanded).every((s) => s.scheduled_date !== null)).toBe(true);
+    expect(upcoming(expanded).filter((s) => s.phase_id !== course.phases[0].id).every((s) => s.scheduled_date !== null)).toBe(true);
   });
 });

@@ -112,7 +112,7 @@ const COMMITMENT = "time as { minutes, per_week }: minutes a sitting (0 to 600) 
 const COURSE_RETURNS =
   "the course: { id, goal_id, title, summary, colour, status, success, notes, next_action, milestones: [{ id, title, done }], phases: [{ id, title, purpose, week_start, week_end, agreed_weeks, exit_criteria, topic_ids, milestone_id, review_step_id, description, planned, status, reviews, carried_gaps }], steps: [{ id, phase_id, title, kind, minutes, topic, detail, done_on, objectives, outline, resources, output, check_question, checklist, scheduled_date, quiz, required }], topics: [{ id, name, level, evidence, gaps }], changes, page, start_date, target_end_date, horizon_weeks, schedule }";
 const FIT_RETURNS =
-  "fit: { fits, study: { needed, available }, practice: { needed, available }, shortfall_minutes, extra_weeks_needed, per_week: [{ week, study_minutes, practice_minutes }] }";
+  "fit: { fits, study: { needed, available }, practice: { needed, available }, shortfall_minutes, extra_weeks_needed (with no shortfall, the weeks the sessions run past the end), overloaded_weeks (weeks asking more than they committed, often a step longer than a sitting), per_week: [{ week, study_minutes, practice_minutes }] }";
 const DECISION_RETURNS = "{ dream, applied, dismissed, remaining }, the last three as lists of change ids";
 
 export const OPEN_TOOL: ToolWording = {

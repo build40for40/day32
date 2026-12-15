@@ -63,6 +63,10 @@ const isDone = (step: Step) => step.done_on !== null;
 const isReview = (step: { kind: StepKind }) => step.kind === "review";
 const later = (a: string, b: string) => (a > b ? a : b);
 const weekMonday = (date: string) => addDays(date, -mondayIndex(date));
+const isClosed = (phase: Pick<Phase, "status">) => CLOSED.includes(phase.status);
+
+/** A step logged on a date: it's dated that day from then on, so a done step never shows the date it was last planned for. */
+export const markDone = (step: Step, date: string): Step => ({ ...step, done_on: date, scheduled_date: date });
 
 export const defaultQuestionCount = (topicCount: number): number => Math.min(50, Math.max(5, topicCount));
 
@@ -272,7 +276,7 @@ interface Placed {
  * Done steps are never touched. No phase starts before its agreed first week, and a phase that runs past its agreed last
  * week pushes every later phase back by as many weeks. Weeks are worked out from the agreed ones every time, so a phase
  * pushed back returns once the phase before it catches up. Unexpanded phases take their planned sessions' room before
- * their review.
+ * their review. Steps left behind in a closed phase stay in the course undated and take no room.
  */
 export function scheduleCourse(plan: PlanFields, commitments: Commitments | null, today: string): PlanFields {
   return layOut(plan, commitments, today).plan;
@@ -316,10 +320,12 @@ function layOut(plan: PlanFields, commitments: Commitments | null, today: string
   let shift = 0;
   const phases = plan.phases.map((phase) => {
     const agreed = phase.agreed_weeks;
+    const closed = isClosed(phase);
     const own = upcoming.filter((step) => step.phase_id === phase.id);
     for (const step of own) inPhase.add(step.id);
-    const virtual = phase.planned ? plannedSittings(phase.planned, plan.schedule, mine) : [];
-    if (!own.length && !virtual.length) {
+    if (closed) ordered.push(...own.map((step) => ({ ...step, scheduled_date: null })));
+    const virtual = phase.planned && !closed ? plannedSittings(phase.planned, plan.schedule, mine) : [];
+    if (closed || (!own.length && !virtual.length)) {
       const lastWork = plan.steps.filter((step) => step.phase_id === phase.id && isDone(step) && !isReview(step)).reduce((last, step) => later(last, step.done_on!), plan.start_date);
       const weekEnd = Math.max(phase.week_start, agreed.end + shift, weekOf(lastWork));
       shift = weekEnd - agreed.end;
@@ -355,9 +361,10 @@ function layOut(plan: PlanFields, commitments: Commitments | null, today: string
 
 function minutesByTrack(plan: Pick<PlanFields, "phases" | "steps">, commitments: Commitments): Record<Track, number> {
   const needed = { study: 0, practice: 0 };
-  for (const step of plan.steps) if (!isDone(step)) needed[trackOf(step.kind)] += step.minutes;
+  const closed = new Set(plan.phases.filter(isClosed).map((phase) => phase.id));
+  for (const step of plan.steps) if (!isDone(step) && !closed.has(step.phase_id)) needed[trackOf(step.kind)] += step.minutes;
   for (const phase of plan.phases) {
-    if (!phase.planned) continue;
+    if (!phase.planned || closed.has(phase.id)) continue;
     const split = splitPlanned(phase.planned, commitments);
     needed.study += split.study;
     needed.practice += split.practice;
@@ -368,7 +375,9 @@ function minutesByTrack(plan: Pick<PlanFields, "phases" | "steps">, commitments:
 /**
  * The time still ahead against the time the learner committed, from max(start_date, today) to the end of the course's
  * last week: the horizon when set, else the last phase's last week. Reviews count as study, and unexpanded phases count
- * their planned minutes. Nothing is dropped to make a plan fit.
+ * their planned minutes. It fits only when the minutes add up and the schedule's last sitting lands by that end. Weeks
+ * holding more of a kind than the learner committed that week are named, since a step longer than a sitting can do that
+ * without the plan running late. Nothing is dropped to make a plan fit.
  */
 export function checkFit(plan: PlanFields, commitments: Commitments | null, today: string): FitReport {
   const mine = commitments ?? NO_COMMITMENTS;
@@ -381,8 +390,15 @@ export function checkFit(plan: PlanFields, commitments: Commitments | null, toda
 
   const sittingDays = { study: new Set(trackDays("study", plan.schedule, mine)), practice: new Set(trackDays("practice", plan.schedule, mine)) };
   const available = { study: 0, practice: 0 };
+  const committed = new Map<number, Record<Track, number>>();
   for (let date = from; date <= end; date = addDays(date, 1)) {
-    for (const track of ["study", "practice"] as const) if (sittingDays[track].has(mondayIndex(date))) available[track] += mine[track]?.minutes ?? 0;
+    const n = weekOf(date);
+    const room = committed.get(n) ?? committed.set(n, { study: 0, practice: 0 }).get(n)!;
+    for (const track of ["study", "practice"] as const) {
+      if (!sittingDays[track].has(mondayIndex(date))) continue;
+      available[track] += mine[track]?.minutes ?? 0;
+      room[track] += mine[track]?.minutes ?? 0;
+    }
   }
 
   let extraWeeks: number | null = 0;
@@ -401,12 +417,18 @@ export function checkFit(plan: PlanFields, commitments: Commitments | null, toda
   const lastShown = Math.max(lastWeek, ...weeks.keys());
   const per_week = Array.from({ length: Math.max(0, lastShown - firstWeek + 1) }, (_, i) => week(firstWeek + i));
 
+  const weeksPast = Math.max(0, lastShown - lastWeek);
+  const overloaded_weeks = per_week
+    .filter((w) => w.week <= lastWeek && (["study", "practice"] as const).some((track) => w[`${track}_minutes`] > (committed.get(w.week)?.[track] ?? 0)))
+    .map((w) => w.week);
+
   return {
-    fits: shortfall === 0,
+    fits: shortfall === 0 && weeksPast === 0,
     study: { needed: needed.study, available: available.study },
     practice: { needed: needed.practice, available: available.practice },
     shortfall_minutes: shortfall,
-    extra_weeks_needed: shortfall === 0 ? 0 : extraWeeks,
+    extra_weeks_needed: shortfall === 0 ? weeksPast : extraWeeks,
+    overloaded_weeks,
     per_week,
   };
 }

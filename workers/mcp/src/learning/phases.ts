@@ -3,7 +3,7 @@ import { newId } from "../ids";
 import { londonDate } from "../time";
 import { getCheck } from "./checks";
 import { activeCourse, commitmentsOf, finishPlan, fitProblem, getCourse, logChange, newStep, planOf, savePlan, stretchHorizon } from "./courses";
-import { canExpandPhase, isExpanded, phaseLocked, reviewLogged } from "./plan";
+import { canExpandPhase, isExpanded, markDone, phaseLocked, reviewLogged } from "./plan";
 import { getReflection } from "./reflections";
 import { insertSession } from "./sessions";
 
@@ -90,7 +90,7 @@ export function closePhase(sql: SqlStorage, input: ClosePhaseInput, now: Date): 
   const status = input.outcome;
   let phases = course.phases.map((p) => (p.id === phase.id ? { ...p, status, reviews: [...p.reviews, entry] } : p));
   if (input.outcome === "moved_on" && gaps.length && phases[index + 1]) phases = phases.map((p, i) => (i === index + 1 ? { ...p, carried_gaps: [...p.carried_gaps, ...gaps] } : p));
-  const done = course.steps.map((step) => (step.id === review.id ? { ...step, done_on: today } : step));
+  const done = course.steps.map((step) => (step.id === review.id ? markDone(step, today) : step));
   const steps = [...done.filter((step) => step.done_on !== null), ...done.filter((step) => step.done_on === null), ...(input.catch_up ?? []).map((step) => newStep(step, phase.id))];
   const milestones = input.outcome === "passed" && phase.milestone_id ? course.milestones.map((m) => (m.id === phase.milestone_id ? { ...m, done: true } : m)) : course.milestones;
 

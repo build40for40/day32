@@ -79,7 +79,7 @@ describe("closePhase", () => {
     const { course, closed } = result;
     expect(closed.phase).toMatchObject({ status: "passed", reviews: [{ date: "2026-12-16", outcome: "passed", check_id: result.check.id, reflection_id: result.reflectionId, score: 80, gaps: [] }] });
     expect(closed.course.phases.map((p) => p.status)).toEqual(["passed", "active", "planned"]);
-    expect(closed.course.steps.find((s) => s.id === course.phases[0].review_step_id)!.done_on).toBe("2026-12-16");
+    expect(closed.course.steps.find((s) => s.id === course.phases[0].review_step_id)).toMatchObject({ done_on: "2026-12-16", scheduled_date: "2026-12-16" });
     expect(closed.course.milestones[0]).toMatchObject({ title: "Fake leaf shapes known", done: true });
     expect(closed.session).toMatchObject({ step_id: course.phases[0].review_step_id, kind: "study", minutes: 30, topic_ids: [course.topics[0].id] });
     expect(result.sessions.map((s) => s.id)).toContain(closed.session.id);

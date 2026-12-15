@@ -68,7 +68,7 @@ describe("scheduling", () => {
   check(["R2.2", "RULE-completed"], "changing the schedule moves upcoming sessions onto the new days and leaves done ones as they were", async () => {
     const { learner, course } = await courseWithTwoDone();
     const before = upcoming(course);
-    const newDays = ["Mon", "Tue", "Thu", "Fri", "Sun"];
+    const newDays = ["Mon", "Tue", "Thu", "Fri", "Sat"];
     const updated: Course = await learner.must("updateCourse", { id: course.id, reason: "Fake: Wednesdays are out", schedule: { study_days: newDays, practice_days: ["Sat"] } });
     expect(done(updated)).toEqual(done(course));
     const after = upcoming(updated);
