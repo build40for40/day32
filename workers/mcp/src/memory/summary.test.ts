@@ -6,7 +6,7 @@ import { normalizePhase, normalizeStep, reviewStep, type PhaseLike } from "../le
 import { saveReflection } from "../learning/reflections";
 import { FAKE_COURSE, FAKE_GOAL, seedCourseSql, withSql } from "../testing";
 import { remember } from "./remember";
-import { buildScreenState, buildSummary, MAX_SUMMARY_PAGES, MAX_SUMMARY_REMEMBERED, renderSummary, todayStep } from "./summary";
+import { buildScreenState, buildSummary, MAX_SUMMARY_PAGES, MAX_SUMMARY_REMEMBERED, renderSummary } from "./summary";
 import { writeFile } from "./vault";
 
 const NOW = new Date("2026-12-15T14:05:00Z");
@@ -200,8 +200,8 @@ describe("today's step, expansion and the week ahead", () => {
   });
 
   it("falls back to the first upcoming step for a course without phases", async () => {
-    const course = await withSql((sql) => seedCourseSql(sql, NOW).course);
-    expect(todayStep(course)).toEqual(course.steps[0]);
+    const { course, summary } = await withSql((sql) => ({ course: seedCourseSql(sql, NOW).course, summary: buildSummary(sql, NOW) }));
+    expect(summary.today_step).toEqual(course.steps[0]);
   });
 });
 

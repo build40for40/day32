@@ -275,6 +275,14 @@ describe("reviewDue and weekAhead", () => {
     expect(reviewDue(thirteenWeeks(), "2026-12-22", false)).toBeNull();
   });
 
+  it("looks past steps left behind in a phase that was moved on from", () => {
+    const first = phase(1, 1, { status: "moved_on" });
+    const second = phase(2, 2, { status: "active" });
+    const course = prepared(plan([first, second], [step(first.id, "study", 30), step(second.id, "study", 30, { done_on: "2026-12-28" })]), FIVE_BY_30_ONE_BY_120, "2026-12-28");
+    const review = course.steps.find((s) => s.id === course.phases[1].review_step_id)!;
+    expect(reviewDue(course, "2026-12-29", false)).toMatchObject({ kind: "phase", phase_id: second.id, step_id: review.id });
+  });
+
   it("lists the next seven days with their steps, showing anything overdue today", () => {
     const days = weekAhead(thirteenWeeks(), "2026-12-22");
     expect(days.map((d) => d.date)).toEqual(["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28"]);

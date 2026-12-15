@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createCourseInput, importPlanInput, isBrainError, type BrainError, type CourseDraftInput, type ImportPlanInput, type ImportResult, type SetProfileInput, type StepInput } from "../contract";
 import { withSql } from "../testing";
+import { createCourse, previewCourse } from "./courses";
 import { setGoal } from "./goals";
 import { goalsMatch, importPlan } from "./import";
 import { toJson } from "./json";
@@ -188,11 +189,15 @@ describe("importPlan", () => {
   });
 
   it("returns a draft createCourse takes, each phase ending in one review and later phases held as planned sessions", async () => {
-    const { draft } = await withSql((sql) => {
+    const { draft, fit, preview, created } = await withSql((sql) => {
       seed(sql);
-      return imported(importPlan(sql, importInput(), NOW));
+      const { draft, fit } = imported(importPlan(sql, importInput(), NOW));
+      const parsed = createCourseInput.parse(draft);
+      return { draft, fit, preview: previewCourse(sql, parsed, NOW), created: createCourse(sql, parsed, NOW) };
     });
-    expect(createCourseInput.safeParse(draft).success).toBe(true);
+    expect(preview).toMatchObject({ fit });
+    if (isBrainError(created)) throw new Error(created.message);
+    expect(created.phases.map((phase) => phase.status)).toEqual(["active", "planned", "planned"]);
     for (const phase of draft.phases!) {
       expect(phase.steps!.filter((step) => step.kind === "review")).toHaveLength(1);
       expect(phase.steps!.at(-1)).toMatchObject({ kind: "review", minutes: 30, title: `Review: ${phase.title}`, quiz: { question_count: 5 } });

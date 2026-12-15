@@ -29,7 +29,7 @@ import { editSection, readFile, rebuildLinks, writeFile } from "../memory/vault"
 import { londonDate } from "../time";
 import { getGoal, newestActiveGoal } from "./goals";
 import { definedKeys, fromJson, toJson, type Row } from "./json";
-import { canExpandPhase, checkFit, currentPhase, ensurePhaseReviews, normalizePhase, normalizePlan, normalizeStep, reviewLogged, scheduleCourse, validateOutline, type Commitments, type PlanFields } from "./plan";
+import { canExpandPhase, checkFit, currentPhase, ensurePhaseReviews, inClosedPhase, isExpanded, normalizePhase, normalizePlan, normalizeStep, phaseLocked, reviewLogged, scheduleCourse, validateOutline, type Commitments, type PlanFields } from "./plan";
 import { getProfile } from "./profile";
 import { courseTopics, insertTopic, patchTopic } from "./topics";
 
@@ -101,7 +101,17 @@ export function listCourses(sql: SqlStorage): CourseLine[] {
     .map((row) => ({ id: String(row.id), goal_id: String(row.goal_id), title: String(row.title), status: row.status as CourseStatus, colour: row.colour as CourseColour }));
 }
 
-export const todayStep = (course: Course): Step | null => course.steps.find((step) => step.done_on === null) ?? null;
+/**
+ * The step to work on next: the current phase's first upcoming step, else the first upcoming step outside a locked or
+ * closed phase. Null while the current phase isn't written out yet, since its sessions come before its review.
+ */
+export function todayStep(course: Course): Step | null {
+  const upcoming = course.steps.filter((step) => step.done_on === null);
+  const phase = currentPhase(course);
+  if (phase && !isExpanded(phase)) return null;
+  const own = phase ? upcoming.find((step) => step.phase_id === phase.id) : undefined;
+  return own ?? upcoming.find((step) => !phaseLocked(course.phases, step.phase_id) && !inClosedPhase(course, step)) ?? null;
+}
 
 /** A fresh step from its input, in the given phase. */
 export const newStep = ({ id: _, quiz, ...input }: StepInput, phaseId?: string): Step =>

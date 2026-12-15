@@ -1,10 +1,10 @@
 import { DEFAULT_STYLE_ID, findStyle } from "@day32/instructions";
 import { brainError, type BrainError, type BrainSummary, type Commitment, type Course, type ExpansionDue, type Profile, type ReviewDue, type ScreenState, type Step, type StyleRef, type WeekDay } from "../contract";
-import { activeCourse, getCourse, listCourses } from "../learning/courses";
+import { activeCourse, getCourse, listCourses, todayStep } from "../learning/courses";
 import { pendingDreams, queuedDreams } from "../learning/dreams";
 import { getGoal, newestActiveGoal } from "../learning/goals";
 import { commitmentText, getProfile } from "../learning/profile";
-import { currentPhase, expansionDue, isExpanded, phaseLocked, reviewDue, reviewLogged, weekAhead } from "../learning/plan";
+import { currentPhase, expansionDue, isExpanded, reviewDue, weekAhead } from "../learning/plan";
 import { checkDue, lastReflectionDate } from "../learning/reflections";
 import { daysBetween } from "../learning/json";
 import { phaseLabel, renderDream, renderPhaseLine, renderStep } from "../learning/render";
@@ -14,23 +14,6 @@ import { listPages } from "./vault";
 
 export const MAX_SUMMARY_PAGES = 50;
 export const MAX_SUMMARY_REMEMBERED = 40;
-
-/**
- * The step to work on next: the current phase's first upcoming step, else the first upcoming step outside a locked phase.
- * Null while the current phase isn't written out yet, since its sessions come before its review.
- */
-export function todayStep(course: Course): Step | null {
-  const upcoming = course.steps.filter((step) => step.done_on === null);
-  const phase = currentPhase(course);
-  if (phase && !isExpanded(phase)) return null;
-  const own = phase ? upcoming.find((step) => step.phase_id === phase.id) : undefined;
-  return own ?? upcoming.find((step) => !phaseLocked(course.phases, step.phase_id) && !closedPhaseStep(course, step)) ?? null;
-}
-
-function closedPhaseStep(course: Course, step: Step): boolean {
-  const phase = course.phases.find((p) => p.id === step.phase_id);
-  return phase !== undefined && reviewLogged(phase);
-}
 
 /** What's due on a course, read the same way by open_pearl and the screen. */
 function dueOn(sql: SqlStorage, course: Course, today: string): { check_due: boolean; review_due: ReviewDue | null; expansion_due: ExpansionDue | null; week: WeekDay[] } {

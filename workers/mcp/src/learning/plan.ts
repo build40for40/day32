@@ -418,6 +418,12 @@ export function phaseLocked(phases: readonly Pick<Phase, "id" | "status">[], pha
 /** The first phase whose review isn't logged yet. */
 export const currentPhase = (course: Pick<Course, "phases">): Phase | null => course.phases.find((phase) => !reviewLogged(phase)) ?? null;
 
+/** A step left behind in a phase that was passed or moved on from. */
+export function inClosedPhase(course: Pick<Course, "phases">, step: Pick<Step, "phase_id">): boolean {
+  const phase = course.phases.find((p) => p.id === step.phase_id);
+  return phase !== undefined && reviewLogged(phase);
+}
+
 export const phaseStartDate = (course: Pick<Course, "start_date">, phase: Pick<Phase, "week_start">): string => addDays(course.start_date, (phase.week_start - 1) * 7);
 
 /** The first unexpanded phase, when it starts within 7 days and its gate is open. */
@@ -430,13 +436,13 @@ export function expansionDue(course: Pick<Course, "phases" | "start_date">, toda
 }
 
 /**
- * A phase review is due when the next upcoming step is the current phase's review. A due weekly check joins it as one
+ * A phase review is due when the next upcoming step outside a closed phase is the current phase's review. A due weekly check joins it as one
  * sitting when the review is due now or dated in the same ISO week.
  */
 export function reviewDue(course: Pick<Course, "phases" | "steps">, today: string, weeklyDue: boolean): ReviewDue | null {
   const phase = currentPhase(course);
   const review = phase ? course.steps.find((step) => step.id === phase.review_step_id && !isDone(step)) : undefined;
-  const next = course.steps.find((step) => !isDone(step));
+  const next = course.steps.find((step) => !isDone(step) && !inClosedPhase(course, step));
   const phaseDue = review !== undefined && next?.id === review.id;
   const sameWeek = review?.scheduled_date ? weekMonday(review.scheduled_date) === weekMonday(today) : false;
   const at = (kind: ReviewDue["kind"]): ReviewDue => ({ kind, phase_id: phase!.id, step_id: review!.id, date: review!.scheduled_date ?? today });

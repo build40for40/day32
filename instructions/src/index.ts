@@ -307,7 +307,7 @@ export const UPDATE_COURSE_METHOD: MethodWording = {
     next_action: "The next thing to do, with how long it takes.",
     status: "active, paused or done.",
     milestones: `Every milestone, 0 to 12 ${MILESTONES} Keep done ones done.`,
-    steps: `The upcoming steps only, up to 40 a phase, ${STEPS} They replace the upcoming ones. Send a step's id to keep it. Done steps stay as they are.`,
+    steps: `The upcoming steps only, up to 40 a phase, ${STEPS} They replace the upcoming steps of each phase they're in, one phase at a time, so list that phase's review by its id too. Send a step's id to keep it. A new step with no phase_id goes in the current phase. Done steps stay as they are.`,
     topics: `1 to 12 topics, each with an optional id and a ${TOPIC_FIELDS}. With an id it changes that topic, without one it adds a new topic.`,
     phases: `The phases to change, each with its id and only the fields that change, or a new phase without an id. ${PHASES}`,
     remove_step_ids: "Upcoming steps to drop, like ['st_ab12cd34ef']. A phase's review can't be removed.",
