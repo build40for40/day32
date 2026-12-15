@@ -87,7 +87,7 @@ Review the saved course alongside practice attempts, quiz results, reflections a
 
 ### Proposed outputs for tools and memory
 
-These describe responsibilities. Tool names and schemas are still open.
+These describe responsibilities. The tool names and memory tables are now under Decided below. Field names and schemas are still open.
 
 - **Profile** records the learner's goals, starting point, preferences and separate study and practice commitments.
 - **Topics** records the skills involved, prerequisites, evidence of progress and remaining gaps for this course.
@@ -100,4 +100,10 @@ These describe responsibilities. Tool names and schemas are still open.
 - **Scope:** General-purpose learning across personal, professional and other interests. Earning £10k more is one example.
 
 - **Architecture base:** Model the MCP server on Day 24 (`encoreXL`): Cloudflare Worker with WorkOS AuthKit OAuth, one Durable Object per person (SQLite + markdown vault + FTS5 recall), an `instructions/` package that generates the Claude skill, and an MCP App UI.
+- **Tools (15 December 2026):** read tools `open_day32`, `get_course`, `get_history`, `get_style`, `recall` and `read_wiki`, the `show_course` screen, and one `execute` tool for every write, through a typed `brain.*` API. Names keep `day32` until the app is named. Details are in `docs/plan.md`.
+- **Memory:** tables for `profile`, `goals`, `courses`, `topics` (each with a level from 0 to 5 and the evidence for it), `sessions`, `checks`, `reflections` and `dreams`, plus a vault with `LEARNER.md`, `MEMORY.md` and a page per course. No table for method switches: learned preferences are synthesised into the profile or memory.
+- **Skills:** three, `plan` (onboards on first use), `session` and `reflect` (also runs the check and quiz at weekly intervals). Samira owns their wording in `docs/learning-design/`, where `onboard-learner` becomes `plan` and `weekly-learning-review` becomes `reflect`.
+- **Learning styles:** each style is its own skill. The default is Jane Street's [`socratic-tutor`](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md) (MIT), kept word for word with its licence notice. The profile holds the active style, and `get_style` serves it to ChatGPT, which has no skills. Learners may write their own styles later.
+- **Dream pass:** only the `reflect` skill starts it, by calling `brain.reflect` at the end of a reflection. `plan` and `session` never call it, and no other write schedules it. It's a background Opus pass that proposes changes to the course, profile, goals and memory. Nothing applies until the learner confirms: `open_day32` shows pending proposals as old against new, and the learner accepts or dismisses them.
+- **Weekly check:** an MCP server can't start a conversation, so `open_day32` flags when a check is due and the model offers it.
 - **Keep other architecture, design or tech choices out of this section** until the team has made them.

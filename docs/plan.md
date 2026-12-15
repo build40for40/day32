@@ -1,6 +1,6 @@
 # Day 32 plan: the scaffold
 
-This page records what the scaffold is and what it ported from Day 24. It makes no product decisions: the learning design, the tools, the memory structure and the name are still the team's to choose. `docs/spec.md` has the exact routes, tables, tools and signatures.
+This page records what the scaffold is, what it ported from Day 24, and the design the team has since locked for the tools, memory and skills. The name and the open questions below are still the team's to choose. `docs/spec.md` has the exact routes, tables, tools and signatures.
 
 ## What the scaffold is
 
@@ -42,6 +42,61 @@ The same as Day 24, at the same versions: a Cloudflare Worker, `@cloudflare/work
 | Vars | `WORKOS_CLIENT_ID` (the shared client), `MCP_RESOURCE=https://day32.build40for40.com/mcp` |
 | Secrets | `WORKOS_API_KEY`, and `ANTHROPIC_API_KEY` (optional, unused so far) |
 | REST API | `build40for40.com/day32/api` |
+
+## Decided design
+
+Locked on 15 December 2026 (see Decided in `AGENTS.md`). Not built yet: the scaffold still serves the placeholder tools above.
+
+### Tools
+
+| Tool | What it does |
+| --- | --- |
+| `open_day32` | Called first. The guide, profile, goal, active course and today's step, the active style, the wiki index, whether a weekly check is due, and any dream proposals waiting for the learner |
+| `get_course` | One course with its topics, their levels and progress (the active course by default) |
+| `get_history` | Sessions, checks and reflections over a date range |
+| `get_style` | The text of a learning style, for clients without skills |
+| `recall` / `read_wiki` | Search the vault, and read one page |
+| `show_course` | The MCP App screen: course, topics, levels and progress (replaces `show_screen`) |
+| `execute` | Runs a script against `brain.*`. The only way anything is saved |
+
+`brain.*` writes:
+
+| Method | Does |
+| --- | --- |
+| `setProfile` | Level, interests, study and practice time, learning styles, the active style |
+| `setGoal` | The before and after state (`x -> y`) |
+| `createCourse` / `updateCourse` | A course and its topics. An update changes only the affected future work and records why |
+| `setLevel` | A topic's level from 0 to 5, with evidence. Levels are earned across two or more independent checks |
+| `logSession` | One dated session in the learning log, including anything the learner reflects on mid-session |
+| `recordCheck` | A check or quiz: answers, score and gaps per topic |
+| `reflect` | Saves a reflection and starts the dream pass. Only the `reflect` skill calls it |
+| `confirmDream` / `dismissDream` | Applies all or part of a dream proposal, or drops it |
+| `remember` / `writePage` | A lasting fact in `MEMORY.md`, or a vault page |
+
+### Memory
+
+| Where | Holds |
+| --- | --- |
+| `profile` | Level, interests, study and practice commitments, styles, the active style, learned preferences |
+| `goals` | `x` and `y` per goal |
+| `courses` | A course per goal, its milestones and next action |
+| `topics` | A course's skills, prerequisites, level 0 to 5, evidence and gaps |
+| `sessions` | The dated learning log |
+| `checks` | Check and quiz results per topic |
+| `reflections` | Dated reflections |
+| `dreams` | Each dream pass's proposed changes, old against new, and whether the learner confirmed or dismissed them |
+| Vault | `LEARNER.md`, `MEMORY.md`, a notes page per course |
+
+### Skills and styles
+
+- **`plan`:** onboards on first use (Socratic questions to map `x` and `y`), then creates or updates the course.
+- **`session`:** runs today's step in the active style and logs it. With `socratic-tutor`, its skill map levels are saved through `setLevel` and its "save state" happens automatically.
+- **`reflect`:** runs when asked or when `open_day32` says a week has passed. It runs the check and quiz, records the reflection, and `brain.reflect` starts the dream pass.
+- **Styles:** one skill per style, generated alongside the three above. The default is Jane Street's `socratic-tutor`, kept word for word with its MIT notice. Learner-written styles come later, stored in the brain and read through `get_style`.
+
+### Dream pass
+
+The dream pass runs only after the `reflect` skill. `brain.reflect` is the one trigger, and only the `reflect` skill's instructions mention it: `plan` and `session` never call it, a thought the learner shares mid-session goes in `logSession`, and no other write sets the alarm. `brain.reflect` sets a Durable Object alarm. The alarm makes one Opus call over the reflection, recent sessions and checks, the profile, goals, course and vault, and saves a proposal in `dreams`. It changes nothing itself. The next `open_day32` (and the screen) show the proposal as old against new, and the learner confirms all or part of it (`confirmDream`) or dismisses it (`dismissDream`). It needs `ANTHROPIC_API_KEY`, and without one every tool still works and no proposals appear.
 
 ## Ported from Day 24
 
