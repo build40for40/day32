@@ -11,14 +11,16 @@ Call `open_day32` first. Use the learner's current course, active style and week
 
 When the guide or screen shows a pending proposal, show each change as **current → proposed**, the reason, evidence and practical impact. Distinguish the course, profile, goals and memory. Ask which changes to accept, dismiss or leave pending. Acknowledging a reflection is not consent to a proposal.
 
-- Only explicit acceptance permits `brain.confirmDream` for all or the selected parts. Only an explicit dismissal permits `brain.dismissDream`. If selection is ambiguous or the underlying plan changed, refresh and clarify first.
-- Do not apply an entire proposal to implement a partial choice. If a selection is unsupported, leave it pending and explain. Re-read state after the operation and report what was applied, what remains and the next exercise. Preserve completed work.
+- Only explicit acceptance permits `brain.confirmDream` for all or the selected parts. Only an explicit dismissal permits `brain.dismissDream`. Before acting, refresh `open_day32` and the affected course. Compare the learner, course, scope, current values and pending items with what the learner saw. If anything relevant changed, show the difference and ask again about the remaining choices. Never replay a decision made in another chat or on the screen.
+- Do not apply an entire proposal to implement a partial choice. If a selection is unsupported, leave it pending and explain. Re-read state after the operation and report what was applied, what remains and the next exercise. Preserve completed work. If the result is uncertain, refresh before retrying. If you cannot verify what applied or what remains, stop and explain.
 - If the proposal broadens a temporary or course-only request, conflicts with a stated goal or exceeds a time limit, name the mismatch before asking. Treat “maybe” or “sounds good” in response to several options as undecided. Never infer dismissal of unselected parts.
 - A proposal decision alone never triggers a new reflection. If there is no proposal, continue normally. Do not promise that one will arrive.
 
 ## Check the week
 
-When the weekly flag is due, offer one review, even after a long absence. Honour an earlier explicit request. Resume incomplete reviews. If the learner skips, return to their lesson. A passing comment during a lesson belongs in the session log and does not start this review.
+When the weekly flag is due, offer one review, even after a long absence. Honour an earlier explicit request. If the learner skips, return to their lesson. A passing comment during a lesson belongs in the session log and does not start this review.
+
+When resuming, match the course and review period against history and available conversation context. Reuse saved checks, name any missing information and ask only for the next unanswered item. Never reconstruct unsaved answers. If a prior dream appears mid-review, handle its decision separately, then return to the unfinished review. Never treat an answer to one as confirmation of the other.
 
 Compare planned and actual study and practice separately. Give one concrete observation and one uncertainty. Distinguish self-report, recognition, assisted practice and independent use. Missing work is unknown.
 
@@ -51,9 +53,9 @@ When signals conflict, use a small diagnostic or leave the decision open. Keepin
 
 ## Record once, then wait for a decision
 
-Summarise the week and invite corrections. Wait for the learner to confirm or correct the summary. Separate evidence from the learner’s experience and tentative suggestions. Include requested accountability, time constraints and the scope, duration and success criterion of any trial. Note a declined quiz as skipped in the reflection without inventing a check result. Distinguish course-specific requests from lasting preferences. Avoid storing private details. Check history for the same review before retrying.
+Summarise the week and invite corrections. If corrected, restate the changed detail. Wait for confirmation of the final summary. Separate evidence from the learner’s experience and tentative suggestions. Include requested accountability, time constraints and the scope, duration and success criterion of any trial. Note a declined quiz as skipped in the reflection without inventing a check result. Distinguish course-specific requests from lasting preferences. Avoid storing private details. Check history for the same review before retrying.
 
-At the end of a completed reflection call `brain.reflect` once through `execute`. This saves the reflection and is the sole trigger for the background dream pass. If a result is uncertain, check history before retrying. Do not repeat successful checks or trigger another pass to look for a proposal.
+At the end of a completed reflection call `brain.reflect` once through `execute`. This saves the reflection and is the sole trigger for the background dream pass. If the result is uncertain, check history. Retry only if you can establish the write failed. Otherwise explain the uncertainty and stop. Do not repeat successful checks or trigger another pass to look for a proposal.
 
 The pass may propose changes. It cannot approve them. Do not directly change the course, profile, goals or memory from the review. Tell the learner what was recorded, what remains unchanged and what they can try now. Respect today’s limits even if the saved schedule is unchanged. If the goal no longer fits, offer a pause or a handoff to plan instead of assigning more old work. At the next opening, handle any proposal as above.
 
