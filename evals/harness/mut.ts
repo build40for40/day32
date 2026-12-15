@@ -45,13 +45,17 @@ export function loadSkill(skills: Skill[], name: unknown): { text: string; isErr
 }
 
 const LONDON_DAY = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const londonDay = (now: Date) => {
+  const part = (type: string) => LONDON_DAY.formatToParts(now).find((p) => p.type === type)?.value ?? "";
+  return `${part("weekday")} ${part("day")} ${part("month")} ${part("year")}`;
+};
 
 /** A system prompt shaped like a chat host's: the date, the connector's own instructions and the skills by name and description. */
 export function mutSystem({ now, connector, instructions, skills }: { now: Date; connector: string; instructions: string; skills: Skill[] }): string {
   const listed = skills.map((s) => `<skill name="${s.name}">${s.description}</skill>`).join("\n");
   return [
     "You are Claude, an AI assistant made by Anthropic, talking with a person in the Claude app.",
-    `Today is ${LONDON_DAY.format(now)}. The person is in London.`,
+    `Today is ${londonDay(now)}. The person is in London.`,
     `The person has connected the "${connector}" connector. Its server gives these instructions:\n<connector_instructions>\n${instructions}\n</connector_instructions>`,
     `You have skills. When a request matches a skill's description, call the ${SKILL_TOOL} tool with that skill's name first, then follow it.\n<available_skills>\n${listed}\n</available_skills>`,
   ].join("\n\n");

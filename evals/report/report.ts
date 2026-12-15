@@ -187,7 +187,7 @@ const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
 
 export function renderMarkdown(report: Layer2Report, requirements: Record<string, string> = {}): string {
   const lines = [`# Pearl behavioural evals: ${report.run_id}`, ""];
-  if (report.mode === "skipped") return [...lines, `Skipped: ${report.reason ?? "no reason given"}.`, ""].join("\n");
+  if (report.mode === "skipped") return [...lines, `${report.reason ?? "Skipped."}`, ""].join("\n");
   lines.push(
     `- **Mode:** ${report.mode}`,
     `- **Pearl ref:** ${report.pearl_ref}`,
