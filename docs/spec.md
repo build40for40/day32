@@ -340,10 +340,16 @@ interface FitReport {
 interface ImportResult {
   draft: CreateCourseInput; goal_check: { active_goal: Goal | null; apparent_goal: string; differs: boolean; needs_choice: boolean };
   fit: FitReport; flags: { phase_index: number; step_index: number; title: string; issue: "too_big" | "too_small"; message: string }[];
+  merge: {
+    course_id: string;
+    phases_added: { title: string; week_start: number; week_end: number; written_out: boolean; steps: string[] }[];
+    steps_added: { phase_id: string; phase_title: string; title: string; kind: "study" | "practice" | "review"; written_out: boolean }[];
+    topics_added: string[];
+  } | null; // null for mode new_course
 }
 ```
 
-Weeks count from `start_date`, week 1 first. `importPlan` makes no model call: the chat model structures the source into `draft` and `apparent_goal`, fetching any link itself, and the server validates, adds missing reviews, schedules, checks the fit, compares the goals and flags checklist items far bigger or smaller than one session. A dream may still propose `course.steps` (upcoming, phase-tagged), confirmed through `updateCourse` so the review rules and scheduling apply. Phases and dates aren't proposable.
+Weeks count from `start_date`, week 1 first. `importPlan` makes no model call: the chat model structures the source into `draft` and `apparent_goal`, fetching any link itself, and the server validates, adds missing reviews, schedules, checks the fit, compares the goals and flags checklist items far bigger or smaller than one session. The returned `draft` is ready for `createCourse`: every phase ends in its review and phases after the first two hold `planned` sessions, their session titles kept in `description`. `goal_check.differs` compares key words of `apparent_goal` and the goal's `y` (`GOAL_MATCH_SHARE`, 0.5, of the shorter's words in common), against `goal_id`, else the merged course's goal, else the newest active goal; `needs_choice` follows `differs`. A work step is flagged `too_big` at `TOO_BIG_SITTINGS` (2) or more of the learner's sittings for its kind, or with more than one checklist item and under `MIN_MINUTES_PER_ITEM` (10) minutes each, and `too_small` at `TOO_SMALL_SITTINGS` (0.25) of a sitting or less, assuming `DEFAULT_SITTING_MINUTES` (30) without a commitment. With `mode: "merge"` a phase whose title matches an open phase of the course adds its new steps there, the rest go after the course's last phase, and `fit` is for the merged course. A dream may still propose `course.steps` (upcoming, phase-tagged), confirmed through `updateCourse` so the review rules and scheduling apply. Phases and dates aren't proposable.
 
 ### The dream pass
 
