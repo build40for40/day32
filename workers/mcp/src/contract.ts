@@ -708,11 +708,36 @@ export interface ImportFlag {
   issue: "too_big" | "too_small";
   message: string;
 }
+export interface ImportMergePhase {
+  title: string;
+  week_start: number;
+  week_end: number;
+  /** False when the phase would hold planned sessions until it's expanded. */
+  written_out: boolean;
+  steps: string[];
+}
+export interface ImportMergeStep {
+  phase_id: string;
+  phase_title: string;
+  title: string;
+  kind: StepKind;
+  written_out: boolean;
+}
+/** What merging the draft would add to the course: new phases after its last one, new steps into phases of the same title, new topics. */
+export interface ImportMerge {
+  course_id: string;
+  phases_added: ImportMergePhase[];
+  steps_added: ImportMergeStep[];
+  topics_added: string[];
+}
 export interface ImportResult {
   draft: CreateCourseInput;
   goal_check: GoalCheck;
+  /** For mode merge, the course with the draft merged in. */
   fit: FitReport;
   flags: ImportFlag[];
+  /** Null for mode new_course. */
+  merge: ImportMerge | null;
 }
 export interface ReviewDue {
   kind: "phase" | "weekly" | "both";

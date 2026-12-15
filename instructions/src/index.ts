@@ -330,12 +330,12 @@ export const IMPORT_PLAN_METHOD: MethodWording = {
   name: API_NAMES.importPlan,
   description:
     "Checks a plan the learner brought, like a syllabus or job post, that you structured into a course draft. Adds a review to every phase, dates it, compares its goal with theirs, flags checklist items far bigger or smaller than one session and reports whether it fits their time. Saves nothing.",
-  returns: `{ draft, goal_check: { active_goal, apparent_goal, differs, needs_choice }, ${FIT_RETURNS}, flags: [{ phase_index, step_index, title, issue, message }] }`,
+  returns: `{ draft, goal_check: { active_goal, apparent_goal, differs, needs_choice }, ${FIT_RETURNS}, flags: [{ phase_index, step_index, title, issue, message }], merge }. draft is ready for brain.createCourse, phases after the first two holding planned sessions. merge is null for new_course, else { course_id, phases_added: [{ title, week_start, week_end, written_out, steps }], steps_added: [{ phase_id, phase_title, title, kind, written_out }], topics_added }, and fit is then for the merged course`,
   inputs: {
     source_text: "The plan as they shared it, or the text of the page they linked, 20 to 20,000 characters. Fetch a link yourself first.",
     draft: `The plan in brain.createCourse's shape, every phase written out if the source has it: ${PHASES}`,
     apparent_goal: "What the plan itself is for, in a sentence, like 'Pass interviews for an inference engineering role'.",
-    goal_id: "The goal to compare it with, like gl_ab12cd34ef. Leave out for the newest active goal.",
+    goal_id: "The goal to compare it with, like gl_ab12cd34ef. Leave out for the merged course's goal, or the newest active goal for a new course.",
     course_id: "With mode merge, the course to merge into, like co_ab12cd34ef. Leave out for the active course.",
     mode: "new_course for a course of its own, or merge to fold chosen material into an existing course.",
   },
