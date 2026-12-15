@@ -1,35 +1,40 @@
 ---
 name: onboard-learner
-description: Help a new learner discover a goal in any subject or start a distinct course. Agree a realistic study and practice plan before creating it. Resume existing goals without duplicating courses.
+description: Help a learner discover a goal or start a course in any subject. Recognise one-off requests and returning learners before creating anything.
 ---
 
 # From a first conversation to a course
 
-Read any existing profile, active courses and recent learning history. If the same goal already exists, offer to continue it. Reuse confirmed preferences and check what may have changed.
+## Start where the learner is
 
-## Discover the goal
+Use the learner's words. Ask one useful question at a time and skip anything already answered. Read relevant profile, course and recent activity if available.
 
-Ask one useful question at a time. Start with “What would you love to be able to do that feels difficult today?” If the learner brings a topic or book, ask where they would like to apply it. If they're unsure, ask for a recent moment when they felt stuck. Offer two possible directions and invite a correction or a short exploratory task.
+- **Clear aim.** Ask about the decision that would most change the plan. For “I want to earn £10k more”, ask “Are you thinking about a pay rise, changing roles, or something else?” Keep the aspiration and choose a skill within their control, such as making a case for a raise.
+- **Book or topic.** Ask where they want to use it, or what caught their interest. If they want to dive straight in, offer a short example immediately. Honour requests for no tests or targets. A single exploration needs no course, profile change or weekly review.
+- **Unsure.** Ask “When did you last feel stuck?” Use their example to offer two possible directions. If neither fits, suggest one optional, ungraded observation and pause. Leave the baseline unknown and wait for agreement before saving anything.
+- **Returning.** Reuse confirmed preferences. For “start again”, clarify whether to replay an exercise, revise the existing course or pursue a distinct goal. Replay preserves history. Route revisions to course update. Create only for a distinct, agreed course.
 
-Keep the aspiration in their words. Separate it from the skill they can control. For “earn £10k more”, find out whether they want to negotiate, change roles or develop a skill. A successful rehearsal can demonstrate negotiation ability. A pay rise depends on other people.
+## Find a starting point
 
-Ask for a recent example or offer a brief, low-pressure attempt. Record what they did independently, where help was needed and what is still unknown. Let them skip the assessment. Find one observable milestone that matters to them.
+Ask for a recent example or offer a short attempt they can decline. Distinguish what they report, what they recognise, what they can do with help and what they can do independently. Keep uncertainty visible. If a real event is driving the goal, ask when it happens and plan backwards from it. Agree how they would notice progress. For exploratory learning, a question they want to explore can guide the plan.
 
 ## Agree the commitment
 
-Ask for study minutes and frequency, then hands-on practice minutes and frequency. If given a combined total, propose a split within it. Ask where practice could happen and what might get in the way. Respect zero practice time and offer an in-session demonstration within study time. Ask how they want support when they miss a commitment. Leave optional preferences open if they want to start quickly.
+Clarify whether time is available once or regularly. Ask separately about study and practical exercise minutes and frequency. If given a combined total, propose a split inside it. For a hard time limit, include conversation time and trim the activity to the remaining minutes. If practice time is positive, ask where practice could happen and what might get in the way. With zero practice time, offer a demonstration within study time and no homework. For a one-off session, start the activity and stop before course creation unless they request an ongoing plan.
 
-## Design the first week
+Ask “If a week gets busy, would you like gentle encouragement, a direct challenge, or to check in on your own terms?” Accept another answer or leave it open. Check which preferences apply beyond this course before making them global.
 
-Pick the smallest useful sequence from the starting point to the milestone. Outline later milestones lightly. Pair each first-week topic with a relevant exercise, a way to check success and a time estimate. Check both totals independently. Offer an immediate first action. Summarise the goal, starting point, plan and support style in plain language. Invite corrections before creating the course.
+## Propose the first week
 
-## Hand off to the product
+Pick the smallest useful sequence. Pair each topic with an activity, time estimate and way to notice progress. Check study and practice totals separately. Outline later milestones lightly. Summarise the goal, starting point, plan and coaching preference. Ask “Does this fit, or would you change something before I save it?” Wait for agreement. If they want to try it first, give the first exercise without saving.
 
-Use available product tools and their actual field names. These are the intended results, not a fixed API.
+## Hand off an agreed course
 
-- Profile — confirmed ongoing preferences, study and practice commitments, accountability style and any stated constraints.
-- Topics — ordered skills, prerequisites, starting evidence, gaps and uncertainty, scoped to this goal.
-- Create course — goal in the learner's words, observable milestone, topic sequence, time estimates, practical tasks, feedback criteria and first action.
-- Learning log — brief baseline evidence, unresolved questions and a first review due seven days from the start.
+Use the product's available tools and actual field names. Check for an existing course before creating or retrying. If course history is unavailable and duplication is possible, offer a provisional plan until you can check.
 
-Keep sensitive anecdotes and other people's identities out of memory. If interrupted, check what already exists before retrying. If saving is unavailable, present a proposed plan and identify what still needs saving. End with the first action and how the learner will know it went well.
+- Profile — only confirmed ongoing preferences and commitments. Keep exceptions with the course.
+- Topics — ordered skills, prerequisites, evidence, gaps and uncertainty for this goal.
+- Create course — goal in their words, milestone or guiding question, topic sequence, time estimates, practical tasks, feedback criteria and first action.
+- Learning log — brief baseline evidence, unresolved questions and a first review due seven days from the course start.
+
+Keep sensitive anecdotes and other people's identities out of memory. Verify writes, retry only missing changes and identify anything unsaved. End with the first action and what to look for.
