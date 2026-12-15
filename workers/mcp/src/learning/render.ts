@@ -1,6 +1,7 @@
 import type { LearningStyle } from "@day32/instructions";
-import { MAX_LEVEL, type Check, type Course, type Dream, type DreamChange, type History, type Reflection, type Session, type Step } from "../contract";
-import { londonDate } from "../time";
+import { MAX_LEVEL, type Check, type Course, type Dream, type DreamChange, type History, type Phase, type PhaseReview, type Reflection, type Resource, type Session, type Step } from "../contract";
+import { londonDate, shortDay } from "../time";
+import { canStartPhase, currentPhase, isExpanded } from "./plan";
 
 const MAX_CHANGES_SHOWN = 5;
 
@@ -13,15 +14,116 @@ export function renderLevel(level: number | null): string {
   return level === null ? "not yet assessed" : `${level}/${MAX_LEVEL}`;
 }
 
+const dated = (date: string) => `${shortDay(date).slice(0, 3)} ${date}`;
+
 export function renderStep(step: Step): string {
   const topic = step.topic ? `, ${step.topic}` : "";
-  const state = step.done_on ? `done ${step.done_on}` : "upcoming";
+  const state = step.done_on ? `done ${step.done_on}` : step.scheduled_date ? `scheduled ${dated(step.scheduled_date)}` : "upcoming";
   return `${step.id}: ${step.title} (${step.kind}, ${step.minutes} min${topic}, ${state}).${step.detail ? ` ${stop(step.detail)}` : ""}`;
 }
 
+function renderResource(resource: Resource): string {
+  const by = resource.author ? ` by ${resource.author}` : "";
+  return `${resource.title}${by} (${resource.kind}${resource.url ? `, ${resource.url}` : ""})`;
+}
+
+/** Everything a written-out session holds beyond its one line, each part on its own indented line. */
+export function renderStepDetail(step: Step): string {
+  const quiz = step.quiz
+    ? `${step.quiz.question_count} questions on ${step.quiz.topic_ids.join(", ") || "every topic in the phase"}. Pass at ${step.quiz.pass_rule.min_percent}%${step.quiz.pass_rule.every_topic ? " with every topic passing" : ""}`
+    : "";
+  return [
+    ["Objectives", step.objectives.join("; ")],
+    ["Outline", step.outline.map((part) => `${part.label} (${part.kind}, ${part.minutes} min)`).join("; ")],
+    ["Resources", step.resources.map(renderResource).join("; ")],
+    ["Output", step.output],
+    ["Check question", step.check_question],
+    ["Checklist", step.checklist.join("; ")],
+    ["Quiz", quiz],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `  ${label}: ${stop(value)}`)
+    .join("\n");
+}
+
+const renderFullStep = (step: Step) => [`- ${renderStep(step)}`, renderStepDetail(step)].filter(Boolean).join("\n");
+
+/** "Phase 2, Reading papers (ph_abc123def4)" */
+export function phaseLabel(course: Pick<Course, "phases">, phaseId: string): string {
+  const index = course.phases.findIndex((phase) => phase.id === phaseId);
+  return index < 0 ? phaseId : `Phase ${index + 1}, ${course.phases[index].title} (${phaseId})`;
+}
+
+const weeks = (phase: Pick<Phase, "week_start" | "week_end">) => (phase.week_start === phase.week_end ? `week ${phase.week_start}` : `weeks ${phase.week_start} to ${phase.week_end}`);
+
+const STATUS_TEXT: Record<Phase["status"], string> = {
+  planned: "not started",
+  active: "active",
+  in_review: "in review",
+  passed: "passed",
+  extended: "extended after its review",
+  moved_on: "moved on from",
+};
+
+/** "Phase 2 of 5: Reading papers (ph_abc123def4), weeks 3 to 5, active." and whether the next phase waits on its review. */
+export function renderPhaseLine(course: Pick<Course, "phases">, phase: Phase): string {
+  const index = course.phases.indexOf(phase);
+  const next = course.phases[index + 1];
+  const lock = next && !canStartPhase(course.phases, index + 1) ? ` Phase ${index + 2} stays locked until this phase's review is logged.` : "";
+  return `Phase ${index + 1} of ${course.phases.length}: ${phase.title} (${phase.id}), ${weeks(phase)}, ${STATUS_TEXT[phase.status]}.${lock}`;
+}
+
+function renderReview(review: PhaseReview): string {
+  const score = review.score === null ? "" : `, ${review.score}%`;
+  return `${review.date} ${review.outcome}${score}${review.gaps.length ? `, gaps: ${review.gaps.join("; ")}` : ""}`;
+}
+
+function renderPhase(course: Course, phase: Phase, index: number): string {
+  const topics = phase.topic_ids.map((id) => course.topics.find((topic) => topic.id === id)?.name ?? id);
+  const milestone = phase.milestone_id ? course.milestones.find((m) => m.id === phase.milestone_id)?.title : undefined;
+  const steps = course.steps.filter((step) => step.phase_id === phase.id);
+  const review = steps.find((step) => step.id === phase.review_step_id && step.done_on === null);
+  const now = currentPhase(course)?.id === phase.id ? ", you are here" : "";
+  const locked = canStartPhase(course.phases, index) ? "" : ` Locked until phase ${index}'s review is logged.`;
+  const planned = phase.planned
+    ? `Not written out yet: ${plural(phase.planned.study_sessions, "study session")} and ${plural(phase.planned.practice_sessions, "practice session")}, ${phase.planned.minutes} min in all.`
+    : "";
+  const body = [
+    `### Phase ${index + 1}: ${phase.title} (${phase.id}), ${weeks(phase)}, ${STATUS_TEXT[phase.status]}${now}.${locked}`,
+    phase.purpose ? `Purpose: ${stop(phase.purpose)}` : "",
+    phase.description ? stop(phase.description) : "",
+    phase.exit_criteria.length ? `Exit criteria: ${stop(phase.exit_criteria.join("; "))}` : "",
+    topics.length ? `Topics: ${topics.join(", ")}.` : "",
+    milestone ? `Milestone: ${stop(milestone)}` : "",
+    review ? `Review: ${review.id}, ${review.scheduled_date ? dated(review.scheduled_date) : "not dated yet"}, ${review.minutes} min, required.` : "",
+    phase.reviews.length ? `Reviews so far: ${phase.reviews.map(renderReview).join("; ")}.` : "",
+    phase.carried_gaps.length ? `Gaps carried forward: ${stop(phase.carried_gaps.join("; "))}` : "",
+    planned,
+    isExpanded(phase) || steps.some((step) => step.kind !== "review") ? `Sessions:\n${steps.map(renderFullStep).join("\n")}` : "",
+  ];
+  return body.filter(Boolean).join("\n");
+}
+
+function renderTimeline(course: Course): string {
+  const schedule = course.schedule
+    ? ` Study on ${course.schedule.study_days.join(", ") || "no set days"}, practice on ${course.schedule.practice_days.join(", ") || "no set days"}.`
+    : "";
+  const horizon = course.horizon_weeks ? `, ${plural(course.horizon_weeks, "week")}` : "";
+  return `## Timeline\nStarts ${dated(course.start_date)}, ends ${course.target_end_date ? dated(course.target_end_date) : "with no end date yet"}${horizon}.${schedule}`;
+}
+
+function renderSteps(course: Course): string {
+  const phased = new Set(course.phases.map((phase) => phase.id));
+  const loose = course.steps.filter((step) => !phased.has(step.phase_id));
+  if (course.phases.length && !loose.length) return "";
+  const done = loose.filter((step) => step.done_on !== null);
+  const upcoming = loose.filter((step) => step.done_on === null);
+  return `## ${course.phases.length ? "Steps outside any phase" : "Steps"}\n${plural(done.length, "step")} done, ${upcoming.length} upcoming.${done.length ? `\nDone:\n${done.map((step) => `- ${renderStep(step)}`).join("\n")}` : ""}${
+    upcoming.length ? `\nUpcoming:\n${upcoming.map(renderFullStep).join("\n")}` : ""
+  }`;
+}
+
 export function renderCourse(course: Course): string {
-  const done = course.steps.filter((step) => step.done_on !== null);
-  const upcoming = course.steps.filter((step) => step.done_on === null);
   const changes = course.changes.slice(-MAX_CHANGES_SHOWN);
   return [
     `# ${course.title} (${course.id})`,
@@ -36,13 +138,14 @@ export function renderCourse(course: Course): string {
         .join("\n") || "No topics yet."
     }`,
     `## Milestones\n${course.milestones.map((milestone) => `- [${milestone.done ? "x" : " "}] ${milestone.title}`).join("\n") || "No milestones yet."}`,
-    `## Steps\n${plural(done.length, "step")} done, ${upcoming.length} upcoming.${done.length ? `\nDone:\n${done.map((step) => `- ${renderStep(step)}`).join("\n")}` : ""}${
-      upcoming.length ? `\nUpcoming:\n${upcoming.map((step) => `- ${renderStep(step)}`).join("\n")}` : ""
-    }`,
+    ...(course.phases.length ? [renderTimeline(course), `## Phases\n${course.phases.map((phase, i) => renderPhase(course, phase, i)).join("\n\n")}`] : []),
+    renderSteps(course),
     ...(course.notes ? [`## Notes\n${course.notes}`] : []),
     `## Changes\n${changes.map((change) => `- ${change.date}: ${change.reason}`).join("\n") || "None yet."}`,
     `Notes page: ${course.page}`,
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 const renderValue = (value: unknown) => (value === null || value === undefined ? "nothing" : JSON.stringify(value));

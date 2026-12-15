@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Course, Dream, Step } from "../contract";
-import { normalizeStep } from "./plan";
-import { renderCourse, renderDream, renderHistory, renderLevel, renderStep, renderStyle } from "./render";
+import { normalizePhase, normalizeStep, reviewStep } from "./plan";
+import { phaseLabel, renderCourse, renderDream, renderHistory, renderLevel, renderPhaseLine, renderStep, renderStepDetail, renderStyle } from "./render";
 
 const AT = "2026-12-14T10:00:00.000Z";
 
@@ -38,6 +38,44 @@ const course: Course = {
   updated_at: AT,
 };
 
+const basics = normalizePhase({ id: "ph_fakephas01", title: "Fake basics", purpose: "Know the fake leaf shapes", week_start: 1, week_end: 2, exit_criteria: ["Sorts ten fake leaves"], topic_ids: ["tp_faketopic1"], status: "passed", reviews: [{ date: "2026-12-12", outcome: "passed", check_id: "ck_fakecheck1", reflection_id: "rf_fakerefl01", score: 82, gaps: [] }] });
+const families = normalizePhase({ id: "ph_fakephas02", title: "Fake families", purpose: "Group fake plants by family", week_start: 3, week_end: 4, exit_criteria: ["Names five fake families", "Explains why two fake plants are related"], topic_ids: ["tp_faketopic2"], milestone_id: "ms_fakemile02", status: "active" });
+const later = normalizePhase({ id: "ph_fakephas03", title: "Fake care", week_start: 5, week_end: 6, description: "Watering and light for fake plants", planned: { study_sessions: 4, practice_sessions: 2, minutes: 240 } });
+const basicsReview = { ...reviewStep(basics, undefined, () => "st_fakerevw01"), done_on: "2026-12-12" };
+const richStep: Step = normalizeStep({
+  id: "st_fakestep03",
+  phase_id: families.id,
+  title: "Fake family trees",
+  kind: "study",
+  minutes: 30,
+  topic: "Other fake topic",
+  detail: "How fake families branch",
+  objectives: ["Draw a fake family tree"],
+  outline: [
+    { label: "What a fake family is", minutes: 10, kind: "concept" },
+    { label: "Sort six fake cards", minutes: 20, kind: "exercise" },
+  ],
+  resources: [{ title: "Fake botany primer", author: "Fake Author", url: "https://example.com/fake-primer", kind: "book" }],
+  output: "A fake tree on one page",
+  check_question: "Why is a fake fig not a fake fern?",
+  checklist: ["Read the fake primer", "Sort the fake cards"],
+  scheduled_date: "2026-12-21",
+});
+const familiesReview = { ...reviewStep(families, undefined, () => "st_fakerevw02"), scheduled_date: "2026-12-26" };
+const laterReview = { ...reviewStep(later, undefined, () => "st_fakerevw03"), scheduled_date: "2027-01-09" };
+const phased: Course = {
+  ...course,
+  phases: [
+    { ...basics, review_step_id: basicsReview.id },
+    { ...families, review_step_id: familiesReview.id },
+    { ...later, review_step_id: laterReview.id },
+  ],
+  steps: [{ ...doneStep, phase_id: basics.id }, basicsReview, richStep, familiesReview, laterReview],
+  horizon_weeks: 6,
+  target_end_date: "2027-01-11",
+  schedule: { study_days: ["Mon", "Wed"], practice_days: ["Sat"] },
+};
+
 const dream: Dream = {
   id: "dr_fakedream1",
   reflection_id: "rf_fakerefl01",
@@ -67,10 +105,62 @@ describe("renderStep", () => {
   it("shows the id, kind, minutes and whether it's done", () => {
     expect(renderStep(doneStep)).toBe("st_fakestep01: Fake reading (study, 20 min, Fake topic, done 2026-12-14).");
     expect(renderStep(nextStep)).toBe("st_fakestep02: Fake drill (practice, 15 min, upcoming). Fake detail.");
+    expect(renderStep({ ...nextStep, scheduled_date: "2026-12-16" })).toBe("st_fakestep02: Fake drill (practice, 15 min, scheduled Wed 2026-12-16). Fake detail.");
+  });
+});
+
+describe("renderStepDetail", () => {
+  it("lays out objectives, the timed outline, resources, output, check question and checklist", () => {
+    expect(renderStepDetail(richStep)).toBe(
+      [
+        "  Objectives: Draw a fake family tree.",
+        "  Outline: What a fake family is (concept, 10 min); Sort six fake cards (exercise, 20 min).",
+        "  Resources: Fake botany primer by Fake Author (book, https://example.com/fake-primer).",
+        "  Output: A fake tree on one page.",
+        "  Check question: Why is a fake fig not a fake fern?",
+        "  Checklist: Read the fake primer; Sort the fake cards.",
+      ].join("\n"),
+    );
+    expect(renderStepDetail(nextStep)).toBe("");
+  });
+
+  it("gives a review its quiz and pass rule", () => {
+    expect(renderStepDetail(familiesReview)).toContain("  Quiz: 5 questions on tp_faketopic2. Pass at 70% with every topic passing.");
+  });
+});
+
+describe("phaseLabel and renderPhaseLine", () => {
+  it("names a phase by its number, and says when the next one waits on its review", () => {
+    expect(phaseLabel(phased, families.id)).toBe("Phase 2, Fake families (ph_fakephas02)");
+    expect(renderPhaseLine(phased, phased.phases[1])).toBe("Phase 2 of 3: Fake families (ph_fakephas02), weeks 3 to 4, active. Phase 3 stays locked until this phase's review is logged.");
   });
 });
 
 describe("renderCourse", () => {
+  it("shows the timeline, every phase with its weeks, exit criteria, review and dated sessions in full", () => {
+    const text = renderCourse(phased);
+    for (const part of [
+      "## Timeline\nStarts Tue 2026-12-01, ends Mon 2027-01-11, 6 weeks. Study on Mon, Wed, practice on Sat.",
+      "### Phase 1: Fake basics (ph_fakephas01), weeks 1 to 2, passed.",
+      "Reviews so far: 2026-12-12 passed, 82%.",
+      "### Phase 2: Fake families (ph_fakephas02), weeks 3 to 4, active, you are here.",
+      "Purpose: Group fake plants by family.",
+      "Exit criteria: Names five fake families; Explains why two fake plants are related.",
+      "Topics: Other fake topic.",
+      "Milestone: Fake second milestone.",
+      "Review: st_fakerevw02, Sat 2026-12-26, 30 min, required.",
+      `- ${renderStep(richStep)}\n${renderStepDetail(richStep)}`,
+      "st_fakestep03: Fake family trees (study, 30 min, Other fake topic, scheduled Mon 2026-12-21). How fake families branch.",
+      "### Phase 3: Fake care (ph_fakephas03), weeks 5 to 6, not started. Locked until phase 2's review is logged.",
+      "Not written out yet: 4 study sessions and 2 practice sessions, 240 min in all.",
+      "Review: st_fakerevw03, Sat 2027-01-09, 30 min, required.",
+    ])
+      expect(text).toContain(part);
+    expect(text).not.toContain("## Steps");
+    expect(text.indexOf("### Phase 3")).toBeLessThan(text.indexOf("## Changes"));
+  });
+
+
   it("lists the ids, topic levels, milestones, done and upcoming steps and the page", () => {
     const text = renderCourse(course);
     for (const part of [

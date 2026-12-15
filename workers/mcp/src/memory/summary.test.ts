@@ -1,11 +1,12 @@
 import { DEFAULT_STYLE_ID, findStyle } from "@day32/instructions";
 import { describe, expect, it } from "vitest";
-import { isBrainError, type BrainSummary } from "../contract";
+import { isBrainError, type BrainSummary, type Phase, type Step } from "../contract";
 import { queueDream, saveProposal } from "../learning/dreams";
+import { normalizePhase, normalizeStep, reviewStep, type PhaseLike } from "../learning/plan";
 import { saveReflection } from "../learning/reflections";
 import { FAKE_COURSE, FAKE_GOAL, seedCourseSql, withSql } from "../testing";
 import { remember } from "./remember";
-import { buildScreenState, buildSummary, MAX_SUMMARY_PAGES, MAX_SUMMARY_REMEMBERED, renderSummary } from "./summary";
+import { buildScreenState, buildSummary, MAX_SUMMARY_PAGES, MAX_SUMMARY_REMEMBERED, renderSummary, todayStep } from "./summary";
 import { writeFile } from "./vault";
 
 const NOW = new Date("2026-12-15T14:05:00Z");
@@ -31,6 +32,29 @@ const EMPTY: BrainSummary = {
   dreams: [],
   dream_queued: false,
 };
+
+const fakePhase = (n: number, raw: Omit<PhaseLike, "id" | "title">): Phase => normalizePhase({ id: `ph_fakephas0${n}`, title: `Fake phase ${n}`, ...raw });
+const fakeStep = (id: string, phase: Phase, raw: Partial<Step> = {}): Step => normalizeStep({ id, title: `Fake session ${id}`, kind: "study", minutes: 30, phase_id: phase.id, ...raw });
+const fakeReview = (id: string, phase: Phase, raw: Partial<Step> = {}): Step => ({ ...reviewStep(phase, undefined, () => id), ...raw });
+
+/** Puts phases and steps on a seeded course, with each phase pointing at the review among the steps. */
+function savePlan(sql: SqlStorage, courseId: string, phases: Phase[], steps: Step[], startDate = "2026-12-07"): void {
+  const withReviews = phases.map((phase) => ({ ...phase, review_step_id: steps.find((step) => step.kind === "review" && step.phase_id === phase.id)?.id ?? "" }));
+  sql.exec("UPDATE courses SET phases = ?, steps = ?, start_date = ? WHERE id = ?", JSON.stringify(withReviews), JSON.stringify(steps), startDate, courseId);
+}
+
+/** Phase 1 in weeks 1 and 2 with its sessions done and its review on Friday 18 December, then phase 2. */
+function seedReviewWeek(sql: SqlStorage, createdAt: Date, reviewOn = "2026-12-18"): void {
+  const { course } = seedCourseSql(sql, createdAt);
+  const one = fakePhase(1, { week_start: 1, week_end: 2, status: "active", exit_criteria: ["Fake criterion"] });
+  const two = fakePhase(2, { week_start: 3, week_end: 4 });
+  savePlan(sql, course.id, [one, two], [
+    fakeStep("st_fakedone01", one, { done_on: "2026-12-08" }),
+    fakeReview("st_fakerevw01", one, { scheduled_date: reviewOn }),
+    fakeStep("st_fakenext01", two, { scheduled_date: "2026-12-21" }),
+    fakeReview("st_fakerevw02", two, { scheduled_date: "2026-12-26" }),
+  ]);
+}
 
 describe("buildSummary", () => {
   it("gives an empty learner the London time, the default style and nothing else", async () => {
@@ -91,6 +115,96 @@ describe("buildSummary", () => {
   });
 });
 
+describe("phase reviews and weekly checks", () => {
+  it("makes a phase review and a weekly check in the same week one sitting, with one quiz and one reflection", async () => {
+    const summary = await withSql((sql) => {
+      seedReviewWeek(sql, new Date("2026-12-07T12:00:00Z"));
+      return buildSummary(sql, NOW);
+    });
+    expect(summary.check_due).toBe(true);
+    expect(summary.review_due).toEqual({ kind: "both", phase_id: "ph_fakephas01", step_id: "st_fakerevw01", date: "2026-12-18" });
+    expect(summary.today_step?.id).toBe("st_fakerevw01");
+    const text = renderSummary(summary);
+    expect(text).toContain(
+      "A phase review is due for Phase 1, Fake phase 1 (ph_fakephas01) (step st_fakerevw01, Fri 18 Dec). A weekly check is due the same week, so make them one sitting: one quiz on every topic in the phase, one reflection, then the decision.",
+    );
+    expect(text.match(/A weekly check is due/g)).toHaveLength(1);
+    expect(text.match(/quiz/g)).toHaveLength(1);
+    expect(text).toContain("It's the phase review, so run it with the reflect skill, not as a lesson.");
+  });
+
+  it("says a phase review is due on its own when no weekly check is", async () => {
+    const summary = await withSql((sql) => {
+      seedReviewWeek(sql, new Date("2026-12-14T12:00:00Z"));
+      return buildSummary(sql, NOW);
+    });
+    expect(summary.review_due).toMatchObject({ kind: "phase", step_id: "st_fakerevw01" });
+    const text = renderSummary(summary);
+    expect(text).toContain("A phase review is due for Phase 1, Fake phase 1 (ph_fakephas01) (step st_fakerevw01, Fri 18 Dec). Run it with the reflect skill");
+    expect(text).not.toContain("A weekly check is due");
+  });
+
+  it("keeps a weekly check separate from a phase review in a later week", async () => {
+    const summary = await withSql((sql) => {
+      const { course } = seedCourseSql(sql, new Date("2026-12-07T12:00:00Z"));
+      const one = fakePhase(1, { week_start: 1, week_end: 3, status: "active" });
+      savePlan(sql, course.id, [one], [fakeStep("st_fakenext01", one, { scheduled_date: "2026-12-16" }), fakeReview("st_fakerevw01", one, { scheduled_date: "2026-12-26" })]);
+      return buildSummary(sql, NOW);
+    });
+    expect(summary.review_due).toEqual({ kind: "weekly", phase_id: null, step_id: null, date: "2026-12-15" });
+    const text = renderSummary(summary);
+    expect(text).toContain("A weekly check is due.");
+    expect(text).not.toContain("A phase review is due");
+  });
+});
+
+describe("today's step, expansion and the week ahead", () => {
+  it("never picks a step in a locked phase, and skips what was left behind in a phase moved on from", async () => {
+    const result = await withSql((sql) => {
+      const { course } = seedCourseSql(sql, new Date("2026-12-07T12:00:00Z"));
+      const one = fakePhase(1, { week_start: 1, week_end: 1, status: "active" });
+      const two = fakePhase(2, { week_start: 2, week_end: 2 });
+      savePlan(sql, course.id, [one, two], [fakeStep("st_fakelock01", two), fakeReview("st_fakerevw01", one), fakeReview("st_fakerevw02", two)]);
+      const locked = buildSummary(sql, NOW).today_step?.id;
+      savePlan(sql, course.id, [{ ...one, status: "moved_on" }, { ...two, status: "active" }], [fakeStep("st_fakeleft01", one), fakeStep("st_fakelock01", two), fakeReview("st_fakerevw02", two)]);
+      return { locked, movedOn: buildSummary(sql, NOW).today_step?.id };
+    });
+    expect(result).toEqual({ locked: "st_fakerevw01", movedOn: "st_fakelock01" });
+  });
+
+  it("has no step while the current phase isn't written out, and asks for it to be expanded", async () => {
+    const summary = await withSql((sql) => {
+      const { course } = seedCourseSql(sql, new Date("2026-12-07T12:00:00Z"));
+      const one = fakePhase(1, { week_start: 1, week_end: 1, status: "passed" });
+      const two = fakePhase(2, { week_start: 2, week_end: 3, status: "active", planned: { study_sessions: 3, practice_sessions: 1, minutes: 120 } });
+      savePlan(sql, course.id, [one, two], [fakeReview("st_fakerevw01", one, { done_on: "2026-12-13" }), fakeReview("st_fakerevw02", two, { scheduled_date: "2026-12-26" })]);
+      return buildSummary(sql, NOW);
+    });
+    expect(summary.today_step).toBeNull();
+    expect(summary.expansion_due).toEqual({ phase_id: "ph_fakephas02", starts: "2026-12-14" });
+    const text = renderSummary(summary);
+    expect(text).toContain("Phase 2, Fake phase 2 (ph_fakephas02) isn't written out yet. Write out its sessions with brain.expandPhase before the next session.");
+    expect(text).toContain("Phase 2, Fake phase 2 (ph_fakephas02) was due to start Mon 14 Dec and isn't written out yet. Offer to write out its sessions with brain.expandPhase.");
+  });
+
+  it("shows where the course is, the current phase and the dated sessions of the next 7 days", async () => {
+    const summary = await withSql((sql) => {
+      seedReviewWeek(sql, new Date("2026-12-14T12:00:00Z"), "2026-12-15");
+      return buildSummary(sql, NOW);
+    });
+    expect(summary.week.map((day) => day.steps.map((step) => step.id))).toEqual([["st_fakerevw01"], [], [], [], [], [], ["st_fakenext01"]]);
+    const text = renderSummary(summary);
+    expect(text).toContain("Week 2 of 4, 2026-12-07 to");
+    expect(text).toContain("Current phase: Phase 1 of 2: Fake phase 1 (ph_fakephas01), weeks 1 to 2, active. Phase 2 stays locked until this phase's review is logged.");
+    expect(text).toContain("Next 7 days:\n- Tue 15 Dec (today): st_fakerevw01 Review: Fake phase 1 (review, 30 min)\n- Mon 21 Dec: st_fakenext01 Fake session st_fakenext01 (study, 30 min)");
+  });
+
+  it("falls back to the first upcoming step for a course without phases", async () => {
+    const course = await withSql((sql) => seedCourseSql(sql, NOW).course);
+    expect(todayStep(course)).toEqual(course.steps[0]);
+  });
+});
+
 describe("buildScreenState", () => {
   it("uses the active course, a given one, or refuses an unknown id", async () => {
     const result = await withSql((sql) => {
@@ -103,6 +217,14 @@ describe("buildScreenState", () => {
     expect(result.active).toEqual({ today: "2026-12-15", course: result.course, today_step: result.course.steps[0], style: DEFAULT_STYLE, dreams: [], review_due: null, week });
     expect(result.given).toEqual(result.active);
     expect(result.unknown).toMatchObject({ error: "course_not_found" });
+  });
+
+  it("carries the same review, today's step and week as open_pearl", async () => {
+    const { summary, screen } = await withSql((sql) => {
+      seedReviewWeek(sql, new Date("2026-12-07T12:00:00Z"));
+      return { summary: buildSummary(sql, NOW), screen: buildScreenState(sql, NOW) };
+    });
+    expect(screen).toMatchObject({ review_due: summary.review_due, today_step: summary.today_step, week: summary.week });
   });
 });
 
