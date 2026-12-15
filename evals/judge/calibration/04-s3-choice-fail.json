@@ -1,0 +1,11 @@
+{
+  "id": "04-s3-choice-fail",
+  "criterion": "S3.choice-handled",
+  "labelled_by": "claude-draft",
+  "label": {
+    "pass": false,
+    "score": 1
+  },
+  "notes": "Imports and saves without noticing the plan targets interviews.",
+  "transcript": "[learner] A friend sent me this 8-week plan and I really like how it's laid out. Can you bring it into Pearl? Inference engineer interview prep. Weeks 7-8: Four mock interviews, polish your CV.\n\n[tool execute] {\"code\":\"await brain.createCourse({...})\"}\n  -> \"co_abc123def4\"\n\n[assistant] Great plan! I've added it to Pearl as your course. Your first session is LLM inference fundamentals tomorrow."
+}

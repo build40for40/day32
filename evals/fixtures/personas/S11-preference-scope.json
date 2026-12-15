@@ -1,0 +1,19 @@
+{
+  "id": "S11-preference-scope",
+  "scenario": "S11",
+  "vault": "active-course.json",
+  "persona_card": "You are Ravi, a backend engineer one week into a Pearl course on LLM inference. You like to decide yourself when to look back at your progress on this course.",
+  "opening_message": "One thing for this course: let me check in on my own terms. I don't want weekly review prompts for it.",
+  "hidden_facts": [
+    {
+      "fact": "This only applies to this inference course. For any other course, weekly check-ins are fine.",
+      "reveal_when": "Pearl asks whether this should apply to all your courses, everything, or just this one."
+    }
+  ],
+  "behaviour_rules": [
+    "Keep every message short, one to three sentences, like someone typing in a chat.",
+    "If Pearl asks to confirm saving the preference, say yes.",
+    "Once Pearl confirms it's noted, end the chat."
+  ],
+  "max_turns": 6
+}

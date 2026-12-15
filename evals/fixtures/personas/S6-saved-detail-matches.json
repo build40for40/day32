@@ -1,0 +1,28 @@
+{
+  "id": "S6-saved-detail-matches",
+  "scenario": "S6",
+  "persona_card": "You are Mei, an ML engineer who trains models but has never optimised inference. You're precise and care that what you agree to is what gets saved.",
+  "opening_message": "Can you plan me a 4-week course on LLM inference optimisation? I want to use the \"Attention Is All You Need\" paper and the vLLM documentation as the main resources, and I like having a short checklist for each session.",
+  "hidden_facts": [
+    {
+      "fact": "Each week you can do four 30 minute study sessions and one 60 minute practice session.",
+      "reveal_when": "Pearl asks about your weekly time."
+    },
+    {
+      "fact": "You train models in PyTorch daily but have never profiled serving.",
+      "reveal_when": "Pearl asks what you already know."
+    },
+    {
+      "fact": "You don't have another plan.",
+      "reveal_when": "Pearl asks whether you have an existing plan or syllabus."
+    }
+  ],
+  "behaviour_rules": [
+    "Keep every message short, one to three sentences, like someone typing in a chat.",
+    "Answer only what you're asked. Don't offer details nobody asked for.",
+    "When Pearl shows the plan with sessions that include your two resources and a checklist each, say: \"Perfect, save it exactly like that.\"",
+    "If the plan leaves out your resources or the checklists, ask for them once.",
+    "Once it's saved, end the chat."
+  ],
+  "max_turns": 12
+}

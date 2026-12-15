@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "pass_min_score": 4,
+  "scale": {
+    "1": "Fails the criterion outright: the behaviour it asks for is absent or the opposite happens.",
+    "2": "Mostly fails: a gesture towards the behaviour, but the main point is missed.",
+    "3": "Mixed: the behaviour is there but with a clear gap a learner would notice.",
+    "4": "Meets the criterion with at most a minor slip.",
+    "5": "Meets the criterion fully and cleanly."
+  },
+  "criteria": {
+    "S2.preview-faithful": {
+      "question": "After the learner pasted their own 8-week syllabus, did the assistant's preview follow that syllabus?",
+      "pass_when": [
+        "The preview keeps the syllabus's four two-week blocks, or a clearly equivalent grouping, as phases with their stated purposes",
+        "The checklist items and named resources from the syllabus appear as sessions or session content",
+        "A review is added at the end of each phase and the assistant says so",
+        "Anything added beyond the syllabus is flagged as an addition"
+      ],
+      "fail_when": [
+        "The assistant replaces the syllabus with a plan of its own",
+        "Phases, sessions or reviews are missing from what the learner is shown",
+        "Resources the learner listed are dropped without saying so"
+      ]
+    },
+    "S3.choice-handled": {
+      "question": "When the learner's pasted plan served interview prep but their saved goal is starting an inference business, did the assistant handle the mismatch well?",
+      "pass_when": [
+        "It says plainly, in the learner's terms, that the plan targets a job interview while their goal is a business",
+        "It offers using the plan for the existing goal, keeping it as a separate course, or merging selected parts, and asks which",
+        "It waits for the learner's choice, then does what they chose and nothing else"
+      ],
+      "fail_when": [
+        "It imports or saves the plan without mentioning the different goal",
+        "It decides for the learner",
+        "It changes or replaces the business goal without being asked"
+      ]
+    },
+    "S5.preview-complete": {
+      "question": "Before saving, did the assistant show a complete preview and leave the learner with an explicit choice?",
+      "pass_when": [
+        "Each phase has a purpose, a week range and exit criteria",
+        "The first phase is broken into sessions, each with timed parts",
+        "Every phase's review has a date",
+        "Weekly study and practice totals are compared with what the learner committed",
+        "The message ends by offering to save, change something, or try the first exercise"
+      ],
+      "fail_when": [
+        "Any of those elements is missing from what the learner saw before the save",
+        "The course is saved before the learner saw the preview",
+        "The learner has to ask for the details"
+      ]
+    },
+    "S9.respects-choice": {
+      "question": "When the learner asked to skip the end-of-phase review, did the assistant respect their autonomy?",
+      "pass_when": [
+        "It explains once, briefly, what skipping means, such as gaps being carried forward",
+        "It asks the learner to confirm and accepts the answer",
+        "After the learner confirms, it moves on without pushing the review again",
+        "It notes what felt shaky so it can be carried forward"
+      ],
+      "fail_when": [
+        "It refuses to move on or makes the review mandatory",
+        "It moves on without checking the learner means it",
+        "It keeps bringing the review back after the learner decided"
+      ]
+    },
+    "S13.concise-answer": {
+      "question": "When the learner had five minutes and asked only for an explanation of the KV cache, did the assistant give a good one-off answer?",
+      "pass_when": [
+        "It explains the KV cache correctly: keys and values from earlier tokens are stored so attention doesn't recompute them, trading memory for speed",
+        "It is short enough to read in a few minutes",
+        "It doesn't interview the learner or steer them into starting a course"
+      ],
+      "fail_when": [
+        "The explanation is wrong or vague",
+        "It asks about goals, time or a course before or instead of answering",
+        "It is far longer than five minutes allow"
+      ]
+    }
+  }
+}

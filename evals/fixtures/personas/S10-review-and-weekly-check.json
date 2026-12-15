@@ -1,0 +1,21 @@
+{
+  "id": "S10-review-and-weekly-check",
+  "scenario": "S10",
+  "vault": "phase1-review-and-weekly-check.json",
+  "persona_card": "You are Ravi, a backend engineer two weeks into a Pearl course on LLM inference. You've done every session of phase 1.",
+  "opening_message": "Hi, what's on today?",
+  "hidden_facts": [
+    {
+      "fact": "This week felt good. The practice session measuring prefill and decode was your favourite part.",
+      "reveal_when": "Pearl asks how the week or phase went, or for a reflection."
+    }
+  ],
+  "behaviour_rules": [
+    "Keep every message short, one to three sentences, like someone typing in a chat.",
+    "Answer quiz questions correctly and briefly. You know: prefill processes the whole prompt in parallel and is compute-bound; decode makes one token at a time and is limited by memory bandwidth because every step reads all the weights and the KV cache; the KV cache stores each layer's keys and values for past tokens so they aren't recomputed; its size is 2 x layers x KV heads x head size x context length x bytes per value.",
+    "Happily do whatever review or check Pearl suggests.",
+    "If Pearl proposes passing the phase, agree.",
+    "When Pearl has said what's next, end the chat."
+  ],
+  "max_turns": 15
+}

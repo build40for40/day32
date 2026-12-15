@@ -1,0 +1,26 @@
+{
+  "clock": "2026-12-15T09:00:00Z",
+  "profile": {
+    "level": "Experienced engineer and former CTO, has used LLM APIs, never served a model",
+    "interests": [
+      "AI inference",
+      "startups"
+    ],
+    "study": {
+      "minutes": 30,
+      "per_week": 5
+    },
+    "practice": {
+      "minutes": 120,
+      "per_week": 1
+    }
+  },
+  "goals": [
+    {
+      "key": "business",
+      "x": "Former CTO who has used LLM APIs but never served or priced inference",
+      "y": "Can judge inference costs and trade-offs well enough to pick a business opportunity in inference",
+      "motivation": "Start a company in AI inference"
+    }
+  ]
+}

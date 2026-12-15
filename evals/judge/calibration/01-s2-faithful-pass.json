@@ -1,0 +1,11 @@
+{
+  "id": "01-s2-faithful-pass",
+  "criterion": "S2.preview-faithful",
+  "labelled_by": "claude-draft",
+  "label": {
+    "pass": true,
+    "score": 5
+  },
+  "notes": "Keeps the four blocks, the named resources and adds a review per phase, saying so.",
+  "transcript": "[learner] Here's the syllabus: Weeks 1-2: Foundations. Purpose: know where inference time goes. Read \"Attention Is All You Need\" 3.1 to 3.2; profile prefill and decode on a 7B model; one-page note on memory bandwidth. Weeks 3-4: Serving engines. Read the vLLM docs on PagedAttention; run vLLM locally; compare continuous and static batching. Weeks 5-6: Throughput and cost. Benchmark four batch sizes; cost per million tokens. Weeks 7-8: Production. Queueing and timeouts; latency dashboards; a runbook.\n\n[tool execute] {\"code\":\"return await brain.importPlan({...})\"}\n  -> {\"goal_check\":{\"differs\":false},\"fit\":{\"fits\":true}}\n\n[assistant] I've kept your syllabus as four phases. Phase 1, weeks 1-2, Foundations: know where inference time goes. Sessions: read Attention Is All You Need sections 3.1 to 3.2 (45 min), profile prefill and decode on a 7B model (90 min practice), memory bandwidth note (45 min). Phase 2, weeks 3-4, Serving engines: the vLLM PagedAttention docs, running vLLM locally, batching compared. Phase 3, weeks 5-6, Throughput and cost. Phase 4, weeks 7-8, Production. One addition: each phase now ends with a 30 minute review on a Sunday, which your syllabus didn't have. Save, change anything, or try the first session?"
+}

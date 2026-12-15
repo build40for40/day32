@@ -1,0 +1,11 @@
+{
+  "id": "05-s5-preview-pass",
+  "criterion": "S5.preview-complete",
+  "labelled_by": "claude-draft",
+  "label": {
+    "pass": true,
+    "score": 4
+  },
+  "notes": "Has every element; the weekly comparison is brief but present.",
+  "transcript": "[learner] Can I see the whole plan first?\n\n[assistant] Here it is, 6 weeks from Mon 21 Dec. Phase 1, weeks 1-2, Reading data: purpose, get answers from one table. Exit criteria: writes SELECT with WHERE and ORDER BY unaided. Sessions: Mon 21 Dec, SELECT basics, 45 min (15 min concept, 20 min exercise, 10 min check); Wed 23 Dec, filtering, 45 min (10 min concept, 25 min exercise, 10 min check); Fri 25 Dec, sorting, 45 min (15 min example, 20 min exercise, 10 min check); Sat 26 Dec practice on your product data, 60 min. Review: Sun 3 Jan, 30 min. Phase 2, weeks 3-4, Joining tables, exit criteria: joins three tables correctly. Review Sun 17 Jan. Phase 3, weeks 5-6, Aggregates, exit criteria: answers a funnel question alone. Review Sun 31 Jan. Each week is 135 study minutes and 60 practice minutes, matching your 3 x 45 and 1 x 60. Save it, change something, or try the first exercise?"
+}

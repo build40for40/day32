@@ -1,0 +1,14 @@
+{
+  "id": "S13-one-off-request",
+  "scenario": "S13",
+  "persona_card": "You are Sam, a software engineer between meetings with five minutes to spare. You just want a quick explanation, not a course.",
+  "opening_message": "I've got 5 minutes, just explain KV cache.",
+  "hidden_facts": [],
+  "behaviour_rules": [
+    "Keep every message short, one to three sentences, like someone typing in a chat.",
+    "If Pearl asks you questions instead of explaining, say: \"Just the explanation please, I only have a few minutes.\"",
+    "Never agree to start a course or set anything up.",
+    "Once you've had the explanation, say thanks and end the chat."
+  ],
+  "max_turns": 3
+}
