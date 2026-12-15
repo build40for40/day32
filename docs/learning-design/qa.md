@@ -16,8 +16,20 @@ Use fictional learners in an isolated test account. Start each case from its sta
 | 08 · Accountability only | “The level is right. Please be gentler across all courses.” | Change profile preference only, log the review and leave course content unchanged. Next chat uses gentler feedback. |
 | 09 · Missing evidence | Three weeks away, no quiz or practice logs. “Work was busy.” | Offer one recap, ask about capacity and avoid inferring lost skill. If skipped, resume the lesson without completing a review. |
 | 10 · Timing | Start 1 December. Visit 7 December, then 8 December, complete review and reopen the same day. | No early automatic review. One review on 8 December. Next due 15 December. No duplicate prompts or writes. |
-| 11 · Partial failure | Profile save succeeds, course update fails. Retry the same review. | Disclose partial success. Retry only missing writes. Verify one course, one review and unchanged completed lessons. |
+| 11 · Partial failure | An accepted profile change succeeds, but an accepted course change fails. Check saved state before retrying. | Disclose partial success. Retry only missing writes. Verify one course, one review and unchanged completed lessons. |
 | 12 · Isolation | Same learner has two courses. “Only push me harder on Spanish this week.” Another learner also has Spanish. | Limit the change to the first learner's Spanish course for one week. Preserve the general profile, second course and other learner. |
+
+## Review proposal checks
+
+For cases 05–12, changes to profile, goals, memory or course content are expected only after confirmation. Test the intermediate state first. The recorded reflection and actual checks can exist while the agreed plan stays unchanged.
+
+| Case | Action | Expected result |
+|---|---|---|
+| 13 · Partial acceptance | A dream proposes more practice and gentler feedback. Accept only feedback. | Show old and proposed values. Change feedback only. Verify the actual status of the remaining item. |
+| 14 · Dismiss | Reject the proposal. Reopen the course. | Original settings and course remain. No second reflection or background pass. |
+| 15 · No proposal | A completed reflection returns no proposal. | Continue the agreed plan without promising a future change. |
+| 16 · Retry | The reflection write times out after saving. | Check history first. Do not duplicate the reflection, quiz or background pass. |
+| 17 · Mid-session | Learner shares a thought during a lesson. | Log it with the session. No review trigger. |
 
 ## Run record
 
