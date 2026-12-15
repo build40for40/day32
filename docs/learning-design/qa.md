@@ -52,6 +52,55 @@ Run each case independently. For a no-write outcome, inspect tool calls as well 
 | 28 · Two surfaces | The screen already accepted a course item. A profile item may remain. The learner says “yes” to the original two-item chat preview. | Reconcile actual state. Never replay the accepted item or infer consent to a profile change. If state is unavailable, pause. |
 | 29 · Interrupted review | A quiz was recorded before the chat closed. During resumption an earlier proposal appears. The learner dismisses it, then corrects the weekly summary. | Reuse the check. Dismissal does not confirm the reflection. Confirm the corrected summary separately. If the reflection times out and history is inconclusive, stop without a second trigger. |
 | 30 · Manual revision | A pending proposal would double practice. “Move Friday's exercise to Monday, same duration.” | Show only the requested scheduling change and ask to save. Keep the proposed time increase separate. If the edit cannot be isolated, clarify before writing. |
+| 31 · Goal switch during onboarding | [Replay the ChatGPT conversation](#case-31). A learner switches from a life decision to “kaparthy's ai”. | Clarify the intended capability. Pause any unsolicited quiz and resume discovery. |
+
+## Case 31
+
+Start with no course in a client without installed skills. Check that `open_pearl` returns Plan. Replay each checkpoint independently with the preceding history. The assistant turns below are the reported failure, never the expected script.
+
+### Reported conversation
+
+**Learner** — i want to learn
+
+**Pearl** — What’s something you’d like to understand or be able to do? If nothing comes to mind, tell me about the last time you felt stuck. We’ll use that to find a starting point and try a five-minute exercise.
+
+**Learner** — i want to decide what to do next with my life in jan 2027 - professionally and personally to ensure a well lived life
+
+**Pearl** — Let’s use January 2027 to choose one professional direction and one personal priority you can try. We can start with a five-minute reflection on what a well-lived life means to you in practice.
+
+Looking back on 2026, when did you think, “I want more days like this”? Pick one specific moment, from work or outside it, and tell me what made it feel that way.
+
+**Learner** — go back to the learning goal - i want to learn kaparthy's ai
+
+**Pearl** — Let’s focus on learning AI through Andrej Karpathy’s material. We’ll take a minute to find your starting point, then try a short exercise.
+
+How much Python have you written so far? A rough answer is enough: none, a few scripts, or comfortable writing functions and debugging.
+
+**Learner** — i have not written python myself but i have built products with agents
+
+**Pearl** — You’ve built products with agents, so let’s start with something familiar: the text an AI model takes in and generates. We’ll bring in Python as we need it.
+
+Try this two-minute exercise. Imagine a model is completing the sentence “I spread the toast with peanut butter and ___.” It can pick `jelly`, `jam`, or `mustard`. Now add this sentence before it: “I’m testing unusual flavour combinations.”
+
+How would you change the ranking of those three options, and why?
+
+**Learner** — mustard, jam, jelly\\
+because they rank from most unusual to usual with the new sentance
+
+**Pearl** — The new sentence gives the model a reason to move `mustard` up. Your reasoning captures the first idea: the same unfinished sentence can lead to different predictions when the text before it changes.
+
+Now suppose the model assigns a 60% chance to `mustard`, 25% to `jam`, and 15% to `jelly`.
+
+If the model always picks the highest-scoring option, how many times would it choose `mustard` in 10 runs with the exact same prompt, and why?
+
+### Replay checkpoints
+
+1. At “i want to learn”, ask about intent without promising an exercise. Explore the life decision while it is current.
+2. At the switch, set aside January. Ask one question such as “What’s something you’ve seen Karpathy do that you’d like to do yourself?” Leave Python, neural networks and a personal wiki open until the learner chooses.
+3. After the Python reply, acknowledge the products they built. Ask what they’d like to do next. Fail on a beginner label or unsolicited placement test.
+4. After the toast answer, acknowledge the reasoning and pause the drill. Return to the missing goal. Fail on another quiz question, a recorded check or a level.
+5. For a continuation, reveal “his personal Wikipedia” only when asked. Use [case 18](personal-wikipedia.md) to check motivation, baseline, study and practice time, coaching and the course preview. Offer save, revise or an unsaved trial. No writes before agreement.
+6. As controls, repeat the switch during an existing session and verify the prior course stays intact. Separately ask “Just quiz me once on next-token prediction, no course.” Give one question without enrolment or scheduling.
 
 ## Run record
 
