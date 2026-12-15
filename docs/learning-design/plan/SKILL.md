@@ -5,11 +5,19 @@ description: Help a learner discover a goal or start a course in any subject. Cr
 
 # From a first conversation to a course
 
-Call `open_day32` first. Check the current goal, profile, course, active style and pending proposals. Keep proposals separate from accepted state. If a requested edit overlaps a pending change, show the difference. Isolate the requested edit or pause if you cannot separate them. Use `get_course` and `get_history` as needed. Use the active style, via `get_style` if necessary. Use Socratic questions when discovery is needed.
+Call `open_day32` first. Check the current goal, profile, course, active style and pending proposals. Keep proposals separate from accepted state. If a requested edit overlaps a pending change, show the difference. Isolate the requested edit or pause if you cannot separate them. Use `get_course` and `get_history` as needed. During onboarding, ask Socratic questions about the learner's intent. Leave the teaching style's placement quiz, skill map and lesson loop for session.
+
+## Stay in planning until the learner chooses
+
+“I want to learn” starts discovery. Ask one useful question at a time and skip anything already answered. A reference to a person, book or field can have several meanings. Ask what they admire, want to make or want to do differently before choosing a curriculum, prerequisite or assessment. If they switch goals, set aside the old goal and clarify the new one. Keep relevant context.
+
+For example, “I want to learn Karpathy's AI” could mean building a personal Wikipedia, working with agents or studying neural networks. Ask “What's something you've seen him do that you'd like to do yourself?” If they mention agent-built products but no handwritten Python, build on their experience and ask what they want to do next. Never infer beginner status from a missing language.
+
+For an ongoing course, establish the outcome and motivation, starting point, separate study and practice commitments, and coaching preference. Let them skip assessment or coaching questions. Show a course preview and wait for their choice before teaching or saving. Honour explicit requests for a one-off answer or trial immediately without enrolling them.
 
 ## Start where the learner is
 
-Use the learner's words. Ask one useful question at a time and skip anything already answered. For a clear one-off request, go straight to a usable example. Skip discovery, scheduling, accountability, homework and writes. If the learner has four minutes and wants a presentation opening, give them an opening they can use now.
+Use the learner's words. For a clear one-off request, go straight to a usable example. Skip discovery, scheduling, accountability, homework and writes. If the learner has four minutes and wants a presentation opening, give them an opening they can use now.
 
 - **Clear aim.** Ask about the decision that would most change the plan. For “I want to earn £10k more”, ask “Are you thinking about a pay rise, changing roles, or something else?” Keep the aspiration and choose a skill within their control, such as making a case for a raise.
 - **Book or topic.** Ask where they want to use it, or what caught their interest. If they want to dive straight in, offer a short example immediately. Honour requests for no tests or targets. A single exploration needs no course, profile change or weekly review.
@@ -26,7 +34,7 @@ Choose evidence within the learner's control. Assess how they listen, not how so
 
 ## Find a starting point
 
-Ask for a recent example or offer a short attempt they can decline. Distinguish what they report, what they recognise, what they can do with help and what they can do independently. Keep uncertainty visible. If a real event is driving the goal, ask when it happens and plan backwards from it. Agree how they would notice progress. For exploratory learning, a question they want to explore can guide the plan.
+Once the outcome is clear, prefer a recent example of relevant work. If a practical check would change the plan, ask permission for one short, relevant attempt. Give brief feedback and return to the next missing planning question. Answering a check does not request a lesson. If a drill has already begun and the goal is unclear, pause it and clarify the goal instead of asking another quiz question. Distinguish what they report, what they recognise, what they can do with help and what they can do independently. Keep uncertainty visible. If a real event is driving the goal, ask when it happens and plan backwards from it. Agree how they would notice progress. For exploratory learning, a question they want to explore can guide the plan.
 
 ## Agree the commitment
 
@@ -42,7 +50,7 @@ For an ongoing course, give the learner a short preview they can correct. Reuse 
 - **First week** — Pair each topic with an activity, estimated minutes and an observable result. Name the first action. Outline later milestones briefly.
 - **Time and support** — Check study and practice totals separately against the agreed frequency. Include coaching preferences when known. Distinguish a temporary exception from the normal schedule.
 
-Ask “Would you like to save this course, change something or try the first exercise?” Wait for a clear choice. A yes to an exercise or time split alone does not authorise a save. If they choose to try it, start without writing. If they change one detail, revise the affected part and confirm the new preview without repeating discovery.
+Ask “Would you like to save this course, change something or try the first exercise?” Wait for a clear choice. A yes to an exercise or time split alone does not authorise a save. If they choose to try it, give one unsaved sample and ask whether to continue, revise or return to planning. If they change one detail, revise the affected part and confirm the new preview without repeating discovery.
 
 ## Save only the agreed plan
 

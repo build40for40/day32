@@ -179,6 +179,17 @@ describe("skillRoute", () => {
 });
 
 describe("openPearlText", () => {
+  it("puts discovery before teaching for a new learner and keeps goal switches visible in a session (case 31)", () => {
+    const route = skillRoute({ course: false, check_due: false, pending_dreams: 0 });
+    const first = openPearlText("No course yet.", route);
+    expect(SERVER_INSTRUCTIONS).toContain("use Plan first");
+    expect(first).toContain("Stay in planning until the learner chooses");
+    expect(first).toContain("return to the next missing planning question");
+    expect(first).not.toContain(SESSION_SKILL.body.trimEnd());
+    const session = openPearlText("Existing course.", "session");
+    expect(session.split(SESSION_SKILL.body.trimEnd())[0]).toContain("A new or changed goal starts Plan even mid-session");
+  });
+
   it("returns the guide, the routed skill's body, then the summary", () => {
     const text = openPearlText("No course yet.", "session");
     expect(text.startsWith(`${OPEN_GUIDE}\n\n${SESSION_SKILL.body.trimEnd()}\n\n`)).toBe(true);
