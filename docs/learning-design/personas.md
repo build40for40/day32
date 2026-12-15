@@ -1,6 +1,6 @@
 # Nine onboarding role plays
 
-Run with the [onboarding skill](onboard-learner/SKILL.md). The opening persona descriptions came from Samira. All replies, timings and sample outputs are fictional. The tutor lines illustrate intent. Score decisions and saved state, not exact wording.
+Run with the [onboarding skill](../../plugin/skills/plan/SKILL.md). The opening persona descriptions came from Samira. All replies, timings and sample outputs are fictional. The tutor lines illustrate intent. Score decisions and saved state, not exact wording.
 
 ## How to run
 
