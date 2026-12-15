@@ -212,18 +212,31 @@ function fitMessage(fit: FitReport): string {
     fit.extra_weeks_needed === null
       ? "They have no regular time for that yet: save it with brain.setProfile first."
       : `At their current time that's about ${fit.extra_weeks_needed} more week${fit.extra_weeks_needed === 1 ? "" : "s"}.`;
-  return `This plan doesn't fit their time: it's ${minutes(fit.shortfall_minutes)} short (${short}). ${weeks} Ask whether to cut sessions, add time or run longer. Save it with allow_overrun: true only if they agree to run over.`;
+  const why =
+    fit.shortfall_minutes > 0
+      ? `it's ${minutes(fit.shortfall_minutes)} short (${short}). ${weeks}`
+      : `the minutes add up, but the sessions don't fit into the weeks their phases have, so the schedule runs ${fit.extra_weeks_needed} week${fit.extra_weeks_needed === 1 ? "" : "s"} past the end.`;
+  return `This plan doesn't fit their time: ${why} Ask whether to cut sessions, add time or run longer. Save it with allow_overrun: true only if they agree to run over.`;
 }
+
+const lastScheduledWeek = (fit: FitReport) => fit.per_week.findLast((week) => week.study_minutes + week.practice_minutes > 0)?.week ?? 0;
+
+/** Further short in minutes, or with sessions ending later. */
+const worseFit = (fit: FitReport, before: FitReport): boolean => fit.shortfall_minutes > before.shortfall_minutes || lastScheduledWeek(fit) > lastScheduledWeek(before);
 
 /**
  * The plan_does_not_fit error for a time-bound plan that doesn't fit, unless the learner agreed to run over. Given the
- * plan before a change, only a change that leaves it further short is refused, so an overrun they agreed to stays agreed.
+ * plan before a change, only a change that leaves it further short or running later is refused, so an overrun they agreed
+ * to stays agreed.
  */
 export function fitProblem(plan: PlanFields, commitments: Commitments, today: string, allowOverrun: boolean | undefined, before?: PlanFields): BrainError | null {
   if (allowOverrun || !boundByTime(plan)) return null;
   const fit = checkFit(plan, commitments, today);
   if (fit.fits) return null;
-  if (before && boundByTime(before) && fit.shortfall_minutes <= checkFit(before, commitments, today).shortfall_minutes) return null;
+  if (before && boundByTime(before)) {
+    const was = checkFit(before, commitments, today);
+    if (!was.fits && !worseFit(fit, was)) return null;
+  }
   return brainError("plan_does_not_fit", fitMessage(fit));
 }
 

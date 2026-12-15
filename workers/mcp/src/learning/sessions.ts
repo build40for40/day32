@@ -3,7 +3,7 @@ import { newId } from "../ids";
 import { londonDate } from "../time";
 import { activeCourse, getCourse, rescheduleCourse, saveSteps } from "./courses";
 import { fromJson, rangeQuery, toJson, type Row } from "./json";
-import { phaseLocked } from "./plan";
+import { markDone, phaseLocked } from "./plan";
 
 export interface HistoryRange {
   from: string;
@@ -68,7 +68,7 @@ export function logSession(sql: SqlStorage, input: LogSessionInput, now: Date): 
   };
   insertSession(sql, session);
   if (course && step && !step.done_on) {
-    const steps = course.steps.map((s) => (s.id === step.id ? { ...s, done_on: date } : s));
+    const steps = course.steps.map((s) => (s.id === step.id ? markDone(s, date) : s));
     saveSteps(sql, course.id, [...steps.filter((s) => s.done_on !== null), ...steps.filter((s) => s.done_on === null)], now);
     rescheduleCourse(sql, getCourse(sql, course.id)!, now);
   }

@@ -740,8 +740,10 @@ export interface FitReport {
   study: FitSide;
   practice: FitSide;
   shortfall_minutes: number;
-  /** Null when a kind falls short and has no weekly time at all. */
+  /** Weeks of the learner's time the shortfall needs, null when that kind has no weekly time. With no shortfall, the weeks the sessions run past the end. */
   extra_weeks_needed: number | null;
+  /** Weeks up to the end that hold more minutes of a kind than the learner committed that week. They don't make a plan unfit. */
+  overloaded_weeks: number[];
   per_week: FitWeek[];
 }
 export interface PreviewResult {

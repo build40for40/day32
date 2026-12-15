@@ -82,9 +82,25 @@ describe("logSession in a phased course", () => {
     expect(result.locked).toMatchObject({ error: "phase_locked" });
     expect(result.logged).toMatchObject({ step_id: result.course.steps[1].id });
     expect(result.after.steps.map((s) => [s.title, s.done_on, s.scheduled_date]).slice(0, 3)).toEqual([
-      ["Sort fake leaves by shape", "2026-12-14", "2026-12-15"],
+      ["Sort fake leaves by shape", "2026-12-14", "2026-12-14"],
       ["Read about fake leaf shapes", null, "2026-12-15"],
       ["Review: Fake leaves", null, "2026-12-16"],
     ]);
+  });
+
+  it("dates a done step the day it was done, ahead of its plan or behind it, and keeps that date through later reschedules", async () => {
+    const result = await withSql((sql) => {
+      const { course } = seedPhasedCourseSql(sql, MONDAY);
+      const [first, second] = course.steps;
+      const base = { kind: "study" as const, minutes: 30, summary: "Fake summary" };
+      logSession(sql, { ...base, step_id: second.id }, MONDAY);
+      logSession(sql, { ...base, step_id: first.id, date: "2026-12-16" }, new Date("2026-12-17T09:00:00Z"));
+      return { course, after: getCourse(sql, course.id)! };
+    });
+    const [first, second] = result.course.steps;
+    expect([first.scheduled_date, second.scheduled_date]).toEqual(["2026-12-14", "2026-12-15"]);
+    const dated = (id: string) => result.after.steps.find((s) => s.id === id)!;
+    expect([dated(second.id).done_on, dated(second.id).scheduled_date]).toEqual(["2026-12-14", "2026-12-14"]);
+    expect([dated(first.id).done_on, dated(first.id).scheduled_date]).toEqual(["2026-12-16", "2026-12-16"]);
   });
 });

@@ -220,6 +220,18 @@ describe("scheduleCourse", () => {
     expect(upcoming(overran)[0].scheduled_date).toBe("2027-01-04");
   });
 
+  it("leaves a closed phase's undone steps in the course undated, so they push nothing back and need no time", () => {
+    const first = phase(1, 1, { status: "moved_on" });
+    const second = phase(2, 2, { status: "active" });
+    const left = Array.from({ length: 5 }, () => step(first.id, "study", 30, { scheduled_date: "2026-12-22" }));
+    const steps = [step(first.id, "review", 30, { done_on: "2026-12-27" }), ...left, ...week(second.id, 4)];
+    const course = prepared(plan([first, second], steps, { horizon_weeks: 2 }), FIVE_BY_30_ONE_BY_120, "2026-12-28");
+    expect(upcoming(course).filter((s) => s.phase_id === first.id)).toEqual(left.map((s) => ({ ...s, scheduled_date: null })));
+    expect(course.phases.map((p) => [p.week_start, p.week_end])).toEqual([[1, 1], [2, 2]]);
+    expect(upcoming(course).find((s) => s.phase_id === second.id)!.scheduled_date).toBe("2026-12-28");
+    expect(checkFit(course, FIVE_BY_30_ONE_BY_120, "2026-12-28")).toMatchObject({ fits: true, study: { needed: 150, available: 150 } });
+  });
+
   it("spreads sittings across the week without a schedule", () => {
     const only = phase(1, 2, { status: "active" });
     const course = prepared(plan([only], [step(only.id, "study", 30), step(only.id, "study", 30), step(only.id, "study", 30), step(only.id, "practice", 60)], { schedule: null }), {
@@ -257,6 +269,24 @@ describe("checkFit", () => {
     expect(upcoming(course)).toHaveLength(9);
     expect(upcoming(course).every((s) => s.scheduled_date)).toBe(true);
     expect(course.phases[0].week_end).toBe(3);
+  });
+
+  it("doesn't fit when the minutes add up but the phases' weeks can't hold the sessions, so the schedule runs past the end", () => {
+    const twoHours: Commitments = { study: { minutes: 60, per_week: 2 }, practice: null };
+    const first = phase(1, 1, { status: "active" });
+    const second = phase(2, 2);
+    const steps = [first, second].flatMap((p) => [step(p.id, "study", 45), step(p.id, "study", 45)]);
+    const course = prepared(plan([first, second], steps, { horizon_weeks: 2, schedule: { study_days: ["Mon", "Thu"], practice_days: [] } }), twoHours);
+    const fit = checkFit(course, twoHours, TODAY);
+    expect(fit).toMatchObject({ fits: false, study: { needed: 240, available: 240 }, shortfall_minutes: 0, extra_weeks_needed: 2 });
+    expect(fit.per_week.at(-1)!.week).toBe(4);
+  });
+
+  it("names the weeks that hold more than the learner committed, without making the plan unfit", () => {
+    const only = phase(1, 2, { status: "active" });
+    const course = prepared(plan([only], [...Array.from({ length: 4 }, () => step(only.id, "study", 30)), step(only.id, "study", 90)], { horizon_weeks: 2 }));
+    expect(checkFit(course, FIVE_BY_30_ONE_BY_120, TODAY)).toMatchObject({ fits: true, overloaded_weeks: [1] });
+    expect(checkFit(course, FIVE_BY_30_ONE_BY_120, TODAY).per_week[0].study_minutes).toBe(240);
   });
 
   it("can't say how many weeks are needed for a kind with no time at all", () => {
