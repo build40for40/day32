@@ -1,4 +1,4 @@
-# Patina (Day 32)
+# Pearl (Day 32)
 
 Day 32 of 40 for 40, built live on Twitch on Tuesday 15 December 2026. The problem is "Unclear problem submission", from Shahnawaz. Work is tracked on the Superthread `day32` board.
 
@@ -99,7 +99,7 @@ These describe responsibilities. The tool names and memory tables are now under 
 
 ## Decided
 
-- **Name (15 December 2026):** Patina, the glow things get from being used every day: small, steady practice, at your own pace. The repo, Workers, URLs, package names and tool names still say `day32` until they're renamed together.
+- **Name (15 December 2026):** Pearl. It starts with something that bothers you and, layer by layer, becomes something worth keeping. How to write and use it is under `name` in `brand/brand.json`. The repo, Workers, URLs, package names and tool names still say `day32` until they're renamed together.
 
 - **Scope:** General-purpose learning across personal, professional and other interests. Earning £10k more is one example.
 
