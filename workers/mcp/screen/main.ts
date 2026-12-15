@@ -234,7 +234,7 @@ function renderLesson(course: Course, page: Lesson): string {
     <p class="label" id="hint">These notes save to your notebook and are shared with Pearl. Leave out sensitive details.</p>
     <textarea id="notes" rows="6" maxlength="12000" aria-describedby="hint" placeholder="What did you try? What would you change?"></textarea>
     <p role="status" class="label" id="save"></p><div id="resolve"></div>
-    <div class="row">${page.finished_at ? (step ? `<button class="quiet" data-act="start" data-id="${h(step.id)}">Start another lesson</button>` : "") : actions}</div>`;
+    <div class="row">${page.finished_at ? (step ? `<button class="primary" data-act="start" data-id="${h(step.id)}">Start another lesson</button>` : "") : actions}</div>`;
 }
 
 function updateSave(): void {
