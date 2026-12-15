@@ -1,6 +1,6 @@
 # Day 32 learning design handoffs
 
-Samira owns the learner conversations, decisions and acceptance examples under [C-593](https://app.superthread.com/40for40/card-593-write-the-learner-onboarding-and-course-update-prompts). The product supports any subject. These files are source drafts for the team that builds the instructions package. They do not register tools, schedule jobs or change production behaviour.
+Samira owns the learner conversations, decisions and acceptance examples under [C-593](https://app.superthread.com/40for40/card-593-write-the-learner-onboarding-and-course-update-prompts). The product supports any subject. The plan and reflect skills live under plugin/skills. Use those files for onboarding and weekly review until the instructions package owns generation. They do not register tools, schedule jobs or change production behaviour.
 
 ## Units of work
 
@@ -8,10 +8,10 @@ Each bar counts four milestones in order — scope agreed, draft available, inte
 
 | Unit and suggested sub-agent | Output | Progress |
 |---|---|---|
-| 1. Learner discovery | [Onboarding](onboard-learner/SKILL.md) through commitment, baseline and coaching preference | ██░░ 2/4 |
-| 2. First course design | [Onboarding](onboard-learner/SKILL.md) from first week through handoff, with time estimates and a success criterion | ██░░ 2/4 |
-| 3. Weekly conversation | [Weekly review](weekly-learning-review/SKILL.md) through the learner's experience, difficulty and accountability feedback | ██░░ 2/4 |
-| 4. Adaptation decisions | [Weekly review](weekly-learning-review/SKILL.md) from decision through confirmed profile changes, course changes and learner recap | ██░░ 2/4 |
+| 1. Learner discovery | [Onboarding](../../plugin/skills/plan/SKILL.md) through commitment, baseline and coaching preference | ██░░ 2/4 |
+| 2. First course design | [Onboarding](../../plugin/skills/plan/SKILL.md) from first week through handoff, with time estimates and a success criterion | ██░░ 2/4 |
+| 3. Weekly conversation | [Weekly review](../../plugin/skills/reflect/SKILL.md) through the learner's experience, difficulty and accountability feedback | ██░░ 2/4 |
+| 4. Adaptation decisions | [Weekly review](../../plugin/skills/reflect/SKILL.md) from decision through confirmed profile changes, course changes and learner recap | ██░░ 2/4 |
 | 5. Independent QA | [Cases and expected outcomes](qa.md) plus a run record when integrated | ██░░ 2/4 |
 
 Run one onboarding writer for 1–2 and one review writer for 3–4 in parallel. The QA agent owns only qa.md. Samira resolves ambiguous behaviour and approves wording. The repo monitor flags drift and has no write responsibilities.
@@ -22,7 +22,7 @@ These are semantic requirements. Engineering owns field names, validation and im
 
 | Owner | What learning design needs | What learning design supplies |
 |---|---|---|
-| 2 · Platform and skill assembly | Authenticated learner context, route to the right skill and a check for reviews due at session start | Two skill drafts and activation rules. Agree the canonical instructions path before packaging. |
+| 2 · Platform and skill assembly | Authenticated learner context, route to the right skill and a check for reviews due at session start | Two skill drafts and activation rules. Load plan for onboarding and reflect for weekly course review. Keep a single source for each when adding generation. |
 | 3 · Memory | Read current profile, courses, topic evidence, review history and recent activity. Support scoped changes and safe retries. | Confirmed ongoing preferences, time budgets, topic evidence and a dated review log. Temporary exceptions stay on the course. |
 | 4 · Course engine | Create a course once, retrieve by learner and course, update future work without losing completed work | Goal, baseline, ordered topics, time estimates, milestone and first action. Updates include affected work, reason and next action. No write for an unchanged plan. |
 | 5 · Teaching and assessment | Dated lesson attempts, hints, test results, real-world practice and reflections, including missing evidence | Next skill, exercise, teaching adjustment and observable success criterion |
