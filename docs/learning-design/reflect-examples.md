@@ -16,7 +16,7 @@ These are simulated conversations and expected decisions. They use one fictional
 
 **Learner** — “Flag the conflict and ask the owner to confirm. I wouldn't choose a date.”
 
-**Tutor** — “You caught the discrepancy. We could replace the recap with a report containing conflicting sources, staying within the hour. Shall I record that suggestion?”
+**Tutor** — “You completed two accurate reports and spotted the conflicting dates. You want a harder exercise within the same hour. I suggest replacing the recap with a conflicting-source report. Is that an accurate summary of your week?”
 
 **Learner** — “Yes.”
 
@@ -28,7 +28,7 @@ These are simulated conversations and expected decisions. They use one fictional
 
 ## 20 · Working hard and struggling
 
-**Evidence** — 30/30 completed. Two quizzes scored 4/10 with repeated unsupported claims.
+**Evidence** — 30/30 completed. Two report-writing quizzes scored 4/10. Both reports included unsupported details. One claimed a 12% increase when the notes said only that sales rose.
 
 **Tutor** — “You put in the full hour. In both reports, you included details I couldn't trace. What made the 12% increase look verified?”
 
@@ -38,7 +38,7 @@ These are simulated conversations and expected decisions. They use one fictional
 
 **Learner** — “Only that they rose. I don't know by how much.”
 
-**Tutor** — “That distinction is the skill to practise. Could we record a suggestion to underline the source for each number before drafting?”
+**Tutor** — “You did the full hour and spotted the unsupported number with a prompt. I suggest tracing each figure to its source before drafting. Is that an accurate summary of your week?”
 
 **Learner** — “Yes.”
 
