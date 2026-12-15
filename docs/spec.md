@@ -1,15 +1,17 @@
-# Day 32 spec: the scaffold
+# Pearl spec
 
-The contract the scaffold is built against: exact routes, tables, tools and signatures. Every tool, `brain.*` method and table here is a placeholder that drives the plumbing ported from Day 24, not a product decision. `docs/plan.md` says what was ported and what's still open. Where this page and the code disagree, fix one of them in the same change.
+The contract Pearl (Day 32) is built against: exact routes, tables, tools and signatures, for the design locked in `docs/plan.md` ("Decided design"). `docs/plan.md` also says what was ported from Day 24 and what's still open. Where this page and the code disagree, fix one of them in the same change.
 
 ## 1. Hosts and routes
 
 ```
-ChatGPT / Claude ─ OAuth token (OAUTH_KV) ─▶ https://day32.build40for40.com/mcp ─▶ mcp/server.ts ─┐
+ChatGPT / Claude ─ OAuth token (OAUTH_KV) ─▶ https://pearl.build40for40.com/mcp ─▶ mcp/server.ts ─┐
 web or phone ─ WorkOS access token ─▶ build40for40.com/day32/api/me ─▶ index.ts ──────────────────┤ LEARNER_BRAIN.idFromName(sub)
                                                                                                     ▼
                                          LearnerBrain (brain.ts): thin RPC methods, one SQLite per person
-                                           └─ memory/  vault, versions, wikilinks, MEMORY.md, recall and its index, the summary
+                                           ├─ learning/  profile, goals, courses, topics, sessions, checks, reflections, dreams
+                                           ├─ memory/    vault, versions, wikilinks, MEMORY.md, recall and its index, the summary
+                                           └─ alarm ─▶ dream.ts ─▶ Anthropic (DREAM_MODEL), proposals only
 ```
 
 | Thing | Value |
@@ -17,12 +19,13 @@ web or phone ─ WorkOS access token ─▶ build40for40.com/day32/api/me ─▶
 | Folder, package | `workers/mcp`, `@day32/mcp`, entry `src/index.ts` |
 | Worker name | `day32-mcp` |
 | Durable Object | class `LearnerBrain`, binding `LEARNER_BRAIN`, migration tag `v1` with `new_sqlite_classes: ["LearnerBrain"]`, named by WorkOS user id (`sub`) |
-| KV | binding `OAUTH_KV` (OAuth clients, grants and tokens), no namespace id yet |
+| KV | binding `OAUTH_KV` (OAuth clients, grants and tokens), namespace `day32-oauth` |
 | Worker loader | binding `LOADER`, the Dynamic Workers that run `execute` scripts |
 | Assets | binding `ASSETS`, the install page in `landing/`, with `run_worker_first` |
-| Vars | `WORKOS_CLIENT_ID=client_01M6E5ZDQ9XBYYE28XYN7H3XTJ` (the shared AuthKit client), `MCP_RESOURCE=https://day32.build40for40.com/mcp` (a placeholder until the app is named) |
-| Secrets | `WORKOS_API_KEY`, and `ANTHROPIC_API_KEY` (optional, unused so far). Both typed in `src/env.d.ts` and read as possibly unset |
-| Routes | `build40for40.com/day32/api` and `build40for40.com/day32/api/*`. No custom domain yet |
+| Vars | `WORKOS_CLIENT_ID=client_01M6E5ZDQ9XBYYE28XYN7H3XTJ` (the shared AuthKit client), `MCP_RESOURCE=https://pearl.build40for40.com/mcp`, `DREAM_MODEL=claude-opus-5-5` |
+| Secrets | `WORKOS_API_KEY`, and `ANTHROPIC_API_KEY` (optional, the dream pass). Both typed in `src/env.d.ts` and read as possibly unset |
+| Routes | The custom domain `pearl.build40for40.com`, then `build40for40.com/day32/api`, `build40for40.com/day32/api/*`, `build40for40.com/pearl` and `build40for40.com/pearl/*` on the `build40for40.com` zone |
+| Names | Connector, display and MCP `serverInfo.name` `Pearl`. The Worker name `day32-mcp`, the log event `day32_tool` and the REST realm `day32` stay |
 
 ### The MCP host
 
@@ -36,7 +39,7 @@ Everything on `MCP_RESOURCE`'s origin. `routeHost` in `src/hosts.ts` runs first,
 | `/authorize` | `GET` | The consent page for the MCP client asking |
 | `/authorize` | `POST` | Approve sends `302` to WorkOS AuthKit, deny sends `302` back to the client with an error. Other methods `405` with `Allow: GET, POST` |
 | `/callback` | `GET` | Back from WorkOS: a page showing the signed-in account. Other methods `405` |
-| `/account` | `POST` | Continue completes the authorization and sends `302` to the client. Switch account sets the `__Host-day32-switch` cookie and sends `302` to the WorkOS logout URL. Other methods `405` |
+| `/account` | `POST` | Continue completes the authorization and sends `302` to the client. Switch account sets the `__Host-pearl-switch` cookie and sends `302` to the WorkOS logout URL. Other methods `405` |
 | `/switch-account` | `GET` | Back from the WorkOS logout: `302` straight to AuthKit's sign-in in the same authorization. Other methods `405` |
 | `/token`, `/register` | `POST` | The provider's token and dynamic client registration endpoints. Client id metadata documents are on too |
 | `/.well-known/oauth-authorization-server` | `GET` | The provider's authorization server metadata |
@@ -45,7 +48,19 @@ Everything on `MCP_RESOURCE`'s origin. `routeHost` in `src/hosts.ts` runs first,
 | `/day32/api/*` | | The REST API, below |
 | anything else | | Served from `landing/` |
 
-Without `WORKOS_API_KEY`, the four sign-in paths answer `503` with a page saying sign-in isn't switched on yet. Sign-in pages are titled with `CONNECTOR_NAME`. Token props are `McpProps`: `{ sub, client? }`.
+Without `WORKOS_API_KEY`, the four sign-in paths answer `503` with a page saying sign-in isn't switched on yet. Sign-in pages are titled with `CONNECTOR_NAME` (`Pearl`). Token props are `McpProps`: `{ sub, client? }`.
+
+### build40for40.com/pearl
+
+`routeHost` handles `build40for40.com/pearl` and everything under it, so the site's usual `/<app>/` address serves Pearl's install page. Tokens are bound to the MCP host, so the app's own routes only work there.
+
+| Path | Does |
+| --- | --- |
+| `/pearl` | `301` to `/pearl/`, keeping the query, so the page's relative links work |
+| `/pearl/mcp`, `/pearl/authorize`, `/pearl/callback`, `/pearl/token`, `/pearl/register`, `/pearl/.well-known/*` | `301` to the same path on the MCP host |
+| anything else under `/pearl/` | Rewritten onto the MCP host without the prefix, so `/pearl/` serves the install page |
+
+Other paths on `build40for40.com`, `/day32/api` included, pass through as they are.
 
 ### The REST API
 
@@ -62,7 +77,7 @@ Logs are JSON lines with ids, counts and timings only, never what anyone said or
 
 ## 2. SQLite schema
 
-`src/schema.ts` runs numbered migrations inside `transactionSync`, once per Durable Object instance, and returns the version it started from. Migration 1 is the only one:
+`src/schema.ts` runs numbered migrations inside `transactionSync`, once per Durable Object instance, and returns the version it started from. Migration 1 holds the vault:
 
 ```sql
 CREATE TABLE files (path TEXT PRIMARY KEY, body TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL);
@@ -81,9 +96,128 @@ CREATE VIRTUAL TABLE recall_index USING fts5(source UNINDEXED, key UNINDEXED, re
 | `links` | `[[wikilinks]]` between pages, rebuilt after each page write |
 | `recall_index` | An FTS5 copy of every recall document, kept in step with each write |
 
+Migration 2 adds the learning tables. Columns holding lists or objects store JSON text that's parsed on read:
+
+```sql
+CREATE TABLE profile (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  level TEXT NOT NULL DEFAULT '',
+  interests TEXT NOT NULL DEFAULT '[]',
+  study TEXT,
+  practice TEXT,
+  styles TEXT NOT NULL DEFAULT '[]',
+  active_style TEXT NOT NULL DEFAULT 'socratic-tutor',
+  preferences TEXT NOT NULL DEFAULT '[]',
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE goals (
+  id TEXT PRIMARY KEY,
+  x TEXT NOT NULL,
+  y TEXT NOT NULL,
+  motivation TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'done', 'dropped')),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE courses (
+  id TEXT PRIMARY KEY,
+  goal_id TEXT NOT NULL REFERENCES goals (id),
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  colour TEXT NOT NULL DEFAULT 'clay' CHECK (colour IN ('clay', 'moss', 'indigo', 'ochre', 'plum')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'done')),
+  success TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  next_action TEXT NOT NULL DEFAULT '',
+  milestones TEXT NOT NULL DEFAULT '[]',
+  steps TEXT NOT NULL DEFAULT '[]',
+  changes TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX courses_goal ON courses (goal_id);
+CREATE TABLE topics (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES courses (id),
+  position INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  prerequisites TEXT NOT NULL DEFAULT '[]',
+  level INTEGER CHECK (level BETWEEN 0 AND 5),
+  evidence TEXT NOT NULL DEFAULT '[]',
+  gaps TEXT NOT NULL DEFAULT '[]',
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX topics_course ON topics (course_id, position);
+CREATE TABLE sessions (
+  id TEXT PRIMARY KEY,
+  course_id TEXT,
+  step_id TEXT,
+  date TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('study', 'practice')),
+  minutes INTEGER NOT NULL,
+  summary TEXT NOT NULL,
+  learner_notes TEXT NOT NULL DEFAULT '',
+  topic_ids TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX sessions_date ON sessions (date);
+CREATE TABLE checks (
+  id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL,
+  date TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('check', 'quiz', 'diagnostic')),
+  results TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX checks_date ON checks (date);
+CREATE TABLE reflections (
+  id TEXT PRIMARY KEY,
+  course_id TEXT,
+  date TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  learner_said TEXT NOT NULL DEFAULT '',
+  requests TEXT NOT NULL DEFAULT '[]',
+  limits TEXT NOT NULL DEFAULT '[]',
+  next_action TEXT NOT NULL DEFAULT '',
+  check_ids TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX reflections_date ON reflections (date);
+CREATE TABLE dreams (
+  id TEXT PRIMARY KEY,
+  reflection_id TEXT NOT NULL,
+  course_id TEXT,
+  status TEXT NOT NULL CHECK (status IN ('queued', 'pending', 'confirmed', 'dismissed', 'failed', 'empty')),
+  summary TEXT NOT NULL DEFAULT '',
+  changes TEXT NOT NULL DEFAULT '[]',
+  model TEXT NOT NULL DEFAULT '',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  error TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX dreams_status ON dreams (status, created_at);
+```
+
+
+| Table | Holds |
+| --- | --- |
+| `profile` | One row (`id = 1`): `level`, `interests`, `study` and `practice` commitments (`{ minutes, per_week }` or NULL), `styles`, `active_style` (default `socratic-tutor`), `preferences` |
+| `goals` | `id`, `x`, `y`, `motivation`, `status` (`active`, `done`, `dropped`) |
+| `courses` | `id`, `goal_id`, `title`, `summary`, `colour` (`clay`, `moss`, `indigo`, `ochre`, `plum`), `status` (`active`, `paused`, `done`), `success`, `notes`, `next_action`, `milestones`, `steps` (done ones first, then upcoming), `changes` (newest last) |
+| `topics` | `id`, `course_id`, `position`, `name`, `prerequisites`, `level` (0 to 5, NULL until assessed), `evidence`, `gaps` |
+| `sessions` | `id`, `course_id`, `step_id`, `date`, `kind` (`study`, `practice`), `minutes`, `summary`, `learner_notes`, `topic_ids` |
+| `checks` | `id`, `course_id`, `date`, `kind` (`check`, `quiz`, `diagnostic`), `results` (per topic: asked, right, skipped, hints, gaps, notes) |
+| `reflections` | `id`, `course_id`, `date`, `summary`, `learner_said`, `requests`, `limits`, `next_action`, `check_ids` |
+| `dreams` | `id`, `reflection_id`, `course_id`, `status` (`queued`, `pending`, `confirmed`, `dismissed`, `failed`, `empty`), `summary`, `changes`, `model`, `attempts`, `error` |
+
+Every table has `created_at` and `updated_at` timestamps where they apply. Ids are `newId(prefix)`: goal `gl`, course `co`, topic `tp`, step `st`, session `se`, check `ck`, reflection `rf`, dream `dr`. Dream change ids are `c1`, `c2` and so on within one dream.
+
+The vault keeps three kinds of page beside the model's own: `MEMORY.md` (only `remember` writes it), `LEARNER.md` (regenerated from the profile and goals on every `setProfile` and `setGoal`, so `writePage` on it is `page_protected`) and `courses/<course id>.md` (written by `createCourse`, with a `## Changes` line appended on every `updateCourse`).
+
 New migrations go on the end of the list, never edited in place. `RECALL_INDEX_VERSION` (1) is the version whose recall index covers every source in `documents.ts`. When a migration adds a source, raise it to that migration's number, and `LearnerBrain.init` rebuilds the index once for every brain that started below it, so existing rows become searchable.
 
-There are no domain tables. New recall sources plug in through `allDocuments` in `src/memory/documents.ts`.
+`RECALL_INDEX_VERSION` stays 1, since migration 2 adds no recall source. New recall sources plug in through `allDocuments` in `src/memory/documents.ts`.
 
 ## 3. MCP tools
 
@@ -91,17 +225,28 @@ Tool names, titles, descriptions, input descriptions and annotations come from `
 
 | Tool | Input | `readOnlyHint` | Text | `structuredContent` |
 | --- | --- | --- | --- | --- |
-| `open_day32` | `openInput` `{}` | true | `openDay32Text(renderSummary(summary))`: the guide, then `## What it holds` and the summary | `{ summary: BrainSummary }` |
+| `open_pearl` | `openInput` `{}` | true | `openPearlText(renderSummary(s), skillRoute({ course: !!s.course, check_due: s.check_due, pending_dreams: s.dreams.length }))`: the guide, the routed skill's body, then `## What it holds` and the summary | `{ summary: BrainSummary }` |
+| `get_course` | `getCourseInput` `{ course_id? }` | true | `renderCourse(course)`, the active course by default, or `course_not_found` | `{ course: Course }` |
+| `get_history` | `getHistoryInput` `{ from?, to?, course_id? }` | true | `renderHistory(history)`, the last 14 days by default, at most `MAX_HISTORY_DAYS` (366) | `{ history: History }` |
+| `get_style` | `getStyleInput` `{ id? }` | true | `renderStyle(style)`: the style's skill, then its notice. The profile's active style by default, `style_not_found` for an unknown id | `{ style: { id, title, skill } }` |
 | `recall` | `recallInput` `{ query }`, 2 to 200 characters | true | `renderRecall(hits)` | `{ hits: RecallHit[] }`, at most `MAX_RECALL_HITS` (6) |
 | `read_wiki` | `readWikiInput` `{ path }` | true | `renderPage(page)`, or `page_not_found` as `isError` | `{ page: Page }` |
-| `show_screen` | `showScreenInput` `{}` | true | `renderScreen(state)` | `ScreenState` |
+| `show_course` | `showCourseInput` `{ course_id? }` | true | `renderScreen(state)` | `ScreenState` |
 | `execute` | `executeInput` `{ code }`, 1 to 20,000 characters | false, `destructiveHint` true | `renderScriptRun(run)` | none |
 
-`show_screen` carries `SCREEN_TOOL_META`: `{ ui: { resourceUri: "ui://day32/screen.html" }, "ui/resourceUri": "ui://day32/screen.html" }`. The server lists that resource, and `resources/read` returns `SCREEN_HTML`, one self-contained page, as the MCP Apps HTML mime type with `_meta.ui.prefersBorder: true`.
+`skillRoute` sends a learner with no course to `plan`, one with pending dreams or a check due to `reflect`, and everyone else to `session`.
 
-The screen has one tool of its own, `screen_refresh`, with input `screenRefreshInput` `{}` and `_meta.ui.visibility: ["app"]`, so hosts keep it out of the model's tool list. It's read-only and replies like `show_screen`. `ScreenState` is `{ today, page_count }`, taken from `brain.summary()`.
+`show_course` carries `SCREEN_TOOL_META`: `{ ui: { resourceUri: "ui://pearl/course.html" }, "ui/resourceUri": "ui://pearl/course.html" }`. The server lists that resource, and `resources/read` returns `SCREEN_HTML`, one self-contained page, as the MCP Apps HTML mime type with `_meta.ui.prefersBorder: true`.
 
-`page_not_found` from `read_wiki` is the only `BrainError` a read tool returns.
+The screen has three tools of its own, each with `_meta.ui.visibility: ["app"]`, so hosts keep them out of the model's tool list. Each replies like `show_course`.
+
+| Screen tool | Input | Does |
+| --- | --- | --- |
+| `screen_refresh` | `screenRefreshInput` `{ course_id? }` | Re-reads the screen. Read-only |
+| `screen_confirm_dream` | `screenDreamInput` `{ dream_id, change_ids?, course_id? }` | `brain.confirmDream({ dream_id, change_ids })`, then re-reads the screen |
+| `screen_dismiss_dream` | `screenDreamInput` | `brain.dismissDream(...)`, then re-reads the screen |
+
+`ScreenState` is `{ today, course, today_step, style, dreams }`, from `brain.screen(course_id)`.
 
 ### execute
 
@@ -117,8 +262,53 @@ It replies with the returned value as compact JSON (a string as it is, `Done.` f
 | --- | --- | --- | --- |
 | `brain.recall` | `recallInput` `{ query }` | `RecallHit[]` | no |
 | `brain.readPage` | `readPageInput` `{ path }` | `Page` | no |
+| `brain.setProfile` | `setProfileInput`: at least one of `level`, `interests`, `study`, `practice`, `styles`, `active_style`, `preferences` | `Profile` | `profile`, `LEARNER.md` |
+| `brain.setGoal` | `setGoalInput`: `{ x, y, motivation? }` to create, `{ id, ...changes }` to update | `Goal` | `goals`, `LEARNER.md` |
+| `brain.createCourse` | `createCourseInput`: `goal_id?`, `title`, `summary`, `colour`, `success`, `notes?`, `next_action`, `milestones`, `steps`, `topics` | `Course` | `courses`, `topics`, the course page |
+| `brain.updateCourse` | `updateCourseInput`: `id`, `reason` and at least one change. `steps` replaces only the upcoming steps | `Course` | `courses`, `topics`, the course page |
+| `brain.setLevel` | `setLevelInput` `{ topic_id, level, check_ids, evidence }` | `Topic` | `topics` |
+| `brain.logSession` | `logSessionInput` `{ course_id?, step_id?, date?, kind, minutes, summary, learner_notes?, topic_ids? }` | `Session` | `sessions`, the step's `done_on` |
+| `brain.recordCheck` | `recordCheckInput` `{ course_id?, date?, kind, results }` | `Check` | `checks` |
+| `brain.reflect` | `reflectInput` `{ course_id?, summary, learner_said?, requests?, limits?, next_action?, check_ids? }` | `{ reflection, created, dream: "scheduled" \| "unavailable" \| "not_scheduled" }` | `reflections`, `dreams`, the alarm |
+| `brain.confirmDream` | `confirmDreamInput` `{ dream_id, change_ids? }`, every pending change when omitted | `DreamDecision` | whatever each accepted change touches, and `dreams` |
+| `brain.dismissDream` | `dismissDreamInput`, the same shape | `DreamDecision` | `dreams` |
 | `brain.remember` | `rememberInput` `{ fact }`, 3 to 300 characters | `{ saved: boolean }` | `MEMORY.md` |
 | `brain.writePage` | `writePageInput` `{ path, body }`, a non-blank body up to `MAX_PAGE_CHARS` (20,000) | `{ path, created }` | the page |
+
+The learning writes behave like this:
+
+- **Defaults:** "the active course" is the newest updated course with status `active`. `createCourse` uses the newest active goal when `goal_id` is left out, `logSession` and `reflect` the active course or none, and `recordCheck` the active course.
+- **Courses:** a non-done course for the same goal with the same title is `course_exists`. An update keeps done steps and refuses to drop or un-done a done milestone (`completed_work`). A topic patch with an `id` never touches its level, and one without an `id` adds a topic. Every update adds `{ date, reason }` to `changes` and to the course page.
+- **Levels:** `setLevel` needs at least `MIN_LEVEL_CHECKS` (2) distinct checks on the topic's course, each with a result for that topic that asked at least one question, else `not_enough_evidence`.
+- **Sessions:** a date can't be in the future. Logging a step that's already done returns the session that did it and writes nothing.
+- **Reflections:** a second reflection on the same course and day returns the first with `created: false` and schedules nothing.
+- **Weekly check:** `check_due` is true when there's an active course and at least `CHECK_INTERVAL_DAYS` (7) have passed since its last reflection, or since it was created.
+
+### The dream pass
+
+`brain.reflect` is the only write that starts it, and only the `reflect` skill calls it. Without `ANTHROPIC_API_KEY` it answers `dream: "unavailable"` and writes no dream. Otherwise it queues a dream and sets the Durable Object alarm `DREAM_DELAY_MS` (60 seconds) out, unless an earlier alarm is already set.
+
+The alarm runs `runDreams` from `src/dream.ts`, which never throws. For each queued dream it gathers the reflection, recent sessions and checks, the profile, goals, course and vault, and makes one call to `dreamModel(env)`. The model answers `{ summary, changes: [{ area, target, field, proposed_json, reason, evidence }] }`. The request is `DREAM_PROMPT` as the system prompt, the gathered input as one user message, `DREAM_MAX_TOKENS` (32,000) the `dreamOutput` JSON schema as the output format and `effort: "high"`, with no tools. `proposed_json` is the whole proposed value, JSON encoded, and `target` is `""` for profile and memory. `toProposal` decodes each change and keeps it only if `parseProposedChange` accepts it against `DREAM_FIELDS` and it would change something: profile fields, a goal's `x`, `y` and `motivation`, a course's text, milestones, steps and `new_topic`, a topic's `name`, `prerequisites` and `gaps`, and a memory `fact`. Levels are never proposable. A target must carry its area's id prefix (`gl_`, `co_`, `tp_`), and `reason` is 3 to 500 characters. At most `MAX_DREAM_CHANGES` (20) are kept. `saveProposal` stores the kept changes with their current values as `pending`, or the dream as `empty` with none.
+
+One alarm runs up to `DREAMS_PER_ALARM` (3) dreams that are due: a first attempt `DREAM_DELAY_MS` after it was queued, a retry `DREAM_RETRY_MINUTES` (1, 5, then 30 minutes) after its last failure, so a dream is tried at most four times. Only a connection error and HTTP 408, 409, 429 and 5xx are retried. A refusal, an answer cut off at `max_tokens`, output that isn't JSON or doesn't match the schema, a missing reflection (`reflection_missing`) or no key (`no_key`) is final. `failDream` counts each attempt and marks the last one `failed`, with the error code and none of the text. The alarm is re-armed at the earliest due time while queued dreams remain.
+
+A saved proposal (`Dream`, status `pending`) looks like this:
+
+```json
+{
+  "id": "dr_0a1b2c3d4e", "reflection_id": "rf_0a1b2c3d4e", "course_id": "co_0a1b2c3d4e", "status": "pending",
+  "summary": "Fake summary to the learner.", "model": "claude-opus-5-5", "attempts": 0, "error": "",
+  "changes": [
+    { "id": "c1", "area": "course", "target": "co_0a1b2c3d4e", "field": "next_action", "current": "Fake old action", "proposed": "Fake new action", "reason": "Fake reason.", "evidence": "Fake evidence.", "state": "pending" },
+    { "id": "c2", "area": "memory", "target": null, "field": "fact", "current": null, "proposed": "Fake fact", "reason": "Fake reason.", "evidence": "", "state": "pending" }
+  ],
+  "created_at": "2026-12-15T14:05:00.000Z", "updated_at": "2026-12-15T14:06:10.000Z"
+}
+```
+
+A change's `state` is `pending`, `accepted` or `dismissed`.
+
+Nothing changes until the learner decides. `confirmDream` re-reads each selected change's current value first and refuses with `dream_stale` if any differ, a value that was unset (null) when proposed included. Only `course.new_topic` and `memory.fact` skip this, since they replace nothing. It then applies them in one transaction through the same write functions (`updateCourse` with the reason `Accepted from a dream: <reason>`), rolling back all of them if one fails. `learning/dreams.ts` signals that rollback by throwing `DreamRollback`, which carries the `BrainError`, and `LearnerBrain.confirmDream` catches it outside `transactionSync`. A dream becomes `confirmed` once no change is pending and at least one was accepted, else `dismissed`.
 
 A page path matches `PAGE_PATH`: up to four folders, each name of letters, digits, `-` and `_`, ending `.md`, at most `MAX_PATH_CHARS` (120) characters. No dots in a name, so no `..`.
 
@@ -128,10 +318,23 @@ A page path matches `PAGE_PATH`: up to four folders, each name of letters, digit
 
 | Code | Status | When |
 | --- | --- | --- |
-| `invalid_input` | 400 | A page body over `MAX_PAGE_CHARS` |
+| `invalid_input` | 400 | A page body over `MAX_PAGE_CHARS`, a future session date, or a history range that's backwards or longer than `MAX_HISTORY_DAYS` |
 | `page_not_found` | 404 | `readPage` or `read_wiki` on a path with no page |
-| `page_protected` | 400 | `writePage` on `MEMORY.md`, which only `remember` writes |
+| `page_protected` | 400 | `writePage` on `MEMORY.md` or `LEARNER.md` |
 | `vault_full` | 400 | A new page past `MAX_PAGES` (200) |
+| `goal_not_found` | 404 | An unknown goal id, or `createCourse` with no active goal |
+| `course_not_found` | 404 | An unknown course id, or no active course where one is needed |
+| `course_exists` | 409 | `createCourse` with the title of a non-done course for the same goal |
+| `topic_not_found` | 404 | A topic id that isn't in the course |
+| `step_not_found` | 404 | A step id that isn't in the course |
+| `check_not_found` | 404 | `setLevel` naming a check that doesn't exist |
+| `not_enough_evidence` | 400 | `setLevel` without two checks on that topic |
+| `completed_work` | 409 | `updateCourse` dropping or un-doing a done milestone |
+| `dream_not_found` | 404 | An unknown dream id |
+| `dream_not_pending` | 409 | Confirming or dismissing a dream that isn't `pending` |
+| `change_not_found` | 404 | A change id that isn't pending in that dream |
+| `dream_stale` | 409 | A change whose current value moved since it was proposed |
+| `style_not_found` | 404 | `get_style` with an unknown id |
 
 `BRAIN_ERROR_STATUS` maps each code to its status, and `brainErrorResponse` turns one into `{ error, message }` for the REST API.
 
@@ -149,21 +352,23 @@ All Worker paths are under `workers/mcp/`. Imports inside the Worker are relativ
 | `src/mcp/signin.ts` | The consent, callback, account and switch-account pages |
 | `src/brain.ts` | `LearnerBrain` and `brainFor` |
 | `src/schema.ts` | Migrations |
-| `src/memory/*` | Wikilinks, documents, FTS recall, the vault, `remember`, pages and the summary |
-| `src/contract.ts` | Zod inputs, shared types and `BrainError` |
+| `src/memory/*` | Wikilinks, documents, FTS recall, the vault, `remember`, pages, the summary and the screen state |
+| `src/learning/*` | Profile, goals, courses, topics, sessions, checks, reflections, history, dreams and their renderers |
+| `src/dream.ts`, `src/claude.ts` | Scheduling and running the dream pass, and the Anthropic client |
+| `src/contract.ts` | Zod inputs, shared types, `DREAM_FIELDS` and `BrainError` |
 | `src/mcp/api.ts` | The `brain.*` API and the script runner |
 | `src/mcp/server.ts` | The MCP server and handler |
 | `src/mcp/screen.ts`, `screen/*`, `scripts/build-screen.mjs` | The screen, its resource and tools, and its build |
 | `src/testing.ts` | Test helpers, with no test file of its own |
-| `instructions/src/index.ts`, `instructions/src/skill.ts` | Tool wording, the guide and the skill generator |
+| `instructions/src/index.ts`, `instructions/src/skill.ts` | Tool wording, the guide, the skills, the learning styles and the skill generator |
 
 ### instructions/src/index.ts
 
 ```ts
-export const CONNECTOR_NAME = "Day 32";
-export const TOOL_NAMES = { open: "open_day32", recall: "recall", readWiki: "read_wiki", showScreen: "show_screen", execute: "execute" } as const;
-export const SCREEN_TOOL_NAMES = { refresh: "screen_refresh" } as const;
-export const API_NAMES = { recall: "recall", readPage: "readPage", remember: "remember", writePage: "writePage" } as const;
+export const CONNECTOR_NAME = "Pearl";
+export const TOOL_NAMES = { open: "open_pearl", getCourse: "get_course", getHistory: "get_history", getStyle: "get_style", recall: "recall", readWiki: "read_wiki", showCourse: "show_course", execute: "execute" } as const;
+export const SCREEN_TOOL_NAMES = { refresh: "screen_refresh", confirmDream: "screen_confirm_dream", dismissDream: "screen_dismiss_dream" } as const;
+export const API_NAMES; // recall, readPage, setProfile, setGoal, createCourse, updateCourse, setLevel, logSession, recordCheck, reflect, confirmDream, dismissDream, remember, writePage, each value equal to its key
 export type ApiName = (typeof API_NAMES)[keyof typeof API_NAMES];
 export const NEVER_STORE: string;
 
@@ -171,36 +376,30 @@ export interface ToolAnnotations { readOnlyHint: boolean; destructiveHint: boole
 export interface ToolWording { name: string; title: string; description: string; inputs: Record<string, string>; annotations: ToolAnnotations }
 export interface MethodWording { name: ApiName; description: string; returns: string; inputs: Record<string, string> }
 
-export const OPEN_TOOL: ToolWording;
-export const RECALL_TOOL: ToolWording;
-export const READ_WIKI_TOOL: ToolWording;
-export const SHOW_SCREEN_TOOL: ToolWording;
-export const EXECUTE_TOOL: ToolWording;
-export const TOOLS: readonly ToolWording[];
-export const SCREEN_TOOLS: readonly ToolWording[];
-
-export const RECALL_METHOD: MethodWording;
-export const READ_PAGE_METHOD: MethodWording;
-export const REMEMBER_METHOD: MethodWording;
-export const WRITE_PAGE_METHOD: MethodWording;
-export const BRAIN_API: readonly MethodWording[];
+export const OPEN_TOOL, GET_COURSE_TOOL, GET_HISTORY_TOOL, GET_STYLE_TOOL, RECALL_TOOL, READ_WIKI_TOOL, SHOW_COURSE_TOOL, EXECUTE_TOOL: ToolWording;
+export const TOOLS: readonly ToolWording[];        // those 8, in that order
+export const SCREEN_TOOLS: readonly ToolWording[]; // refresh, confirm, dismiss
+export const RECALL_METHOD, READ_PAGE_METHOD, SET_PROFILE_METHOD, SET_GOAL_METHOD, CREATE_COURSE_METHOD, UPDATE_COURSE_METHOD, SET_LEVEL_METHOD, LOG_SESSION_METHOD, RECORD_CHECK_METHOD, REFLECT_METHOD, CONFIRM_DREAM_METHOD, DISMISS_DREAM_METHOD, REMEMBER_METHOD, WRITE_PAGE_METHOD: MethodWording;
+export const BRAIN_API: readonly MethodWording[];  // 14, in API_NAMES order
 
 export function executeToolDescription(types: string): string;
-export const SERVER_INSTRUCTIONS: string;
+export const SERVER_INSTRUCTIONS: string;          // the first 512 characters stand alone and name open_pearl
 export const OPEN_GUIDE: string;
-export function openDay32Text(summary: string): string;
+export type SkillName = "plan" | "session" | "reflect";
+export interface SkillText { name: string; description: string; body: string }
+export const PLAN_SKILL: SkillText;
+export const SESSION_SKILL: SkillText;
+export const REFLECT_SKILL: SkillText;
+export function skillRoute(state: { course: boolean; check_due: boolean; pending_dreams: number }): SkillName;
+export function openPearlText(summary: string, route: SkillName): string;
 
-export const SKILL_NAME = "day32";
-export const SKILL_DESCRIPTION: string;
-export const SKILL_BODY: string;
+export interface LearningStyle { id: string; title: string; description: string; skill: string; notice: string }
+export const DEFAULT_STYLE_ID = "socratic-tutor";
+export const STYLES: readonly LearningStyle[];
+export function findStyle(id: string): LearningStyle | undefined;
 ```
 
-`instructions/src/skill.ts`:
-
-```ts
-export const SKILL_PATH: string;
-export function renderSkill(): string;
-```
+Every `inputs` has exactly the top-level keys of its zod schema. `instructions/src/skill.ts` exports `SKILLS_DIR` (the absolute path to `plugin/skills`) and `renderSkills(drafts?): Map<string, string>`, keyed by path under it: `plan/SKILL.md`, `session/SKILL.md`, `reflect/SKILL.md`, `socratic-tutor/SKILL.md` and `socratic-tutor/LICENSE`. The `plan` and `reflect` skill text is copied word for word from `docs/learning-design/plan/SKILL.md` and `docs/learning-design/reflect/SKILL.md` into `instructions/src/drafts.ts`, with `open_day32` changed to `open_pearl`, by the same `skill` script (`readDraft`, `renderDrafts`, `DRAFTS_PATH`). `skills.ts` also exports `skillMarkdown` and `parseSkill`.
 
 ### src/contract.ts
 
@@ -217,8 +416,27 @@ export const readPageInput: z.ZodObject;      // readWikiInput
 export const rememberInput: z.ZodObject;      // { fact: 3 to 300 chars }
 export const writePageInput: z.ZodObject;     // { path: pagePath, body: non-blank, up to MAX_PAGE_CHARS }
 export const executeInput: z.ZodObject;       // { code: 1 to 20,000 chars }
-export const showScreenInput: z.ZodObject;    // {}
-export const screenRefreshInput: z.ZodObject; // {}
+
+export const COURSE_COLOURS = ["clay", "moss", "indigo", "ochre", "plum"] as const;
+export const MAX_LEVEL = 5;
+export const MIN_LEVEL_CHECKS = 2;
+export const MAX_HISTORY_DAYS = 366;
+// Tool inputs: getCourseInput, getHistoryInput, getStyleInput, showCourseInput, screenRefreshInput, screenDreamInput.
+// brain.* inputs: setProfileInput, setGoalInput, createCourseInput, updateCourseInput, setLevelInput, logSessionInput,
+// recordCheckInput, reflectInput, confirmDreamInput, dismissDreamInput. No input schema carries a .transform.
+// Types: Profile, Goal, Course, CourseLine, Milestone, Step, Topic, Session, Check, CheckResult, Reflection, History,
+// ReflectResult, Dream, DreamChange, ProposedChange, DreamProposal, DreamDecision, StyleRef.
+export const DREAM_AREAS = ["profile", "goal", "course", "topic", "memory"] as const;
+export const DREAM_FIELDS; // per area, the fields a dream may propose and the schema each value must pass
+export function parseProposedChange(raw: unknown): ProposedChange | null;
+export type DreamScheduling = "scheduled" | "unavailable" | "not_scheduled";
+export interface ReflectResult { reflection: Reflection; created: boolean; dream: DreamScheduling }
+export interface ProposedChange { area: DreamArea; target: string | null; field: string; proposed: unknown; reason: string; evidence: string }
+export interface DreamProposal { summary: string; changes: ProposedChange[] }
+export interface DreamChange extends ProposedChange { id: string; current: unknown; state: "pending" | "accepted" | "dismissed" }
+export type DreamStatus = "queued" | "pending" | "confirmed" | "dismissed" | "failed" | "empty";
+export interface Dream { id: string; reflection_id: string; course_id: string | null; status: DreamStatus; summary: string; changes: DreamChange[]; model: string; attempts: number; error: string; created_at: string; updated_at: string }
+export interface DreamDecision { dream: Dream; applied: string[]; dismissed: string[]; remaining: string[] }
 
 export interface RecallHit { source: "page"; ref: string; text: string }
 export interface PageSummary { path: string; title: string; summary: string; updated_at: string }
@@ -226,11 +444,15 @@ export interface Page extends PageSummary { body: string; links: string[]; linke
 export interface PageVersion { id: number; path: string; operation: "created" | "modified"; actor: string; at: string }
 export interface RememberResult { saved: boolean; line: string }
 export interface WritePageResult { path: string; created: boolean }
-export interface BrainSummary { today: string; time: string; page_count: number; pages: PageSummary[]; remembered: string[] }
-export interface ScreenState { today: string; page_count: number }
+export interface BrainSummary {
+  today: string; time: string; page_count: number; pages: PageSummary[]; remembered: string[];
+  profile: Profile | null; goal: Goal | null; course: Course | null; courses: CourseLine[]; today_step: Step | null;
+  style: StyleRef; check_due: boolean; last_reflection: string | null; dreams: Dream[]; dream_queued: boolean;
+}
+export interface ScreenState { today: string; course: Course | null; today_step: Step | null; style: StyleRef; dreams: Dream[] }
 export interface ToolReply { text: string; data?: object }
 
-export type BrainErrorCode = "invalid_input" | "page_not_found" | "page_protected" | "vault_full";
+export type BrainErrorCode = "invalid_input" | "page_not_found" | "page_protected" | "vault_full" | "goal_not_found" | "course_not_found" | "course_exists" | "topic_not_found" | "step_not_found" | "check_not_found" | "not_enough_evidence" | "completed_work" | "dream_not_found" | "dream_not_pending" | "change_not_found" | "dream_stale" | "style_not_found";
 export const BRAIN_ERROR_STATUS: Record<BrainErrorCode, number>;
 export interface BrainError { error: BrainErrorCode; message: string }
 export function brainError(error: BrainErrorCode, message: string): BrainError;
@@ -272,7 +494,7 @@ export function methodNotAllowed(allow: string): Response;
 // src/hosts.ts
 export const PROTECTED_RESOURCE_METADATA = "/.well-known/oauth-protected-resource";
 export function wantsPage(request: Request): boolean;
-export function routeHost(request: Request, mcpResource: string): Request;
+export function routeHost(request: Request, mcpResource: string): Request | Response; // a Response is a redirect under build40for40.com/pearl
 export function isInstallPage(url: URL, mcpResource: string): boolean;
 
 // src/workos.ts
@@ -302,9 +524,24 @@ export class LearnerBrain extends DurableObject<Env> {
   get sql(): SqlStorage;
   init(): void;
   wipe(): Promise<void>;
+  alarm(): Promise<void>; // runs the dream pass
   summary(): BrainSummary;
+  profile(): Profile | null;
+  getCourse(courseId?: string): Course | BrainError;
+  history(input: GetHistoryInput): History | BrainError;
+  screen(courseId?: string): ScreenState | BrainError;
   recall(query: string): RecallHit[];
   readPage(path: string): Page | BrainError;
+  setProfile(input: SetProfileInput): Profile;
+  setGoal(input: SetGoalInput): Goal | BrainError;
+  createCourse(input: CreateCourseInput): Course | BrainError;
+  updateCourse(input: UpdateCourseInput): Course | BrainError;
+  setLevel(input: SetLevelInput): Topic | BrainError;
+  logSession(input: LogSessionInput): Session | BrainError;
+  recordCheck(input: RecordCheckInput): Check | BrainError;
+  reflect(input: ReflectInput): Promise<ReflectResult | BrainError>;
+  confirmDream(input: ConfirmDreamInput): DreamDecision | BrainError;
+  dismissDream(input: DismissDreamInput): DreamDecision | BrainError;
   remember(fact: string): RememberResult;
   writePage(input: WritePageInput): WritePageResult | BrainError;
 }
@@ -375,9 +612,43 @@ export const MAX_SUMMARY_PAGES = 50;
 export const MAX_SUMMARY_REMEMBERED = 40;
 export function buildSummary(sql: SqlStorage, now: Date): BrainSummary;
 export function renderSummary(summary: BrainSummary): string;
+export function buildScreenState(sql: SqlStorage, now: Date, courseId?: string): ScreenState | BrainError;
 ```
 
-`LearnerBrain` has no alarm and makes no model call.
+The `src/learning/*` modules export one read and one write function per table (`getProfile`, `setProfile`, `getGoal`, `listGoals`, `setGoal`, `getCourse`, `activeCourse`, `listCourses`, `todayStep`, `createCourse`, `updateCourse`, `getTopic`, `setLevel`, `logSession`, `listSessions`, `recordCheck`, `getCheck`, `listChecks`, `saveReflection`, `getReflection`, `listReflections`, `checkDue`, `history`), each write taking `now: Date`. `src/learning/dreams.ts` is the only module that writes `dreams`: `queueDream`, `queuedDreams`, `getDream`, `pendingDreams`, `currentValue`, `saveProposal`, `failDream`, `confirmDream`, `dismissDream` and the `DreamRollback` error. A caller of `confirmDream` runs it inside a transaction and catches `DreamRollback`. `src/learning/render.ts` holds `renderLevel`, `renderStep`, `renderCourse`, `renderDream`, `renderHistory` and `renderStyle`.
+
+```ts
+// src/claude.ts
+export const DEFAULT_DREAM_MODEL = "claude-opus-5-5";
+export const DREAM_TIMEOUT_MS = 10 * 60_000;
+export function dreamModel(env: Pick<Env, "DREAM_MODEL">): string;
+export function createClient(apiKey: string, timeout?: number): Anthropic;
+
+// src/dream.ts
+export type DreamEnv = Pick<Env, "ANTHROPIC_API_KEY" | "DREAM_MODEL">;
+export type DreamCall = (request: Anthropic.MessageCreateParamsNonStreaming) => Promise<Anthropic.Message>;
+export interface DreamHost { sql: SqlStorage; storage: DurableObjectStorage; env: DreamEnv }
+export const DREAM_DELAY_MS = 60_000;
+export const DREAM_RETRY_MINUTES = [1, 5, 30] as const;
+export const DREAMS_PER_ALARM = 3;
+export const DREAM_MAX_TOKENS = 32_000;
+export const MAX_DREAM_CHANGES = 20;
+export const DREAM_PROMPT: string;
+export const dreamOutput: z.ZodObject; // { summary, changes: [{ area, target, field, proposed_json, reason, evidence }] }
+export class DreamError extends Error { code: "refusal" | "max_tokens" | "not_json" | "off_schema" | "reflection_missing" | "no_key" }
+export function gatherDream(sql: SqlStorage, reflection: Reflection): DreamInput;
+export function renderDreamInput(input: DreamInput): string;
+export function dreamRequest(input: DreamInput, model: string): Anthropic.MessageCreateParamsNonStreaming;
+export function parseDreamOutput(message: Anthropic.Message): DreamOutput;
+export function toProposal(sql: SqlStorage, output: DreamOutput): { proposal: DreamProposal; dropped: number };
+export function scheduleDream(storage: DurableObjectStorage, reflectionId: string, env: DreamEnv, now?: Date): Promise<DreamScheduling>;
+export function dueAt(dream: Dream): number;
+export function isRetryable(e: unknown): boolean;
+export function errorCode(e: unknown): string;
+export function runDreams(host: DreamHost, options?: { now?: Date; call?: DreamCall }): Promise<void>;
+```
+
+`LearnerBrain`'s alarm is the only place a model is called.
 
 ### MCP modules
 
@@ -391,11 +662,11 @@ export function runScript(code: string, brain: Brain, loader: WorkerLoader): Pro
 
 // src/mcp/server.ts
 export function renderScriptRun(run: ScriptRun): string;
-export function createServer(): McpServer; // "day32-mcp", version "0.1.0", SERVER_INSTRUCTIONS
+export function createServer(): McpServer; // serverInfo name CONNECTOR_NAME ("Pearl"), version "0.1.0", SERVER_INSTRUCTIONS
 export const mcpHandler: ReturnType<typeof createMcpHandler>;
 
 // src/mcp/screen.ts
-export const SCREEN_URI = "ui://day32/screen.html";
+export const SCREEN_URI = "ui://pearl/course.html";
 export const SCREEN_TOOL_META: { ui: { resourceUri: string }; [RESOURCE_URI_META_KEY]: string };
 export type Register = <S extends z.ZodObject>(
   tool: ToolWording,
@@ -404,13 +675,13 @@ export type Register = <S extends z.ZodObject>(
   meta?: Record<string, unknown>,
 ) => void;
 export function renderScreen(state: ScreenState): string;
-export function registerScreen(server: McpServer, register: Register): void;
+export function registerScreen(server: McpServer, register: Register): void; // the resource, show_course and the three screen_ tools
 
 // src/mcp/screen-html.generated.ts (built, gitignored)
 export const SCREEN_HTML: string;
 ```
 
-The signed-in brain in a tool is `brainFor(env, getMcpAuthContext().props.sub)`. `screen/main.ts` connects an `App` from `@modelcontextprotocol/ext-apps`, draws the `ScreenState` from each tool result, and has a refresh button that calls `screen_refresh`.
+The signed-in brain in a tool is `brainFor(env, getMcpAuthContext().props.sub)`. `screen/main.ts` connects an `App` from `@modelcontextprotocol/ext-apps`, draws the `ScreenState` from each tool result, and calls `screen_refresh`, `screen_confirm_dream` and `screen_dismiss_dream` from its buttons.
 
 ### src/testing.ts
 
@@ -435,6 +706,14 @@ export const consentHandle: (html: string) => string;
 export function signInToMcp(sub: string, workos: WorkosMock): Promise<string>;
 export interface JsonRpcResponse { id: number; result?: any; error?: { code: number; message: string } }
 export function callMcp(token: string | null, method: string, params?: Record<string, unknown>): Promise<Response & { rpc: () => Promise<JsonRpcResponse> }>;
+export interface ToolResult { text: string; isError: boolean; data: any }
+export function callTool(token: string, name: string, args?: Record<string, unknown>): Promise<ToolResult>;
+export const FAKE_GOAL: SetGoalInput;
+export const FAKE_COURSE: CreateCourseInput;
+export function seedCourse(sub: string): Promise<{ goal: Goal; course: Course }>;
+export function seedCourseSql(sql: SqlStorage, now: Date, course?: Partial<CreateCourseInput>): { goal: Goal; course: Course };
 ```
+
+Tests bind a fake `ANTHROPIC_API_KEY`, so `reflect` schedules an alarm 60 seconds out that never fires during a test.
 
 `mockWorkos` spies on `fetch` and throws on any other outbound request, so tests never reach the network.

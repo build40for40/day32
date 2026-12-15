@@ -2,7 +2,7 @@
   "name": "@day32/instructions",
   "version": "0.0.0",
   "private": true,
-  "description": "Every tool name, description and guide for the Day 32 MCP server, and the Claude skill built from them.",
+  "description": "Every tool name, description and guide for Pearl's MCP server, its skills and learning styles, and the Claude skills built from them.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

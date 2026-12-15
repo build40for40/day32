@@ -2,14 +2,30 @@ import { DynamicWorkerExecutor, generateTypesFromJsonSchema, type ExecuteResult 
 import { BRAIN_API, type ApiName } from "@day32/instructions";
 import { z } from "zod";
 import type { Brain } from "../brain";
-import { isBrainError, readPageInput, recallInput, rememberInput, writePageInput } from "../contract";
+import {
+  confirmDreamInput,
+  createCourseInput,
+  dismissDreamInput,
+  isBrainError,
+  logSessionInput,
+  readPageInput,
+  recallInput,
+  recordCheckInput,
+  reflectInput,
+  rememberInput,
+  setGoalInput,
+  setLevelInput,
+  setProfileInput,
+  updateCourseInput,
+  writePageInput,
+} from "../contract";
 
 const SCRIPT_TIMEOUT_MS = 30_000;
 
 /** The contract's schema with each field described from the instructions package, so the wording lives in one place. */
 export function describedInputs<S extends z.ZodObject>(schema: S, wording: { inputs: Record<string, string> }): S {
   const described = Object.fromEntries(Object.entries(schema.shape).map(([key, field]) => [key, (field as z.ZodType).describe(wording.inputs[key] ?? "")]));
-  return schema.extend(described) as unknown as S;
+  return schema.safeExtend(described) as unknown as S;
 }
 
 interface Method<S extends z.ZodObject> {
@@ -19,9 +35,19 @@ interface Method<S extends z.ZodObject> {
 
 const method = <S extends z.ZodObject>(schema: S, run: Method<S>["run"]): Method<S> => ({ schema, run });
 
-const METHODS: Record<ApiName, Method<z.ZodObject>> = {
+export const METHODS: Record<ApiName, Method<z.ZodObject>> = {
   recall: method(recallInput, (brain, { query }) => brain.recall(query)),
   readPage: method(readPageInput, (brain, { path }) => brain.readPage(path)),
+  setProfile: method(setProfileInput, (brain, input) => brain.setProfile(input)),
+  setGoal: method(setGoalInput, (brain, input) => brain.setGoal(input)),
+  createCourse: method(createCourseInput, (brain, input) => brain.createCourse(input)),
+  updateCourse: method(updateCourseInput, (brain, input) => brain.updateCourse(input)),
+  setLevel: method(setLevelInput, (brain, input) => brain.setLevel(input)),
+  logSession: method(logSessionInput, (brain, input) => brain.logSession(input)),
+  recordCheck: method(recordCheckInput, (brain, input) => brain.recordCheck(input)),
+  reflect: method(reflectInput, (brain, input) => brain.reflect(input)),
+  confirmDream: method(confirmDreamInput, (brain, input) => brain.confirmDream(input)),
+  dismissDream: method(dismissDreamInput, (brain, input) => brain.dismissDream(input)),
   remember: method(rememberInput, async (brain, { fact }) => ({ saved: (await brain.remember(fact)).saved })),
   writePage: method(writePageInput, (brain, input) => brain.writePage(input)),
 } as Record<ApiName, Method<z.ZodObject>>;

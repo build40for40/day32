@@ -97,6 +97,18 @@ describe("MCP discovery", () => {
     expect(await response.text()).toContain(env.MCP_RESOURCE);
   });
 
+  it("shows the same install page at build40for40.com/pearl/, and sends its MCP path to the MCP host", async () => {
+    const page = await exports.default.fetch("https://build40for40.com/pearl/", { headers: { Accept: "text/html" } });
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain(env.MCP_RESOURCE);
+    const bare = await exports.default.fetch("https://build40for40.com/pearl", { redirect: "manual" });
+    expect(bare.status).toBe(301);
+    expect(bare.headers.get("Location")).toBe("https://build40for40.com/pearl/");
+    const mcp = await exports.default.fetch("https://build40for40.com/pearl/mcp", { method: "POST", redirect: "manual" });
+    expect(mcp.status).toBe(301);
+    expect(mcp.headers.get("Location")).toBe(env.MCP_RESOURCE);
+  });
+
   it("answers MCP calls sent to the bare host", async () => {
     const headers = { Host: new URL(MCP_ORIGIN).host, "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
     const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });

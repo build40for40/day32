@@ -2,7 +2,10 @@ import { runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { exportJWK, generateKeyPair, SignJWT, type CryptoKey } from "jose";
 import { vi } from "vitest";
-import type { LearnerBrain } from "./brain";
+import { brainFor, type LearnerBrain } from "./brain";
+import { isBrainError, type Course, type CreateCourseInput, type Goal, type SetGoalInput } from "./contract";
+import { createCourse } from "./learning/courses";
+import { setGoal } from "./learning/goals";
 import { BASE_PATH } from "./http";
 import { workosAuthenticateUrl, workosIssuer, workosJwksUrl, workosUserUrl } from "./workos";
 
@@ -192,4 +195,62 @@ export async function callMcp(token: string | null, method: string, params: Reco
     return messages.find((m) => m.id === 1)!;
   };
   return Object.assign(response, { rpc });
+}
+
+export interface ToolResult {
+  text: string;
+  isError: boolean;
+  data: any;
+}
+
+/** Calls an MCP tool and returns its text, whether it failed and its structuredContent. */
+export async function callTool(token: string, name: string, args: Record<string, unknown> = {}): Promise<ToolResult> {
+  const { result, error } = await (await callMcp(token, "tools/call", { name, arguments: args })).rpc();
+  if (error) throw new Error(`${name} failed: ${error.message}`);
+  return { text: result.content.map((part: { text: string }) => part.text).join("\n"), isError: result.isError === true, data: result.structuredContent };
+}
+
+export const FAKE_GOAL: SetGoalInput = {
+  x: "Fake learner who can't tell a fake fern from a fake fig",
+  y: "Fake learner who can name ten fake houseplants by sight",
+  motivation: "A fake windowsill full of fake plants",
+};
+
+export const FAKE_COURSE: CreateCourseInput = {
+  title: "Fake houseplants from scratch",
+  summary: "A fake course about fake houseplants.",
+  colour: "indigo",
+  success: "Names ten fake houseplants without a hint",
+  notes: "Fake notes",
+  next_action: "Read the fake leaf shapes page",
+  milestones: [
+    { title: "Fake leaf shapes known", done: false },
+    { title: "Ten fake plants named", done: false },
+  ],
+  steps: [
+    { title: "Read about fake leaf shapes", kind: "study", minutes: 20, topic: "Fake leaf shapes" },
+    { title: "Sort five fake leaves by shape", kind: "practice", minutes: 15, topic: "Fake leaf shapes" },
+    { title: "Read about fake plant families", kind: "study", minutes: 25, topic: "Fake plant families" },
+  ],
+  topics: [{ name: "Fake leaf shapes", gaps: ["Mixes up fake lobes and fake teeth"] }, { name: "Fake plant families", prerequisites: ["Fake leaf shapes"] }],
+};
+
+/** A profile, FAKE_GOAL and FAKE_COURSE in that person's brain. */
+export async function seedCourse(sub: string): Promise<{ goal: Goal; course: Course }> {
+  const brain = brainFor(env, sub);
+  await brain.setProfile({ level: "Fake beginner", interests: ["fake houseplants"], study: { minutes: 20, per_week: 3 } });
+  const goal = await brain.setGoal(FAKE_GOAL);
+  if (isBrainError(goal)) throw new Error(goal.message);
+  const course = await brain.createCourse({ ...FAKE_COURSE, goal_id: goal.id });
+  if (isBrainError(course)) throw new Error(course.message);
+  return { goal, course };
+}
+
+/** FAKE_GOAL and FAKE_COURSE straight into a SqlStorage, for unit tests of the learning modules. */
+export function seedCourseSql(sql: SqlStorage, now: Date, course: Partial<CreateCourseInput> = {}): { goal: Goal; course: Course } {
+  const goal = setGoal(sql, FAKE_GOAL, now);
+  if (isBrainError(goal)) throw new Error(goal.message);
+  const created = createCourse(sql, { ...FAKE_COURSE, ...course, goal_id: goal.id }, now);
+  if (isBrainError(created)) throw new Error(created.message);
+  return { goal, course: created };
 }

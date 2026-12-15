@@ -1,91 +1,106 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-course="clay">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Day 32 of 40 for 40</title>
-    <meta name="description" content="Being built live today, from London, as part of 40 for 40.">
+    <title>Pearl, Day 32 of 40 for 40</title>
+    <meta name="description" content="Day 32 of 40 for 40: Pearl, a learning companion inside Claude and ChatGPT for when you know something's wrong but can't say what.">
     <style>
+      @import url("https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Schibsted+Grotesk:wght@400;600&display=swap");
       :root {
-        color-scheme: light dark;
-        --paper: #fbf7ef;
-        --ink: #1c1a17;
-        --soft: #6b645a;
-        --line: #e4dccd;
-        --pop: #c8421c;
-        --on-pop: #fff;
+        color-scheme: light;
+        --page: #ffffff;
+        --linen: #f6f4ef;
+        --thread: #ddd9d0;
+        --ink: #22252a;
+        --pencil: #5b6067;
+        --slate: #7b8087;
+        --course-ground: #edbfa6;
+        --course-ink: #8a3219;
+        --font-display: "Hedvig Letters Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        --font-body: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        --motion: 150ms ease-out;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #171512;
-          --ink: #f4eee2;
-          --soft: #a59c8e;
-          --line: #332f28;
-          --pop: #ff7a52;
-          --on-pop: #1c1a17;
-        }
+      @media (prefers-reduced-motion: reduce) {
+        :root { --motion: 0ms; }
       }
-      * { box-sizing: border-box; }
+      *, *::before, *::after { box-sizing: border-box; min-width: 0; }
       body {
         margin: 0;
-        min-height: 100svh;
-        display: grid;
-        place-items: center;
-        padding: 24px 16px;
-        background: var(--paper);
+        padding: 24px 16px 56px;
+        background: var(--page);
         color: var(--ink);
-        font: 17px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 17px/1.6 var(--font-body);
+        overflow-x: clip;
       }
-      main { width: 100%; max-width: 34rem; }
-      .day {
-        display: inline-block;
-        margin: 0 0 20px;
-        padding: 4px 10px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        color: var(--soft);
-        font-size: 0.8rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-      .day b { color: var(--pop); font-weight: 600; }
+      main { max-width: 38rem; margin: 0 auto; }
+      .day { margin: 0 0 24px; color: var(--pencil); font-size: 0.875rem; }
+      .drawing { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
       h1 {
-        margin: 0 0 12px;
-        font-size: clamp(2.4rem, 11vw, 4rem);
-        line-height: 1.02;
-        letter-spacing: -0.03em;
+        margin: 36px 0 16px;
+        font: 400 clamp(2.5rem, 8vw, 4rem)/1.12 var(--font-display);
+        letter-spacing: -0.01em;
         text-wrap: balance;
       }
       p { margin: 0 0 16px; text-wrap: pretty; }
-      .problem { color: var(--soft); }
-      nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 28px;
-      }
+      .lede { font-size: 1.1875rem; }
+      .problem { color: var(--pencil); }
+      .url { margin: 24px 0 0; padding: 16px; background: var(--linen); }
+      .url span { display: block; color: var(--pencil); font-size: 0.875rem; }
+      .url code { font: 600 1.0625rem/1.35 var(--font-body); overflow-wrap: anywhere; }
+      nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
       nav a {
-        padding: 10px 16px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        color: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 20px;
+        border: 1px solid var(--slate);
+        border-radius: 8px;
+        color: var(--ink);
         font-weight: 600;
         text-decoration: none;
+        transition: background var(--motion);
       }
-      nav a:first-child { background: var(--pop); border-color: var(--pop); color: var(--on-pop); }
-      nav a:hover { border-color: var(--ink); }
-      a:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
-      footer { margin-top: 40px; color: var(--soft); font-size: 0.85rem; }
-      footer a { color: inherit; }
+      nav a:hover { background: var(--linen); }
+      nav a:first-child { flex: 1 1 100%; background: var(--course-ink); border-color: var(--course-ink); color: var(--page); }
+      nav a:first-child:hover { background: var(--ink); border-color: var(--ink); }
+      a:focus-visible { outline: 2px solid var(--course-ink); outline-offset: 2px; }
+      footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--thread); color: var(--pencil); font-size: 0.875rem; }
+      footer a { color: var(--course-ink); }
     </style>
   </head>
   <body>
     <main>
-      <p class="day"><b>●</b> Day 32 of 40 for 40</p>
-      <h1>Day 32</h1>
-      <p>We're building this one live, right now. Nothing to click yet, but give it until 5pm UK time.</p>
+      <p class="day">Day 32 of 40 for 40, built live from London</p>
+      <svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Two people talking over tea">
+      <rect width="400" height="300" fill="var(--course-ground,#DDB8C6)"/>
+      <g fill="none" stroke="var(--course-ink,#6B2344)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M62 250 C60 204 64 176 84 164 C102 156 132 158 144 170 C156 186 158 214 158 250 Z" fill="var(--course-ink,#6B2344)"/>
+      <path d="M112 138 V160" stroke-width="25"/><path d="M112 138 V160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
+      <path d="M86 80 C86 54 142 54 142 86 C142 112 134 134 116 134 C98 134 86 110 86 80 Z" fill="var(--course-ground,#DDB8C6)"/>
+      <path d="M84 98 C70 56 100 40 120 44 C142 46 150 62 144 76 C130 78 116 74 108 68 C102 78 102 90 96 100 C92 106 86 104 84 98 Z" fill="var(--course-ink,#6B2344)"/>
+      <path d="M115 94 q5 5 10 0 M134 94 l7 12 l-7 2 M122 116 q6 6 12 0"/>
+      <g transform="translate(400 0) scale(-1 1)">
+      <path d="M62 250 C60 204 64 176 84 164 C102 156 132 158 144 170 C156 186 158 214 158 250" fill="var(--course-ground,#DDB8C6)"/>
+      <path d="M112 138 V160" stroke-width="25"/><path d="M112 138 V160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
+      <path d="M86 80 C86 54 142 54 142 86 C142 112 134 134 116 134 C98 134 86 110 86 80 Z" fill="var(--course-ground,#DDB8C6)"/>
+      <path d="M82 88 C70 48 102 38 118 42 C140 42 152 62 142 78 C130 64 112 66 106 72 C100 100 104 130 92 150 C74 148 70 118 82 88 Z" fill="var(--course-ink,#6B2344)"/>
+      <path d="M114 96 h10 M134 94 l7 12 l-7 2 M122 118 q5 -3 10 0"/>
+      <path d="M136 184 C150 216 160 226 182 206 L186 196" stroke-width="24"/><path d="M136 184 C150 216 160 226 182 206 L186 196" stroke="var(--course-ground,#DDB8C6)" stroke-width="14"/>
+      </g>
+      <path d="M82 184 C66 222 84 236 112 236 H160" stroke-width="25"/><path d="M82 184 C66 222 84 236 112 236 H160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
+      <path d="M40 252 H360"/>
+      <path d="M178 222 H210 C210 240 206 250 194 250 C182 250 178 240 178 222 Z" fill="#fff"/><path d="M210 228 C222 226 222 242 208 242"/>
+      <path d="M188 208 q-6 -8 0 -16 q6 -8 0 -16"/>
+      </g>
+      </svg>
+      <h1>Pearl</h1>
+      <p class="lede">You don't need to know what's wrong yet. Tell Pearl what feels off, inside Claude or ChatGPT. It works out where you are and where you want to be, builds a course at your level in the time you actually have, and changes it as you learn.</p>
       <p class="problem">The problem: "Unclear problem submission", from Shahnawaz.</p>
+      <p class="url"><span>Add it as a connector</span><code>https://pearl.build40for40.com/mcp</code></p>
       <nav>
+        <a href="https://build40for40.com/pearl/">Get Pearl</a>
         <a href="https://www.twitch.tv/40for40">Watch the build</a>
         <a href="https://github.com/build40for40/day32">Read the code</a>
         <a href="https://build40for40.com">All 40 days</a>

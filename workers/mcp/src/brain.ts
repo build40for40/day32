@@ -1,9 +1,51 @@
 import { DurableObject } from "cloudflare:workers";
-import type { BrainError, BrainSummary, Page, RecallHit, RememberResult, Rpc, WritePageInput, WritePageResult } from "./contract";
+import {
+  brainError,
+  isBrainError,
+  type BrainError,
+  type BrainSummary,
+  type Check,
+  type ConfirmDreamInput,
+  type Course,
+  type CreateCourseInput,
+  type DismissDreamInput,
+  type DreamDecision,
+  type GetHistoryInput,
+  type Goal,
+  type History,
+  type LogSessionInput,
+  type Page,
+  type Profile,
+  type RecallHit,
+  type RecordCheckInput,
+  type ReflectInput,
+  type ReflectResult,
+  type RememberResult,
+  type Rpc,
+  type ScreenState,
+  type Session,
+  type SetGoalInput,
+  type SetLevelInput,
+  type SetProfileInput,
+  type Topic,
+  type UpdateCourseInput,
+  type WritePageInput,
+  type WritePageResult,
+} from "./contract";
+import { runDreams, scheduleDream } from "./dream";
+import { recordCheck } from "./learning/checks";
+import { activeCourse, createCourse, getCourse, updateCourse } from "./learning/courses";
+import { confirmDream, dismissDream, DreamRollback } from "./learning/dreams";
+import { setGoal } from "./learning/goals";
+import { history } from "./learning/history";
+import { getProfile, setProfile } from "./learning/profile";
+import { saveReflection } from "./learning/reflections";
+import { logSession } from "./learning/sessions";
+import { setLevel } from "./learning/topics";
 import * as pages from "./memory/pages";
 import { rebuildRecallIndex, recall } from "./memory/recall";
 import { remember } from "./memory/remember";
-import { buildSummary } from "./memory/summary";
+import { buildScreenState, buildSummary } from "./memory/summary";
 import { migrate, RECALL_INDEX_VERSION } from "./schema";
 
 const ACTOR = "mcp";
@@ -24,22 +66,57 @@ export class LearnerBrain extends DurableObject<Env> {
   }
 
   async wipe(): Promise<void> {
+    await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     this.ready = false;
   }
 
-  private read<T>(fn: (sql: SqlStorage) => T): T {
+  async alarm(): Promise<void> {
     this.init();
-    return fn(this.sql);
+    await runDreams({ sql: this.sql, storage: this.ctx.storage, env: this.env });
   }
 
-  private write<T>(fn: (sql: SqlStorage) => T): T {
+  private read<T>(fn: (sql: SqlStorage, now: Date) => T): T {
     this.init();
-    return this.ctx.storage.transactionSync(() => fn(this.sql));
+    return fn(this.sql, new Date());
+  }
+
+  private write<T>(fn: (sql: SqlStorage, now: Date) => T): T {
+    this.init();
+    return this.ctx.storage.transactionSync(() => fn(this.sql, new Date()));
+  }
+
+  /** A write that a DreamRollback undoes whole, answering with its error. */
+  private writeAll<T>(fn: (sql: SqlStorage, now: Date) => T): T | BrainError {
+    try {
+      return this.write(fn);
+    } catch (e) {
+      if (e instanceof DreamRollback) return e.brainError;
+      throw e;
+    }
   }
 
   summary(): BrainSummary {
-    return this.read((sql) => buildSummary(sql, new Date()));
+    return this.read(buildSummary);
+  }
+
+  profile(): Profile | null {
+    return this.read(getProfile);
+  }
+
+  getCourse(courseId?: string): Course | BrainError {
+    return this.read((sql) => {
+      if (courseId === undefined) return activeCourse(sql) ?? brainError("course_not_found", "No course yet. Plan one first.");
+      return getCourse(sql, courseId) ?? brainError("course_not_found", `No course with id ${courseId}.`);
+    });
+  }
+
+  history(input: GetHistoryInput): History | BrainError {
+    return this.read((sql, now) => history(sql, input, now));
+  }
+
+  screen(courseId?: string): ScreenState | BrainError {
+    return this.read((sql, now) => buildScreenState(sql, now, courseId));
   }
 
   recall(query: string): RecallHit[] {
@@ -50,12 +127,56 @@ export class LearnerBrain extends DurableObject<Env> {
     return this.read((sql) => pages.readPage(sql, path));
   }
 
+  setProfile(input: SetProfileInput): Profile {
+    return this.write((sql, now) => setProfile(sql, input, now));
+  }
+
+  setGoal(input: SetGoalInput): Goal | BrainError {
+    return this.write((sql, now) => setGoal(sql, input, now));
+  }
+
+  createCourse(input: CreateCourseInput): Course | BrainError {
+    return this.write((sql, now) => createCourse(sql, input, now));
+  }
+
+  updateCourse(input: UpdateCourseInput): Course | BrainError {
+    return this.write((sql, now) => updateCourse(sql, input, now));
+  }
+
+  setLevel(input: SetLevelInput): Topic | BrainError {
+    return this.write((sql, now) => setLevel(sql, input, now));
+  }
+
+  logSession(input: LogSessionInput): Session | BrainError {
+    return this.write((sql, now) => logSession(sql, input, now));
+  }
+
+  recordCheck(input: RecordCheckInput): Check | BrainError {
+    return this.write((sql, now) => recordCheck(sql, input, now));
+  }
+
+  /** Saves the reflection, then schedules the dream pass over it. A repeat on the same day schedules nothing. */
+  async reflect(input: ReflectInput): Promise<ReflectResult | BrainError> {
+    const saved = this.write((sql, now) => saveReflection(sql, input, now));
+    if (isBrainError(saved)) return saved;
+    if (!saved.created) return { ...saved, dream: "not_scheduled" };
+    return { ...saved, dream: await scheduleDream(this.ctx.storage, saved.reflection.id, this.env) };
+  }
+
+  confirmDream(input: ConfirmDreamInput): DreamDecision | BrainError {
+    return this.writeAll((sql, now) => confirmDream(sql, input, now));
+  }
+
+  dismissDream(input: DismissDreamInput): DreamDecision | BrainError {
+    return this.write((sql, now) => dismissDream(sql, input, now));
+  }
+
   remember(fact: string): RememberResult {
-    return this.write((sql) => remember(sql, fact, new Date()));
+    return this.write((sql, now) => remember(sql, fact, now));
   }
 
   writePage(input: WritePageInput): WritePageResult | BrainError {
-    return this.write((sql) => pages.writePage(sql, input, new Date().toISOString(), ACTOR));
+    return this.write((sql, now) => pages.writePage(sql, input, now.toISOString(), ACTOR));
   }
 }
 

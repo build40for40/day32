@@ -1,5 +1,7 @@
 WORKOS_API_KEY=
+# Turns on the dream pass after brain.reflect. Without it every tool still works and no proposals appear.
 ANTHROPIC_API_KEY=
+# DREAM_MODEL=claude-opus-5-5
 
 # Local sign-in uses the staging WorkOS client, whose redirect and logout URIs include localhost:8787.
 WORKOS_CLIENT_ID=client_01M6E5ZDCH31RFHPJTD8N5JQZY

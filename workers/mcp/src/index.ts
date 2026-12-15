@@ -50,7 +50,9 @@ const provider = new OAuthProvider<Env>({
 
 export default {
   fetch(request, env, ctx) {
-    return provider.fetch(routeHost(request, env.MCP_RESOURCE), env, ctx);
+    const routed = routeHost(request, env.MCP_RESOURCE);
+    if (routed instanceof Response) return routed;
+    return provider.fetch(routed, env, ctx);
   },
 } satisfies ExportedHandler<Env>;
 
