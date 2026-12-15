@@ -63,6 +63,8 @@ From the Superthread page "Day 32 - plan & brief" (page 241).
 
 ## Onboarding and course updates
 
+See [Samira’s learning design scope and team handoffs](docs/learning-design/AGENTS.md) for ownership, skill drafts, weekly review rules and QA examples.
+
 Learning can cover any subject. A learner might want to earn £10k more, understand what makes a relationship healthy, or explore *How to Win Friends and Influence People*. A CV is optional. Start from the learner's words and help them identify something they can practise and demonstrate.
 
 ### Onboarding prompt
