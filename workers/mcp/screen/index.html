@@ -83,6 +83,10 @@ button:focus-visible { outline: var(--rule-strong) solid var(--focus); outline-o
 .page-link:first-of-type { margin-top: var(--space-3); }
 .page-link span { display: block; font-weight: var(--weight-body); margin-top: var(--space-1); }
 .page-link::after { color: var(--text); content: "›"; font: var(--size-heading) var(--font-display); }
+.notes { margin-top: var(--space-5); border-top: var(--rule) solid var(--line); }
+.notes summary { cursor: pointer; min-height: var(--tap); padding-block: var(--space-3); font-weight: var(--weight-strong); }
+.notes summary:focus-visible { outline: var(--rule-strong) solid var(--focus); outline-offset: 2px; }
+.notes + .references { margin-top: 0; }
 .references { margin-top: var(--space-4); border-block: var(--rule) solid var(--line); }
 .references summary, .references a { min-height: var(--tap); padding-block: var(--space-3); font-weight: var(--weight-strong); cursor: pointer; }
 .references a { display: block; color: var(--accent); text-underline-offset: 3px; }
