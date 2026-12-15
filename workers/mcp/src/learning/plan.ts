@@ -100,12 +100,14 @@ export function normalizeStep(raw: StepLike): Step {
 
 export function normalizePhase(raw: PhaseLike): Phase {
   const weekStart = raw.week_start ?? 1;
+  const weekEnd = raw.week_end ?? weekStart;
   return {
     id: raw.id,
     title: raw.title,
     purpose: raw.purpose ?? "",
     week_start: weekStart,
-    week_end: raw.week_end ?? weekStart,
+    week_end: weekEnd,
+    agreed_weeks: raw.agreed_weeks ?? { start: weekStart, end: weekEnd },
     exit_criteria: raw.exit_criteria ?? [],
     topic_ids: raw.topic_ids ?? [],
     milestone_id: raw.milestone_id ?? null,
@@ -242,28 +244,42 @@ const sittingOf = (step: Step): Sitting => ({ track: trackOf(step.kind), minutes
 /** An unexpanded phase's planned sessions, interleaved a week's worth of study then a week's worth of practice. */
 function plannedSittings(planned: NonNullable<Phase["planned"]>, schedule: Schedule | null, commitments: Commitments): Sitting[] {
   const split = splitPlanned(planned, commitments);
-  const remaining = { study: planned.study_sessions, practice: planned.practice_sessions };
-  const each = { study: remaining.study ? Math.round(split.study / remaining.study) : 0, practice: remaining.practice ? Math.round(split.practice / remaining.practice) : 0 };
+  const total = { study: planned.study_sessions, practice: planned.practice_sessions };
+  const remaining = { ...total };
+  const minutesOf = (track: Track, i: number) => Math.floor((split[track] * (i + 1)) / total[track]) - Math.floor((split[track] * i) / total[track]);
   const perWeek = { study: placementDays("study", schedule, commitments).size, practice: placementDays("practice", schedule, commitments).size };
   const sittings: Sitting[] = [];
   while (remaining.study + remaining.practice > 0) {
     for (const track of ["study", "practice"] as const) {
       const n = Math.min(perWeek[track], remaining[track]);
-      for (let i = 0; i < n; i++) sittings.push({ track, minutes: each[track] });
+      for (let i = 0; i < n; i++) sittings.push({ track, minutes: minutesOf(track, total[track] - remaining[track] + i) });
       remaining[track] -= n;
     }
   }
   return sittings;
 }
 
+interface Placed {
+  date: string;
+  track: Track;
+  minutes: number;
+}
+
 /**
  * Dates every upcoming step from max(start_date, today) over the learner's days, one sitting per day and track, packing
  * steps into a sitting while they fit its minutes. Steps keep their order and none is dated before the one ahead of it.
  * A review is study time but may sit on a practice day too, so a week that ends in practice can end its phase.
- * Done steps are never touched. No phase starts before its first week, and a phase that runs past its last week pushes
- * every later phase back by as many weeks. Unexpanded phases take their planned sessions' room before their review.
+ * Done steps are never touched. No phase starts before its agreed first week, and a phase that runs past its agreed last
+ * week pushes every later phase back by as many weeks. Weeks are worked out from the agreed ones every time, so a phase
+ * pushed back returns once the phase before it catches up. Unexpanded phases take their planned sessions' room before
+ * their review.
  */
 export function scheduleCourse(plan: PlanFields, commitments: Commitments | null, today: string): PlanFields {
+  return layOut(plan, commitments, today).plan;
+}
+
+/** scheduleCourse, along with every upcoming sitting it dated: steps and the planned sessions of unexpanded phases. */
+function layOut(plan: PlanFields, commitments: Commitments | null, today: string): { plan: PlanFields; placed: Placed[] } {
   const mine = commitments ?? NO_COMMITMENTS;
   const from = later(plan.start_date, today);
   const days: Record<Track, Set<number>> = { study: placementDays("study", plan.schedule, mine), practice: placementDays("practice", plan.schedule, mine) };
@@ -275,6 +291,7 @@ export function scheduleCourse(plan: PlanFields, commitments: Commitments | null
     used.set(key, (used.get(key) ?? 0) + step.minutes);
   }
   let earliest = from;
+  const placed: Placed[] = [];
   const place = (sitting: Sitting): string => {
     const capacity = mine[sitting.track]?.minutes ?? 0;
     for (let date = earliest; ; date = addDays(date, 1)) {
@@ -283,6 +300,7 @@ export function scheduleCourse(plan: PlanFields, commitments: Commitments | null
       const taken = used.get(key) ?? 0;
       if (taken === 0 || taken + sitting.minutes <= capacity) {
         used.set(key, taken + sitting.minutes);
+        placed.push({ date, track: sitting.track, minutes: sitting.minutes });
         earliest = date;
         return date;
       }
@@ -292,16 +310,22 @@ export function scheduleCourse(plan: PlanFields, commitments: Commitments | null
   const firstDay = (week: number) => addDays(plan.start_date, (week - 1) * 7);
 
   const upcoming = plan.steps.filter((step) => !isDone(step));
-  const placed = new Set<string>();
+  const inPhase = new Set<string>();
   const ordered: Step[] = [];
   const dateOf = (step: Step): Step => ({ ...step, scheduled_date: place(sittingOf(step)) });
   let shift = 0;
   const phases = plan.phases.map((phase) => {
+    const agreed = phase.agreed_weeks;
     const own = upcoming.filter((step) => step.phase_id === phase.id);
-    for (const step of own) placed.add(step.id);
+    for (const step of own) inPhase.add(step.id);
     const virtual = phase.planned ? plannedSittings(phase.planned, plan.schedule, mine) : [];
-    if (!own.length && !virtual.length) return phase;
-    earliest = later(earliest, firstDay(phase.week_start + shift));
+    if (!own.length && !virtual.length) {
+      const lastWork = plan.steps.filter((step) => step.phase_id === phase.id && isDone(step) && !isReview(step)).reduce((last, step) => later(last, step.done_on!), plan.start_date);
+      const weekEnd = Math.max(phase.week_start, agreed.end + shift, weekOf(lastWork));
+      shift = weekEnd - agreed.end;
+      return { ...phase, week_end: weekEnd };
+    }
+    earliest = later(earliest, firstDay(agreed.start + shift));
     const sittings: Sitting[] = [
       ...own.filter((step) => !isReview(step)).map(sittingOf),
       ...virtual,
@@ -313,20 +337,20 @@ export function scheduleCourse(plan: PlanFields, commitments: Commitments | null
       first ??= date;
       if (sitting.step) ordered.push({ ...sitting.step, scheduled_date: date });
     }
-    if (phase.status === "planned") shift += Math.max(0, weekOf(first!) - (phase.week_start + shift));
-    const weekStart = phase.week_start + shift;
-    const plannedEnd = phase.week_end + shift;
+    if (phase.status === "planned") shift += Math.max(0, weekOf(first!) - (agreed.start + shift));
+    const weekStart = agreed.start + shift;
+    const plannedEnd = agreed.end + shift;
     const weekEnd = Math.max(plannedEnd, weekOf(earliest));
     shift += weekEnd - plannedEnd;
     return { ...phase, week_start: weekStart, week_end: weekEnd };
   });
-  const orphans = upcoming.filter((step) => !placed.has(step.id)).map(dateOf);
+  const orphans = upcoming.filter((step) => !inPhase.has(step.id)).map(dateOf);
   const steps = [...plan.steps.filter(isDone), ...ordered, ...orphans];
   const lastWeek = Math.max(plan.horizon_weeks ?? 0, ...phases.map((phase) => phase.week_end));
   const lastDated = steps.reduce<string | null>((last, step) => (step.scheduled_date && (!last || step.scheduled_date > last) ? step.scheduled_date : last), null);
   const end = lastWeek > 0 ? addDays(plan.start_date, lastWeek * 7 - 1) : null;
   const target_end_date = end && lastDated ? later(end, lastDated) : (end ?? lastDated ?? plan.target_end_date);
-  return { ...plan, phases, steps, target_end_date };
+  return { plan: { ...plan, phases, steps, target_end_date }, placed };
 }
 
 function minutesByTrack(plan: Pick<PlanFields, "phases" | "steps">, commitments: Commitments): Record<Track, number> {
@@ -372,19 +396,7 @@ export function checkFit(plan: PlanFields, commitments: Commitments | null, toda
 
   const weeks = new Map<number, FitWeek>();
   const week = (n: number) => weeks.get(n) ?? weeks.set(n, { week: n, study_minutes: 0, practice_minutes: 0 }).get(n)!;
-  for (const step of plan.steps) {
-    if (isDone(step) || !step.scheduled_date) continue;
-    week(weekOf(step.scheduled_date))[`${trackOf(step.kind)}_minutes`] += step.minutes;
-  }
-  for (const phase of plan.phases) {
-    if (!phase.planned) continue;
-    const split = splitPlanned(phase.planned, mine);
-    const span = phase.week_end - phase.week_start + 1;
-    for (const track of ["study", "practice"] as const) {
-      const each = Math.floor(split[track] / span);
-      for (let n = phase.week_start; n <= phase.week_end; n++) week(n)[`${track}_minutes`] += each + (n === phase.week_end ? split[track] - each * span : 0);
-    }
-  }
+  for (const sitting of layOut(plan, mine, today).placed) week(weekOf(sitting.date))[`${sitting.track}_minutes`] += sitting.minutes;
   const firstWeek = weekOf(from);
   const lastShown = Math.max(lastWeek, ...weeks.keys());
   const per_week = Array.from({ length: Math.max(0, lastShown - firstWeek + 1) }, (_, i) => week(firstWeek + i));

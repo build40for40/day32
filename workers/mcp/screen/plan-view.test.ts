@@ -5,7 +5,7 @@ import { dayLabel, renderPhases, renderSession, renderTodayStep, renderTrack, re
 const TODAY = "2026-12-15";
 const AT = "2026-12-01T10:00:00.000Z";
 
-const PHASE: Omit<Phase, "id" | "title"> = { purpose: "", week_start: 1, week_end: 1, exit_criteria: [], topic_ids: [], milestone_id: null, review_step_id: "", description: "", planned: null, status: "planned", reviews: [], carried_gaps: [] };
+const PHASE: Omit<Phase, "id" | "title"> = { purpose: "", week_start: 1, week_end: 1, agreed_weeks: { start: 1, end: 1 }, exit_criteria: [], topic_ids: [], milestone_id: null, review_step_id: "", description: "", planned: null, status: "planned", reviews: [], carried_gaps: [] };
 const STEP: Omit<Step, "id" | "phase_id" | "title" | "kind" | "minutes"> = { topic: "", detail: "", done_on: null, objectives: [], outline: [], resources: [], output: "", check_question: "", checklist: [], scheduled_date: null };
 const fakePhase = (phase: Partial<Phase> & Pick<Phase, "id" | "title">): Phase => ({ ...PHASE, ...phase });
 const fakeStep = (step: Partial<Step> & Pick<Step, "id" | "phase_id" | "title" | "kind" | "minutes">): Step => ({ ...STEP, ...step });
