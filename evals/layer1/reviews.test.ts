@@ -22,7 +22,7 @@ describe("reviews", () => {
 
   check(["R3.1"], "a review listed mid-phase moves to the phase's end, keeping its minutes, and no second one is added", async () => {
     const { learner, goalId } = await plannedLearner();
-    const input = thirteenWeekCourse(goalId);
+    const input = thirteenWeekCourse(goalId, { allow_overrun: true });
     input.phases![0].steps!.splice(3, 0, { title: "Fake early review", kind: "review", minutes: 45 });
     const course: Course = await learner.must("createCourse", input);
     const phase = course.phases[0];
