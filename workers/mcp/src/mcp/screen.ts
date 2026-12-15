@@ -4,7 +4,8 @@ import { CONNECTOR_NAME, SCREEN_TOOL_NAMES, SCREEN_TOOLS, SHOW_COURSE_TOOL, type
 import type { z } from "zod";
 import { isBrainError, saveNotesInput, startLessonInput, screenDreamInput, screenRefreshInput, showCourseInput, type BrainError, type DreamDecision, type Lesson, type ScreenState, type ToolReply } from "../contract";
 import type { Brain } from "../brain";
-import { renderStep } from "../learning/render";
+import { currentPhase, isExpanded } from "../learning/plan";
+import { phaseLabel, renderPhaseLine, renderStep } from "../learning/render";
 import { SCREEN_HTML } from "./screen-html.generated";
 
 export const SCREEN_URI = "ui://pearl/course.html";
@@ -27,7 +28,15 @@ export function renderScreen(state: ScreenState): string {
   const { course } = state;
   if (course) {
     lines.push(`Course: ${course.title} (${course.id}), ${course.topics.length} topic${course.topics.length === 1 ? "" : "s"}. Next action: ${course.next_action}`);
-    lines.push(state.today_step ? `Today's step: ${renderStep(state.today_step)}` : "No step left on this course.");
+    const phase = currentPhase(course);
+    if (phase) lines.push(`It shows ${course.phases.length} phase${course.phases.length === 1 ? "" : "s"} on a timeline, each review as a checkpoint. Current phase: ${renderPhaseLine(course, phase)}`);
+    const waiting = phase && !isExpanded(phase) ? `${phaseLabel(course, phase.id)} isn't written out yet.` : "No step left on this course.";
+    lines.push(state.today_step ? `Today's step: ${renderStep(state.today_step)}` : waiting);
+    const due = state.review_due;
+    if (due?.kind === "weekly") lines.push("A weekly check is due.");
+    else if (due) lines.push(`A phase review is due for ${phaseLabel(course, due.phase_id ?? "")}${due.kind === "both" ? ", together with the weekly check as one sitting" : ""}.`);
+    const sessions = state.week.reduce((n, day) => n + day.steps.length, 0);
+    lines.push(`The week strip shows ${sessions} session${sessions === 1 ? "" : "s"} over the next 7 days. Each session opens to show its objectives, timed outline, resources, output and check question.`);
   } else {
     lines.push("There's no course yet, so it invites the learner to plan one.");
   }

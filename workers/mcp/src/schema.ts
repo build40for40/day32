@@ -138,11 +138,21 @@ const migrations: string[] = [
   );
   `,
   `ALTER TABLE lessons ADD COLUMN resources TEXT NOT NULL DEFAULT '[]';`,
+  `
+  ALTER TABLE courses ADD COLUMN phases TEXT NOT NULL DEFAULT '[]';
+  ALTER TABLE courses ADD COLUMN start_date TEXT;
+  ALTER TABLE courses ADD COLUMN target_end_date TEXT;
+  ALTER TABLE courses ADD COLUMN horizon_weeks INTEGER;
+  ALTER TABLE courses ADD COLUMN schedule TEXT;
+  ALTER TABLE checks  ADD COLUMN phase_id TEXT;
+  `,
 ];
 
 export const SCHEMA_VERSION = migrations.length;
 /** The version whose recall index covers every source: a database that started below it needs the index backfilled. */
 export const RECALL_INDEX_VERSION = 1;
+/** The version that gives courses phases: a database that started below it has its courses moved into phases once. */
+export const PHASES_VERSION = 5;
 
 /** Applies pending migrations, up to `to`, and returns the version the database started at. */
 export function migrate(sql: SqlStorage, now: string, to = migrations.length): number {

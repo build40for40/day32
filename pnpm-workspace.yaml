@@ -3,6 +3,7 @@ packages:
   - packages/*
   - workers/*
   - instructions
+  - evals
 
 allowBuilds:
   core-js-pure: false

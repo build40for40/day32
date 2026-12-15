@@ -6,6 +6,7 @@ import { brainFor, type LearnerBrain } from "./brain";
 import { isBrainError, type Course, type CreateCourseInput, type Goal, type SetGoalInput } from "./contract";
 import { createCourse } from "./learning/courses";
 import { setGoal } from "./learning/goals";
+import { setProfile } from "./learning/profile";
 import { BASE_PATH } from "./http";
 import { workosAuthenticateUrl, workosIssuer, workosJwksUrl, workosUserUrl } from "./workos";
 
@@ -253,4 +254,78 @@ export function seedCourseSql(sql: SqlStorage, now: Date, course: Partial<Create
   const created = createCourse(sql, { ...FAKE_COURSE, ...course, goal_id: goal.id }, now);
   if (isBrainError(created)) throw new Error(created.message);
   return { goal, course: created };
+}
+
+export const FAKE_STUDY_TIME = { minutes: 30, per_week: 5 };
+
+/** Three one-week phases from a Monday: the first two written out with two 30-minute sessions each, the third planned. */
+export const FAKE_PHASED_COURSE: CreateCourseInput = {
+  title: "Fake houseplants in phases",
+  summary: "A fake phased course about fake houseplants.",
+  colour: "moss",
+  success: "Names ten fake houseplants without a hint",
+  next_action: "Read the fake leaf shapes page, 30 minutes",
+  milestones: [
+    { title: "Fake leaf shapes known", done: false },
+    { title: "Fake families known", done: false },
+  ],
+  topics: [{ name: "Fake leaf shapes" }, { name: "Fake plant families" }, { name: "Fake watering" }],
+  schedule: { study_days: ["Mon", "Tue", "Wed", "Thu", "Fri"], practice_days: [] },
+  phases: [
+    {
+      title: "Fake leaves",
+      purpose: "Tell fake leaf shapes apart",
+      week_start: 1,
+      week_end: 1,
+      exit_criteria: ["Names five fake leaf shapes"],
+      topics: ["Fake leaf shapes"],
+      milestone: "Fake leaf shapes known",
+      steps: [
+        {
+          title: "Read about fake leaf shapes",
+          kind: "study",
+          minutes: 30,
+          topic: "Fake leaf shapes",
+          objectives: ["Name five fake leaf shapes"],
+          outline: [
+            { label: "Fake shapes explained", minutes: 20, kind: "concept" },
+            { label: "Fake shape quiz", minutes: 10, kind: "check" },
+          ],
+          resources: [{ title: "Fake leaf guide", author: "Fake Author", kind: "article" }],
+          output: "A fake sketch of five leaf shapes",
+          check_question: "Which fake leaf has lobes?",
+          checklist: ["Read the fake guide", "Sketch five fake shapes"],
+        },
+        { title: "Sort fake leaves by shape", kind: "study", minutes: 30, topic: "Fake leaf shapes" },
+      ],
+    },
+    {
+      title: "Fake families",
+      purpose: "Group fake plants into families",
+      week_start: 2,
+      week_end: 2,
+      exit_criteria: ["Groups ten fake plants by family"],
+      topics: ["Fake plant families"],
+      milestone: "Fake families known",
+      steps: [
+        { title: "Read about fake plant families", kind: "study", minutes: 30, topic: "Fake plant families" },
+        { title: "Group fake plants", kind: "study", minutes: 30, topic: "Fake plant families" },
+      ],
+    },
+    {
+      title: "Fake watering",
+      purpose: "Water fake plants the right amount",
+      week_start: 3,
+      week_end: 3,
+      exit_criteria: ["Sets a fake watering rota"],
+      topics: ["Fake watering"],
+      planned: { study_sessions: 2, practice_sessions: 0, minutes: 60 },
+    },
+  ],
+};
+
+/** Five 30-minute sittings a week, FAKE_GOAL and FAKE_PHASED_COURSE straight into a SqlStorage. */
+export function seedPhasedCourseSql(sql: SqlStorage, now: Date, course: Partial<CreateCourseInput> = {}): { goal: Goal; course: Course } {
+  setProfile(sql, { study: FAKE_STUDY_TIME }, now);
+  return seedCourseSql(sql, now, { ...FAKE_PHASED_COURSE, steps: undefined, ...course });
 }

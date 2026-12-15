@@ -1,9 +1,10 @@
 import { runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { migrate, SCHEMA_VERSION } from "./schema";
+import { migrate, PHASES_VERSION, SCHEMA_VERSION } from "./schema";
 import { getCourse } from "./learning/courses";
 import { startLesson } from "./learning/lessons";
-import { fakeUser, seedCourseSql, stubFor, withSql } from "./testing";
+import { prepare } from "./brain";
+import { fakeUser, stubFor, withSql } from "./testing";
 
 const RECALL_INDEX = ["recall_index", ...["config", "content", "data", "docsize", "idx"].map((shadow) => `recall_index_${shadow}`)];
 const TABLES = ["checks", "courses", "dreams", "file_versions", "files", "goals", "lessons", "links", "profile", ...RECALL_INDEX, "reflections", "schema_migrations", "sessions", "topics"];
@@ -18,14 +19,19 @@ describe("migrate", () => {
     });
   });
 
-  it("adds lessons to an existing learner without replacing their curriculum", async () => {
+  it("moves a learner already on lessons into phases, keeping their steps for their lesson pages", async () => {
     await runInDurableObject(stubFor(fakeUser()), (_, state) => {
       const sql = state.storage.sql;
-      migrate(sql, T, 2);
-      const { course } = seedCourseSql(sql, new Date(T));
-      expect(migrate(sql, T)).toBe(2);
-      expect(getCourse(sql, course.id)).toEqual(course);
-      const input = { course_id: course.id, step_id: course.steps[0].id };
+      migrate(sql, T, PHASES_VERSION - 1);
+      const step = { id: "st_fake000001", title: "Fake first step", kind: "study", minutes: 20, topic: "", detail: "", done_on: null };
+      sql.exec("INSERT INTO goals (id, x, y, created_at, updated_at) VALUES ('gl_fake000001', 'Fake x', 'Fake y', ?, ?)", T, T);
+      sql.exec("INSERT INTO courses (id, goal_id, title, steps, created_at, updated_at) VALUES ('co_fake000001', 'gl_fake000001', 'Fake course', ?, ?, ?)", JSON.stringify([step]), T, T);
+      prepare(sql, T);
+      const course = getCourse(sql, "co_fake000001")!;
+      expect(course.phases).toHaveLength(1);
+      expect(course.steps.map((s) => s.kind)).toEqual(["study", "review"]);
+      expect(course.steps[0]).toMatchObject({ id: step.id, title: step.title, minutes: 20, phase_id: course.phases[0].id });
+      const input = { course_id: "co_fake000001", step_id: step.id };
       expect(startLesson(sql, input, new Date(T))).toMatchObject({ ...input, revision: 1 });
     });
   });

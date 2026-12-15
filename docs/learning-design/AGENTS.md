@@ -30,7 +30,7 @@ These are semantic requirements. Engineering owns field names, validation and im
 
 ## Review timing and safe updates
 
-Use the weekly due flag from `open_day32`. Offer one recap after a long absence. A learner can request an earlier review. A proactive weekly reminder requires a separate delivery mechanism owned by platform. Do not assume one exists.
+Use the due flags from `open_pearl`: a weekly check, a phase review, or both as one sitting. Offer one recap after a long absence. A learner can request an earlier review. A proactive weekly reminder requires a separate delivery mechanism owned by platform. Do not assume one exists.
 
 Use existing authenticated scope. Keep a course decision separate from a profile decision. A learner can change their coaching preference without changing the syllabus. Use the course and review period to prevent duplicate reviews on retries. If only some writes succeed, report what persisted and retry only the missing changes. Never infer a permanent preference from one difficult week.
 

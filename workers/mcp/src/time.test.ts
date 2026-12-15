@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, isDate, londonDate, londonTime, longDay, shortDay } from "./time";
+import { addDays, isDate, londonDate, londonTime, longDay, mondayIndex, shortDay } from "./time";
 
 describe("London time", () => {
   it("reads the date and time in London, through both clock changes", () => {
@@ -33,5 +33,9 @@ describe("calendar maths", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDays("2026-03-28", 2)).toBe("2026-03-30");
     expect(addDays("2026-11-02", -3)).toBe("2026-10-30");
+  });
+
+  it("counts weekdays from Monday", () => {
+    expect(["2026-12-14", "2026-12-15", "2026-12-20"].map(mondayIndex)).toEqual([0, 1, 6]);
   });
 });

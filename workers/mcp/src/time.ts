@@ -34,7 +34,8 @@ function utcDay(date: string): Date {
   return new Date(`${date}T00:00:00Z`);
 }
 
-function mondayIndex(date: string): number {
+/** 0 for Monday to 6 for Sunday. */
+export function mondayIndex(date: string): number {
   return (utcDay(date).getUTCDay() + 6) % 7;
 }
 

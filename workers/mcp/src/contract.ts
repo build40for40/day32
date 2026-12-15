@@ -37,14 +37,125 @@ export const commitment = z.object({
 });
 export const textList = (max: number, each: number) => z.array(text(each).min(1)).max(max);
 
-export const milestoneInput = z.object({ title: text(200).min(2), done: z.boolean().default(false) });
-export const stepInput = z.object({
-  title: text(200).min(3),
-  kind: z.enum(["study", "practice"]),
-  minutes: count(1, 240),
-  topic: text(100).optional().describe("The topic's name, if the step is about one."),
-  detail: text(1000).optional(),
+export const MAX_PHASES = 16;
+export const MAX_STEPS_PER_PHASE = 40;
+export const MAX_COURSE_STEPS = 300;
+export const MAX_HORIZON_WEEKS = 104;
+export const MAX_SOURCE_CHARS = 20_000;
+export const DEFAULT_REVIEW_MINUTES = 30;
+export const MIN_REVIEW_MINUTES = 15;
+export const MAX_REVIEW_MINUTES = 90;
+export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+export const STEP_KINDS = ["study", "practice", "review"] as const;
+export type StepKind = (typeof STEP_KINDS)[number];
+export const OUTLINE_KINDS = ["concept", "example", "exercise", "check", "reading"] as const;
+export type OutlineKind = (typeof OUTLINE_KINDS)[number];
+export const RESOURCE_KINDS = ["paper", "docs", "book", "article", "video", "course", "tool", "other"] as const;
+export type ResourceKind = (typeof RESOURCE_KINDS)[number];
+export const PHASE_STATUSES = ["planned", "active", "in_review", "passed", "extended", "moved_on"] as const;
+export type PhaseStatus = (typeof PHASE_STATUSES)[number];
+export const REVIEW_OUTCOMES = ["passed", "extended", "moved_on"] as const;
+export type ReviewOutcome = (typeof REVIEW_OUTCOMES)[number];
+export const IMPORT_MODES = ["new_course", "merge"] as const;
+export type ImportMode = (typeof IMPORT_MODES)[number];
+export interface PassRule {
+  min_percent: number;
+  every_topic: boolean;
+}
+export const PASS_RULE: PassRule = { min_percent: 70, every_topic: true };
+
+/** Null when the outline is empty or its parts add up to the step's minutes, else what's wrong. */
+export function outlineProblem(minutes: number, outline: readonly { minutes: number }[] | undefined): string | null {
+  if (!outline?.length) return null;
+  const total = outline.reduce((sum, part) => sum + part.minutes, 0);
+  return total === minutes ? null : `The outline adds up to ${total} minutes but the step takes ${minutes}. Make the parts add up to the step's minutes.`;
+}
+
+export const milestoneInput = z.object({
+  id: entityId.optional().describe("An existing milestone's id to keep it. Leave it out for a new milestone."),
+  title: text(200).min(2),
+  done: z.boolean().default(false),
 });
+export const outlinePartInput = z.object({ label: text(200).min(2), minutes: count(1, 240), kind: z.enum(OUTLINE_KINDS) });
+export const resourceInput = z.object({ title: text(200).min(2), author: text(200).optional(), url: text(500).optional(), kind: z.enum(RESOURCE_KINDS) });
+export const stepInput = z
+  .object({
+    id: entityId.optional().describe("An existing step's id to keep it. Leave it out for a new step."),
+    phase_id: entityId.optional().describe("The phase it belongs to, when the step is listed outside its phase."),
+    title: text(200).min(3),
+    kind: z.enum(STEP_KINDS),
+    minutes: count(1, 240),
+    topic: text(100).optional().describe("The topic's name, if the step is about one."),
+    detail: text(1000).optional(),
+    objectives: textList(8, 300).optional(),
+    outline: z.array(outlinePartInput).max(12).optional().describe("Timed parts whose minutes add up to the step's minutes."),
+    resources: z.array(resourceInput).max(10).optional(),
+    output: text(500).optional().describe("What they'll make or show by the end."),
+    check_question: text(500).optional(),
+    checklist: textList(12, 300).optional(),
+    quiz: z.object({ question_count: count(1, 50) }).optional().describe("Review steps only."),
+  })
+  .superRefine((step, ctx) => {
+    const problem = outlineProblem(step.minutes, step.outline);
+    if (problem) ctx.addIssue({ code: "custom", message: problem, path: ["outline"] });
+    if (step.kind === "review" && (step.minutes < MIN_REVIEW_MINUTES || step.minutes > MAX_REVIEW_MINUTES))
+      ctx.addIssue({ code: "custom", message: `A review takes ${MIN_REVIEW_MINUTES} to ${MAX_REVIEW_MINUTES} minutes.`, path: ["minutes"] });
+    if (step.kind !== "review" && step.quiz) ctx.addIssue({ code: "custom", message: "Only a review step has a quiz.", path: ["quiz"] });
+  });
+export const plannedInput = z
+  .object({ study_sessions: count(0, MAX_STEPS_PER_PHASE), practice_sessions: count(0, MAX_STEPS_PER_PHASE), minutes: count(0, MAX_STEPS_PER_PHASE * 240) })
+  .refine((planned) => planned.study_sessions + planned.practice_sessions <= MAX_STEPS_PER_PHASE, `A phase plans at most ${MAX_STEPS_PER_PHASE} sessions.`);
+export const scheduleInput = z
+  .object({ study_days: z.array(z.enum(WEEKDAYS)).max(7), practice_days: z.array(z.enum(WEEKDAYS)).max(7) })
+  .refine((schedule) => new Set(schedule.study_days).size === schedule.study_days.length && new Set(schedule.practice_days).size === schedule.practice_days.length, "List each day once.");
+const phaseFields = {
+  title: text(120).min(3),
+  purpose: text(500).min(3),
+  week_start: count(1, MAX_HORIZON_WEEKS),
+  week_end: count(1, MAX_HORIZON_WEEKS),
+  exit_criteria: textList(8, 300).min(1),
+  topics: textList(12, 100).describe("The names of the course topics this phase covers."),
+  milestone: text(200).describe("The title of the milestone this phase reaches."),
+  description: text(1000),
+  planned: plannedInput.describe("For a phase not written out yet: its planned sessions and minutes."),
+  steps: z.array(stepInput).max(MAX_STEPS_PER_PHASE),
+};
+const weeksInOrder = (phase: { week_start?: number; week_end?: number }) => phase.week_start === undefined || phase.week_end === undefined || phase.week_end >= phase.week_start;
+const WEEKS_IN_ORDER = { message: "week_end can't be before week_start.", path: ["week_end"] };
+export const phaseInput = z
+  .object({
+    title: phaseFields.title,
+    purpose: phaseFields.purpose,
+    week_start: phaseFields.week_start,
+    week_end: phaseFields.week_end,
+    exit_criteria: phaseFields.exit_criteria,
+    topics: phaseFields.topics.optional(),
+    milestone: phaseFields.milestone.optional(),
+    description: phaseFields.description.optional(),
+    planned: phaseFields.planned.optional(),
+    steps: phaseFields.steps.optional(),
+  })
+  .refine(weeksInOrder, WEEKS_IN_ORDER);
+export const phasePatch = z
+  .object({
+    id: entityId.optional().describe("An existing phase's id to change it. Leave it out to add a new phase."),
+    title: phaseFields.title.optional(),
+    purpose: phaseFields.purpose.optional(),
+    week_start: phaseFields.week_start.optional(),
+    week_end: phaseFields.week_end.optional(),
+    exit_criteria: phaseFields.exit_criteria.optional(),
+    topics: phaseFields.topics.optional(),
+    milestone: phaseFields.milestone.optional(),
+    description: phaseFields.description.optional(),
+    planned: phaseFields.planned.optional(),
+    steps: phaseFields.steps.optional(),
+  })
+  .refine(
+    (phase) => phase.id !== undefined || [phase.title, phase.purpose, phase.week_start, phase.week_end, phase.exit_criteria].every((field) => field !== undefined),
+    "A new phase needs a title, purpose, week_start, week_end and exit_criteria.",
+  )
+  .refine(weeksInOrder, WEEKS_IN_ORDER);
 export const topicInput = z.object({
   name: text(100).min(2),
   prerequisites: textList(8, 100).optional(),
@@ -73,7 +184,51 @@ const changeIds = z
   .max(50);
 const steps = z.array(stepInput);
 const milestones = z.array(milestoneInput).max(12);
+
+type PlanLike = { steps?: { kind: StepKind; phase_id?: string }[]; phases?: { week_start?: number; week_end?: number; steps?: unknown[] }[]; horizon_weeks?: number };
+
+/** The course and per-phase step caps. Steps listed outside a phase count towards the phase they name. */
+function stepCapIssues(plan: PlanLike, ctx: z.RefinementCtx): void {
+  const phases = plan.phases ?? [];
+  const total = (plan.steps?.length ?? 0) + phases.reduce((sum, phase) => sum + (phase.steps?.length ?? 0), 0);
+  if (total > MAX_COURSE_STEPS) ctx.addIssue({ code: "custom", message: `A course holds at most ${MAX_COURSE_STEPS} steps.`, path: ["steps"] });
+  const perPhase = new Map<string, number>();
+  for (const step of plan.steps ?? []) perPhase.set(step.phase_id ?? "", (perPhase.get(step.phase_id ?? "") ?? 0) + 1);
+  if ([...perPhase.values()].some((n) => n > MAX_STEPS_PER_PHASE)) ctx.addIssue({ code: "custom", message: `A phase holds at most ${MAX_STEPS_PER_PHASE} steps.`, path: ["steps"] });
+}
+
+/** Step caps, phases in order without overlapping weeks, and phases inside the horizon. */
+function planIssues(plan: PlanLike, ctx: z.RefinementCtx): void {
+  stepCapIssues(plan, ctx);
+  const phases = plan.phases ?? [];
+  phases.forEach((phase, i) => {
+    const before = phases[i - 1];
+    if (before?.week_end !== undefined && phase.week_start !== undefined && phase.week_start <= before.week_end)
+      ctx.addIssue({ code: "custom", message: `Phase ${i + 1} starts in week ${phase.week_start}, before phase ${i} ends. List phases in order without overlapping weeks.`, path: ["phases", i, "week_start"] });
+  });
+  const lastWeek = Math.max(0, ...phases.map((phase) => phase.week_end ?? 0));
+  if (plan.horizon_weeks !== undefined && lastWeek > plan.horizon_weeks)
+    ctx.addIssue({ code: "custom", message: `The phases run to week ${lastWeek} but the horizon is ${plan.horizon_weeks} weeks.`, path: ["horizon_weeks"] });
+}
+
+const isWork = (step: { kind: StepKind }) => step.kind !== "review";
+
+/** A new course writes out only its first two phases: later ones hold a plan, and at most their review step. */
+function rollingWaveIssues(plan: { steps?: unknown[]; phases?: { steps?: { kind: StepKind }[]; planned?: unknown }[] }, ctx: z.RefinementCtx): void {
+  if (plan.phases === undefined) {
+    if (!plan.steps?.length) ctx.addIssue({ code: "custom", message: "Give the course its phases, or at least one step.", path: ["steps"] });
+    return;
+  }
+  if (plan.steps !== undefined) ctx.addIssue({ code: "custom", message: "Put each step inside its phase, not in steps.", path: ["steps"] });
+  plan.phases.forEach((phase, i) => {
+    const work = (phase.steps ?? []).filter(isWork).length;
+    if (i < 2 && work === 0) ctx.addIssue({ code: "custom", message: `Write out phase ${i + 1}'s sessions: a new course writes out its first two phases.`, path: ["phases", i, "steps"] });
+    if (i >= 2 && work > 0) ctx.addIssue({ code: "custom", message: `Phase ${i + 1} is written out later with brain.expandPhase. Give it planned sessions instead of steps.`, path: ["phases", i, "steps"] });
+    if (i >= 2 && phase.planned === undefined) ctx.addIssue({ code: "custom", message: `Give phase ${i + 1} its planned sessions and minutes.`, path: ["phases", i, "planned"] });
+  });
+}
 const goalStatus = z.enum(["active", "done", "dropped"]);
+const sourceText = z.string().trim().min(20).max(MAX_SOURCE_CHARS);
 const courseStatus = z.enum(["active", "paused", "done"]);
 const checkIds = (min: number) =>
   z
@@ -162,7 +317,7 @@ export const setGoalInput = z
   })
   .refine((input) => input.id !== undefined || (input.x !== undefined && input.y !== undefined), "A new goal needs both x and y.")
   .refine((input) => input.id === undefined || hasAnyKey(input, ["id"]), "Give at least one field to change besides id.");
-export const createCourseInput = z.object({
+const courseShape = z.object({
   goal_id: entityId.optional(),
   title: courseFields.title,
   summary: courseFields.summary,
@@ -171,9 +326,21 @@ export const createCourseInput = z.object({
   notes: courseFields.notes.optional(),
   next_action: courseFields.next_action,
   milestones: milestones.min(1),
-  steps: steps.min(1).max(40),
+  steps: steps.max(MAX_STEPS_PER_PHASE).optional(),
   topics: z.array(topicInput).min(1).max(12),
+  phases: z.array(phaseInput).min(1).max(MAX_PHASES).optional(),
+  start_date: isoDate.optional(),
+  horizon_weeks: count(1, MAX_HORIZON_WEEKS).optional(),
+  schedule: scheduleInput.optional(),
+  allow_overrun: z.boolean().optional(),
+  source_text: sourceText.optional(),
 });
+/** Time the learner gave in this chat that isn't saved in their profile yet. */
+const unsavedTime = { study: commitment.optional(), practice: commitment.optional() };
+/** A course in createCourse's shape before the rolling-wave rules: what importPlan takes as its draft. */
+export const courseDraftInput = courseShape.superRefine(planIssues);
+export const createCourseInput = courseShape.superRefine(planIssues).superRefine(rollingWaveIssues);
+export const previewCourseInput = courseShape.extend(unsavedTime).superRefine(planIssues).superRefine(rollingWaveIssues);
 export const updateCourseInput = z
   .object({
     id: entityId,
@@ -186,10 +353,56 @@ export const updateCourseInput = z
     next_action: courseFields.next_action.optional(),
     status: courseStatus.optional(),
     milestones: milestones.optional(),
-    steps: steps.max(40).optional(),
+    steps: steps.max(MAX_COURSE_STEPS).optional(),
     topics: z.array(topicPatch).min(1).max(12).optional(),
+    phases: z.array(phasePatch).min(1).max(MAX_PHASES).optional(),
+    remove_step_ids: z.array(entityId).min(1).max(MAX_COURSE_STEPS).optional(),
+    start_date: isoDate.optional(),
+    horizon_weeks: count(1, MAX_HORIZON_WEEKS).optional(),
+    schedule: scheduleInput.optional(),
+    allow_overrun: z.boolean().optional(),
+    source_text: sourceText.optional(),
   })
-  .refine((input) => hasAnyKey(input, ["id", "reason"]), "Give at least one field to change besides id and reason.");
+  .refine((input) => hasAnyKey(input, ["id", "reason", "allow_overrun"]), "Give at least one field to change besides id and reason.")
+  .superRefine(stepCapIssues);
+export const expandPhaseInput = z
+  .object({
+    course_id: entityId,
+    phase_id: entityId,
+    steps: z.array(stepInput).min(1).max(MAX_STEPS_PER_PHASE),
+    allow_overrun: z.boolean().optional(),
+  })
+  .refine((input) => input.steps.every((step) => step.phase_id === undefined || step.phase_id === input.phase_id), { message: "Every step goes in the phase being expanded.", path: ["steps"] });
+export const closePhaseInput = z
+  .object({
+    course_id: entityId.optional(),
+    phase_id: entityId,
+    outcome: z.enum(REVIEW_OUTCOMES),
+    check_id: entityId.optional(),
+    reflection_id: entityId.optional(),
+    catch_up: z.array(stepInput).min(1).max(MAX_STEPS_PER_PHASE).optional(),
+    gaps: textList(12, 300).optional(),
+    minutes: count(0, 600).optional(),
+  })
+  .refine((input) => input.outcome !== "passed" || (input.check_id !== undefined && input.reflection_id !== undefined), {
+    message: "Passing a phase needs the phase quiz's check_id and the review's reflection_id.",
+    path: ["outcome"],
+  })
+  .refine((input) => input.outcome !== "extended" || input.catch_up !== undefined, { message: "Extending a phase needs catch_up steps for the gaps.", path: ["catch_up"] })
+  .refine((input) => input.outcome === "extended" || input.catch_up === undefined, { message: "Only an extended phase takes catch_up steps.", path: ["catch_up"] })
+  .refine((input) => (input.catch_up ?? []).every(isWork), { message: "catch_up holds study and practice steps. Pearl adds the fresh review itself.", path: ["catch_up"] });
+export const importPlanInput = z
+  .object({
+    source_text: sourceText,
+    draft: courseDraftInput,
+    apparent_goal: text(500).min(3),
+    goal_id: entityId.optional(),
+    goal: goalFields.y.optional(),
+    course_id: entityId.optional(),
+    mode: z.enum(IMPORT_MODES),
+    ...unsavedTime,
+  })
+  .refine((input) => input.goal_id === undefined || input.goal === undefined, { message: "Send goal_id for a saved goal or goal for one that isn't saved yet, not both.", path: ["goal"] });
 export const setLevelInput = z.object({
   topic_id: entityId,
   level: count(0, MAX_LEVEL),
@@ -211,6 +424,7 @@ export const recordCheckInput = z.object({
   date: isoDate.optional(),
   kind: z.enum(["check", "quiz", "diagnostic"]),
   results: z.array(checkResultInput).min(1).max(12),
+  phase_id: entityId.optional(),
 });
 export const reflectInput = z.object({
   course_id: entityId.optional(),
@@ -239,7 +453,15 @@ export type WritePageInput = z.infer<typeof writePageInput>;
 export type SetProfileInput = z.infer<typeof setProfileInput>;
 export type SetGoalInput = z.infer<typeof setGoalInput>;
 export type CreateCourseInput = z.infer<typeof createCourseInput>;
+export type CourseDraftInput = z.infer<typeof courseDraftInput>;
+export type PreviewCourseInput = z.infer<typeof previewCourseInput>;
 export type UpdateCourseInput = z.infer<typeof updateCourseInput>;
+export type ExpandPhaseInput = z.infer<typeof expandPhaseInput>;
+export type ClosePhaseInput = z.infer<typeof closePhaseInput>;
+export type ImportPlanInput = z.infer<typeof importPlanInput>;
+export type PhaseInput = z.infer<typeof phaseInput>;
+export type PhasePatch = z.infer<typeof phasePatch>;
+export type MilestoneInput = z.infer<typeof milestoneInput>;
 export type SetLevelInput = z.infer<typeof setLevelInput>;
 export type LogSessionInput = z.infer<typeof logSessionInput>;
 export type RecordCheckInput = z.infer<typeof recordCheckInput>;
@@ -308,17 +530,85 @@ export interface Goal {
   updated_at: string;
 }
 export interface Milestone {
+  id: string;
   title: string;
   done: boolean;
 }
+export interface OutlinePart {
+  label: string;
+  minutes: number;
+  kind: OutlineKind;
+}
+export interface Resource {
+  title: string;
+  author?: string;
+  url?: string;
+  kind: ResourceKind;
+}
+export interface Quiz {
+  topic_ids: string[];
+  question_count: number;
+  pass_rule: PassRule;
+}
 export interface Step {
   id: string;
+  phase_id: string;
   title: string;
-  kind: "study" | "practice";
+  kind: StepKind;
   minutes: number;
   topic: string;
   detail: string;
   done_on: string | null;
+  objectives: string[];
+  outline: OutlinePart[];
+  resources: Resource[];
+  output: string;
+  check_question: string;
+  checklist: string[];
+  /** YYYY-MM-DD in Europe/London, null until scheduled. */
+  scheduled_date: string | null;
+  /** Review steps only. */
+  quiz?: Quiz;
+  /** Review steps only. */
+  required?: true;
+}
+export interface PhasePlanned {
+  study_sessions: number;
+  practice_sessions: number;
+  minutes: number;
+}
+export interface PhaseReview {
+  date: string;
+  outcome: ReviewOutcome;
+  check_id: string | null;
+  reflection_id: string | null;
+  /** Percent right on the phase quiz, null without one. */
+  score: number | null;
+  gaps: string[];
+}
+export interface Phase {
+  id: string;
+  title: string;
+  purpose: string;
+  /** Weeks count from the course's start_date, week 1 first. */
+  week_start: number;
+  week_end: number;
+  exit_criteria: string[];
+  topic_ids: string[];
+  milestone_id: string | null;
+  /** The phase's current review step. */
+  review_step_id: string;
+  description: string;
+  /** Set while the phase isn't written out yet. */
+  planned: PhasePlanned | null;
+  status: PhaseStatus;
+  /** Oldest first. */
+  reviews: PhaseReview[];
+  carried_gaps: string[];
+}
+export interface Schedule {
+  study_days: Weekday[];
+  practice_days: Weekday[];
 }
 export interface CourseChange {
   date: string;
@@ -347,10 +637,16 @@ export interface Course {
   notes: string;
   next_action: string;
   milestones: Milestone[];
+  phases: Phase[];
+  /** Done steps first, then upcoming ones in phase order, each phase ending in its review. */
   steps: Step[];
   topics: Topic[];
   changes: CourseChange[];
   page: string;
+  start_date: string;
+  target_end_date: string | null;
+  horizon_weeks: number | null;
+  schedule: Schedule | null;
   created_at: string;
   updated_at: string;
 }
@@ -401,6 +697,7 @@ export interface CheckResult {
 export interface Check {
   id: string;
   course_id: string;
+  phase_id: string | null;
   date: string;
   kind: "check" | "quiz" | "diagnostic";
   results: CheckResult[];
@@ -426,6 +723,101 @@ export interface History {
   checks: Check[];
   reflections: Reflection[];
 }
+export interface FitSide {
+  needed: number;
+  available: number;
+}
+export interface FitWeek {
+  week: number;
+  study_minutes: number;
+  practice_minutes: number;
+}
+/** Minutes still ahead against the time the learner committed, from max(start_date, today) to the course's last week. Reviews count as study. */
+export interface FitReport {
+  fits: boolean;
+  study: FitSide;
+  practice: FitSide;
+  shortfall_minutes: number;
+  /** Null when a kind falls short and has no weekly time at all. */
+  extra_weeks_needed: number | null;
+  per_week: FitWeek[];
+}
+export interface PreviewResult {
+  course: Course;
+  fit: FitReport;
+}
+export interface ClosePhaseResult {
+  course: Course;
+  phase: Phase;
+  session: Session;
+}
+export interface GoalCheck {
+  active_goal: Goal | null;
+  /** The goal the plan was compared with: the unsaved goal sent, else the saved goal's y. */
+  compared_goal: string | null;
+  apparent_goal: string;
+  differs: boolean;
+  needs_choice: boolean;
+}
+export interface ImportFlag {
+  phase_index: number;
+  step_index: number;
+  title: string;
+  issue: "too_big" | "too_small";
+  message: string;
+}
+export interface ImportMergePhase {
+  title: string;
+  week_start: number;
+  week_end: number;
+  /** False when the phase would hold planned sessions until it's expanded. */
+  written_out: boolean;
+  steps: string[];
+}
+export interface ImportMergeStep {
+  phase_id: string;
+  phase_title: string;
+  title: string;
+  kind: StepKind;
+  written_out: boolean;
+}
+/** What merging the draft would add to the course: new phases after its last one, new steps into phases of the same title, new topics. */
+export interface ImportMerge {
+  course_id: string;
+  phases_added: ImportMergePhase[];
+  steps_added: ImportMergeStep[];
+  topics_added: string[];
+}
+export interface ImportResult {
+  draft: CreateCourseInput;
+  goal_check: GoalCheck;
+  /** For mode merge, the course with the draft merged in. */
+  fit: FitReport;
+  flags: ImportFlag[];
+  /** Null for mode new_course. */
+  merge: ImportMerge | null;
+}
+export interface ReviewDue {
+  kind: "phase" | "weekly" | "both";
+  phase_id: string | null;
+  step_id: string | null;
+  date: string;
+}
+/** A phase review dated later in the same ISO week as a due weekly check, which waits to join it. */
+export interface CheckWaits {
+  phase_id: string;
+  step_id: string;
+  date: string;
+}
+export interface ExpansionDue {
+  phase_id: string;
+  starts: string;
+}
+export interface WeekDay {
+  date: string;
+  steps: Step[];
+}
+
 export type DreamScheduling = "scheduled" | "unavailable" | "not_scheduled";
 export interface ReflectResult {
   reflection: Reflection;
@@ -440,7 +832,7 @@ export type DreamArea = (typeof DREAM_AREAS)[number];
 export const DREAM_FIELDS = {
   profile: profileFields,
   goal: goalFields,
-  course: { ...courseFields, milestones, steps: steps.max(40), new_topic: topicInput },
+  course: { ...courseFields, milestones, steps: steps.max(MAX_COURSE_STEPS), new_topic: topicInput },
   topic: { name: topicInput.shape.name, prerequisites: textList(8, 100), gaps: textList(8, 300) },
   memory: { fact: rememberInput.shape.fact },
 };
@@ -536,7 +928,14 @@ export interface BrainSummary {
   courses: CourseLine[];
   today_step: Step | null;
   style: StyleRef;
+  /** False while a due weekly check waits for a phase review later the same week. */
   check_due: boolean;
+  /** A phase review once it's the next step, a weekly check, or both in one sitting. */
+  review_due: ReviewDue | null;
+  check_waits: CheckWaits | null;
+  expansion_due: ExpansionDue | null;
+  /** The next 7 days from today, each with its upcoming steps. */
+  week: WeekDay[];
   /** Date of the newest reflection on the active course. */
   last_reflection: string | null;
   /** Pending dreams, oldest first. */
@@ -551,6 +950,8 @@ export interface ScreenState {
   today_step: Step | null;
   style: StyleRef;
   dreams: Dream[];
+  review_due: ReviewDue | null;
+  week: WeekDay[];
 }
 /** What a tool handler returns: text for the chat, and optional structuredContent. */
 export interface ToolReply {
@@ -577,7 +978,10 @@ export type BrainErrorCode =
   | "dream_not_pending"
   | "change_not_found"
   | "dream_stale"
-  | "style_not_found";
+  | "style_not_found"
+  | "plan_does_not_fit"
+  | "review_required"
+  | "phase_locked";
 
 export const BRAIN_ERROR_STATUS: Record<BrainErrorCode, number> = {
   invalid_input: 400,
@@ -599,6 +1003,9 @@ export const BRAIN_ERROR_STATUS: Record<BrainErrorCode, number> = {
   change_not_found: 404,
   dream_stale: 409,
   style_not_found: 404,
+  plan_does_not_fit: 400,
+  review_required: 409,
+  phase_locked: 409,
 };
 
 export interface BrainError {
