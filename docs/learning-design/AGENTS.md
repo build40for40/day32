@@ -14,7 +14,7 @@ Each bar counts four milestones in order — scope agreed, draft available, inte
 | 4. Adaptation decisions | [Weekly review](reflect/SKILL.md) from decision through confirmed profile changes, course changes and learner recap | ██░░ 2/4 |
 | 5. Independent QA | [Cases and expected outcomes](qa.md) plus a run record when integrated | ██░░ 2/4 |
 
-Run one onboarding writer for 1–2 and one review writer for 3–4 in parallel. The QA agent owns only qa.md. Samira resolves ambiguous behaviour and approves wording. The repo monitor flags drift and has no write responsibilities.
+Run one onboarding writer for 1–2 and one review writer for 3–4 in parallel. The QA agent owns the acceptance cases and example conversations. Samira resolves ambiguous behaviour and approves wording. Check the live guide for supported operations before testing.
 
 ## What crosses each boundary
 
@@ -49,5 +49,9 @@ A learner can study 30 minutes and practise 20 minutes per week. They want to as
 - Learner sees “You recognised the technique on the quiz. This week we'll practise using it in two short conversations. I'll give you direct feedback, as requested.”
 
 ## Acceptance
+
+Use [the product plan](../plan.md) for intended behaviour and [the scaffold spec](../spec.md) for the initial implementation. Verify what the live guide actually exposes. Mark a case blocked if its required operations are missing.
+
+Run [cases 24–30](qa.md#returning-learners-and-interrupted-chats) against the packaged skills. In particular, test a change made on another screen between preview and approval. A prompt can re-read state but cannot guarantee atomic writes. Verify separately that the service rejects stale approvals and prevents duplicate reviews on retries. Record any missing protection as an integration issue.
 
 Run the QA cases against the packaged skills. Reopen the course in a fresh chat and compare saved state with the learner-facing summary. Link test evidence and record outstanding mismatches here before marking a unit verified.
