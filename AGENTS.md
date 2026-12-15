@@ -13,6 +13,11 @@ Shared 40 for 40 context, services and rules live in `../AGENTS.md`.
 A pnpm workspace, so the day can add artifacts without restructuring.
 
 - `apps/landing`: the landing page. Plain HTML in `public/day32/`, served as static assets by a Cloudflare Worker named `day32`. The folder is named after the URL path so the files match it.
+- `workers/mcp`: the `day32-mcp` Worker (`@day32/mcp`). OAuth and the MCP server for ChatGPT and Claude, a REST API at `/day32/api`, and one `LearnerBrain` Durable Object per person, plus the install page in `landing/`. A scaffold with placeholder tools. See `workers/mcp/README.md`.
+- `workers/mcp/screen`: the MCP App screen that `show_screen` draws in the chat. Built into `src/mcp/screen-html.generated.ts` (gitignored) by `scripts/build-screen.mjs`.
+- `instructions`: `@day32/instructions`, every tool name, description and the guide `open_day32` returns.
+- `plugin/skills/day32`: the Claude skill, generated from `instructions` with `pnpm --filter @day32/instructions skill`.
+- `docs`: [`architecture.md`](docs/architecture.md) (how the Worker fits together and how its Cloudflare and WorkOS setup was done), `plan.md` (what the scaffold is, what it ported from Day 24 and what's still open) and `spec.md` (the contract). `docs/learning-design/` holds the team's hand-written source drafts for skills and wording, still to be folded into `@day32/instructions`. They are separate from the generated `plugin/skills/day32`.
 - `apps/`, `workers/` and `packages/`: where the day's other apps, Workers and shared code go.
 
 `pnpm-workspace.yaml` lists the packages, the only lockfile is the root `pnpm-lock.yaml`, and the pnpm version is pinned in the root `package.json`. Run `pnpm install` from the root and `pnpm --filter <package> add <dep>` to add a dependency. Never npm or yarn, and never a `package-lock.json`. A new dependency with an install script needs an entry under `allowBuilds` in `pnpm-workspace.yaml`.
@@ -20,12 +25,17 @@ A pnpm workspace, so the day can add artifacts without restructuring.
 ## Commands
 
 - `pnpm dev`: the landing page at http://localhost:8787/day32/.
+- `pnpm test` and `pnpm typecheck`: run across every package that has them.
+- `pnpm --filter @day32/mcp dev`: the MCP Worker locally, with secrets in `workers/mcp/.dev.vars`.
+- `pnpm --filter @day32/instructions skill`: regenerate `plugin/skills/day32/SKILL.md`.
 - `pnpm run deploy`: deploy the landing page as the `40for40` wrangler profile. CI does this on every push to `main`.
-- Run wrangler as `pnpm --filter landing wrangler <args>`, never `npx wrangler`.
+- Run wrangler as `pnpm --filter landing wrangler <args>` or `pnpm --filter @day32/mcp wrangler <args>`, never `npx wrangler`.
 
 ## CI and CD
 
-`.github/workflows/ci.yml` runs on every PR and every push to `main`. PRs get a preview link in a comment once the Worker exists, which is after the first deploy. Pushes to `main` deploy the landing page. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret.
+`.github/workflows/ci.yml` runs on every PR and every push to `main`, with no paths filter so it can be a required check. It dry-runs the landing deploy, typechecks and tests `instructions` and `workers/mcp`, dry-runs the `workers/mcp` deploy, and gives PRs a preview link for the landing page in a comment once its Worker exists.
+
+Pushes to `main` deploy the landing page only. Deploys use the `CLOUDFLARE_API_TOKEN` organisation secret. The MCP Worker isn't deployed yet. Its KV namespace and WorkOS URLs are set up, and what's left before it ships is in [docs/architecture.md](docs/architecture.md).
 
 ## The problem
 
