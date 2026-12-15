@@ -168,12 +168,28 @@ a.btn:hover{background:var(--text);border-color:var(--text)}
 .ways{grid-template-columns:minmax(0,1fr)}
 .url .btn{width:100%}
 }
+
+.tour{margin-block:var(--space-7);padding-block:var(--space-7);border-top:1px solid var(--line)}
+.tour h2{font-size:clamp(2rem,4vw,3rem);line-height:1.08;margin:16px 0}
+.tour .intro{color:var(--text-muted);max-width:34em}
+.tour nav{display:flex;gap:6px;margin:24px 0 12px;flex-wrap:wrap}
+.tour nav a{font-size:var(--size-small);font-weight:var(--weight-strong);text-decoration:none;display:flex;align-items:center;min-height:var(--tap);padding:0 12px;color:var(--indigo-ink);border-radius:var(--radius-control)}
+.tour nav a:hover{background:var(--surface-sunk)}
+.tour nav a[aria-current]{background:var(--indigo-ink);color:white}
+.tour figure{margin:0;min-width:0}
+.tour .shot{display:block;overflow-y:auto;max-height:min(70vh,640px);border:1px solid var(--line);border-radius:var(--radius-panel);background:white}
+.tour #wiki-curriculum .shot{aspect-ratio:520/556;max-height:none}
+.tour img{display:block;width:100%;height:auto}
+.tour figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:var(--size-label);color:var(--text-muted)}
+.tour .caption{min-height:4.6em}
+@media(max-width:480px){.tour nav a{padding-inline:8px}.tour nav{gap:2px}.tour .caption{margin-bottom:12px}}
+@media(min-width:850px){.tour{display:grid;grid-template-columns:1fr 1.2fr;gap:6%;align-items:center}.tour .caption{max-width:24em}}
 </style>
 </head>
 <body>
 <header class="wrap top">
 <a class="mark" href="./" aria-label="Pearl, home">Pearl</a>
-<a class="btn" href="#install">Install</a>
+<nav aria-label="Pearl"><a href="#notebook" style="margin-right:16px">See a course</a><a class="btn" href="#install">Install</a></nav>
 </header>
 
 <main>
@@ -205,6 +221,40 @@ a.btn:hover{background:var(--text);border-color:var(--text)}
 <path d="M188 208 q-6 -8 0 -16 q6 -8 0 -16"/>
 </g>
 </svg>
+</section>
+
+<section class="tour wrap" id="notebook" aria-labelledby="tour-title">
+<div>
+<p class="label">Inside a sample course</p>
+<h2 id="tour-title">Build a personal Wikipedia with AI</h2>
+<p class="intro">Inspired by Andrej Karpathy’s approach, this course brings scattered chats, reading and project notes into one searchable wiki. Follow a lesson from the curriculum to the finished notebook page.</p>
+<nav aria-label="Course screenshots">
+<a href="#wiki-curriculum" data-caption="See all eight weeks, check your progress and return to the notes under each chapter.">Curriculum</a>
+<a href="#wiki-lesson" data-caption="Try a ten-minute exercise. What connects a note about human memory to a chat about AI agents? Write your idea beside Pearl’s prompt.">Lesson</a>
+<a href="#wiki-recap" data-caption="Pearl sums up the lesson and suggests what to try next. Your own notes stay exactly as you wrote them.">Recap</a>
+</nav>
+<p class="caption" aria-live="polite"></p>
+</div>
+<div>
+<figure id="wiki-curriculum">
+<div class="shot" tabindex="0" role="region" aria-label="Curriculum screenshot">
+<img src="./wiki-curriculum.png" alt="Four of sixteen steps complete. The next lesson connects two ideas. Chapters cover semantic search, retrieval, knowledge graphs, syncing, MCP, agents, testing and a personal wiki." width="1040" height="3796" loading="lazy">
+</div>
+<figcaption>Scroll for all eight chapters <a href="./wiki-curriculum.png" target="_blank" rel="noopener">View full screenshot ↗</a></figcaption>
+</figure>
+<figure id="wiki-lesson">
+<div class="shot" tabindex="0" role="region" aria-label="Lesson screenshot">
+<img src="./wiki-lesson.png" alt="The learner writes that people and agents both need a cue to recall an old memory." width="1040" height="1666" loading="lazy">
+</div>
+<figcaption>Sample lesson <a href="./wiki-lesson.png" target="_blank" rel="noopener">View full screenshot ↗</a></figcaption>
+</figure>
+<figure id="wiki-recap">
+<div class="shot" tabindex="0" role="region" aria-label="Recap screenshot">
+<img src="./wiki-recap.png" alt="The original notes sit below Pearl’s recap and a challenge to label ten links and test which help with recall." width="1040" height="1990" loading="lazy">
+</div>
+<figcaption>Sample recap <a href="./wiki-recap.png" target="_blank" rel="noopener">View full screenshot ↗</a></figcaption>
+</figure>
+</div>
 </section>
 
 <section class="wrap story" aria-label="Why it’s called Pearl">
@@ -251,6 +301,27 @@ a.btn:hover{background:var(--text);border-color:var(--text)}
 </nav>
 </footer>
 <script>
+const tour = document.querySelector(".tour");
+const slides = tour.querySelectorAll("figure");
+const links = tour.querySelectorAll("nav a");
+function showSlide(index) {
+  slides.forEach((slide, i) => {
+    slide.hidden = i !== index;
+    if (i === index) slide.querySelector(".shot").scrollTop = 0;
+  });
+  links.forEach((link, i) => {
+    if (i === index) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  });
+  tour.querySelector(".caption").textContent = links[index].dataset.caption;
+}
+links.forEach((link, i) => link.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  showSlide(i);
+}));
+showSlide(0);
+
 document.querySelectorAll("[data-copy]").forEach((button) => {
   button.addEventListener("click", async () => {
     try {
