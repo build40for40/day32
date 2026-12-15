@@ -137,6 +137,7 @@ const migrations: string[] = [
     UNIQUE(course_id, step_id, previous_id)
   );
   `,
+  `ALTER TABLE lessons ADD COLUMN resources TEXT NOT NULL DEFAULT '[]';`,
 ];
 
 export const SCHEMA_VERSION = migrations.length;

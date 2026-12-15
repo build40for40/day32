@@ -355,7 +355,7 @@ export const LOG_SESSION_METHOD: MethodWording = {
   },
 };
 
-const PAGE_RESULT = "a lesson page with id, course, step, topic, title, content, learner_notes, summary, revision and finished_at";
+const PAGE_RESULT = "a lesson page with id, course, step, topic, title, content, learner_notes, references, summary, revision and finished_at";
 const START_LESSON_METHOD: MethodWording = {
   name: API_NAMES.startLesson,
   description: "Start or resume a notebook page for this step. Reuse the returned page on retries.",
@@ -376,6 +376,7 @@ const UPDATE_LESSON_METHOD: MethodWording = {
     id: LESSON_ID,
     revision: REVISION,
     content: LESSON_CONTENT,
+    references: "Complete list of up to eight {kind: source, reading or video, title, url, reason}. Use verified public HTTPS links. Omit to keep. Finished pages accept references alone.",
     summary: "Final recap and next step, up to 2000 characters. Closes this lesson page.",
   },
 };
@@ -535,7 +536,7 @@ Use Socratic questions for discovery during Plan. Only when teaching a session, 
 
 ## Course notebook
 
-Use \`show_course\` for the saved curriculum and progress, including after course changes. Looking around is read-only. When the learner starts a saved lesson, use \`brain.startLesson\` for the course and step, then \`show_course\` with \`lesson_id\` to open the returned page. Reuse an unfinished page. Keep Pearl's teaching current with \`brain.updateLesson\` as you go. Read the latest revision with \`brain.getLesson\` before tidying. Keep the learner's notes intact. Finish with a separate summary, log the sitting once and return to the curriculum. Unsaved trials skip all writes.
+Use \`show_course\` for the saved curriculum and progress, including after course changes. Looking around is read-only. When the learner starts a saved lesson, use \`brain.startLesson\` for the course and step, then \`show_course\` with \`lesson_id\` to open the returned page. Reuse an unfinished page. Keep sources and optional reading or videos in the lesson’s collapsed references. Only include real links you verified or the learner supplied. Keep Pearl's teaching current with \`brain.updateLesson\` as you go. Read the latest revision with \`brain.getLesson\` before tidying. Keep the learner's notes intact. Finish with a separate summary, log the sitting once and return to the curriculum. Unsaved trials skip all writes.
 
 ## Weekly check
 

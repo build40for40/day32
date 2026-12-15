@@ -218,6 +218,31 @@ let saveError = "";
 let timer: number | undefined;
 const conflict = () => !!draft && draft.base !== selected()?.learner_notes;
 
+function renderReferences(page: Lesson): string {
+  const items = (page.references ?? []).flatMap((ref) => {
+    let url: URL;
+    try { url = new URL(ref.url); } catch { return []; }
+    if (url.protocol !== "https:" || url.username || url.password) return [];
+    const type = ref.kind === "source" ? "Source" : ref.kind === "video" ? "Watch" : "Read";
+    return [`<li><a href="${h(url.href)}" target="_blank" rel="noopener noreferrer">${h(ref.title)}</a>
+      <p class="label">${type} · ${h(url.hostname)}</p><p>${h(ref.reason)}</p></li>`];
+  });
+  return `<details class="references"><summary>References &amp; further learning${items.length ? " (" + items.length + ")" : ""}</summary>
+    ${items.length ? "<ul>" + items.join("") + "</ul>" : "<p>Ask Pearl for a source, an article or a short video about this lesson.</p>"}
+    <p role="status"></p></details>`;
+}
+
+root.addEventListener("click", (event) => {
+  const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(".references a");
+  if (!link || !app.getHostCapabilities()?.openLinks) return;
+  event.preventDefault();
+  const fallback = () => {
+    const status = root.querySelector(".references [role=status]");
+    if (status) status.textContent = "Copy this link into your browser. " + link.href;
+  };
+  void app.openLink({ url: link.href }).then((result) => { if (result.isError) fallback(); }, fallback);
+});
+
 function renderLesson(course: Course, page: Lesson): string {
   const topic = course.topics.find((item) => item.id === page.topic_id);
   const step = course.steps.find((item) => item.id === page.step_id);
@@ -234,6 +259,7 @@ function renderLesson(course: Course, page: Lesson): string {
     <p class="label" id="hint">These notes save to your notebook and are shared with Pearl. Leave out sensitive details.</p>
     <textarea id="notes" rows="6" maxlength="12000" aria-describedby="hint" placeholder="What did you try? What would you change?"></textarea>
     <p role="status" class="label" id="save"></p><div id="resolve"></div>
+    ${renderReferences(page)}
     <div class="row">${page.finished_at ? (step ? `<button class="primary" data-act="start" data-id="${h(step.id)}">Start another lesson</button>` : "") : actions}</div>`;
 }
 
@@ -269,12 +295,16 @@ function render(): void {
   document.documentElement.dataset.course = screen.course?.colour ?? "clay";
   const page = selected();
   const body = screen.course ? page ? renderLesson(screen.course, page) : renderCourse(screen, screen.course) : renderEmpty(screen);
+  const keepOpen = root.querySelector<HTMLDetailsElement>(".references[open]")?.dataset.lesson === page?.id;
   const old = root.querySelector<HTMLTextAreaElement>("#notes");
   const editing = old && old === document.activeElement;
   const alert = state.failed ? `<p class="alert" role="alert">${h(state.failed)}</p>` : "";
   root.innerHTML = `${body}${alert}<p class="label" id="sync" role="status"></p>
     <div class="foot"><p class="label">${h(screen.style.title)} style · Auto-refresh on</p><button class="quiet" data-act="refresh" ${state.busy ? "disabled" : ""}>${state.busy ? "Refreshing…" : "Refresh"}</button></div>`;
   if (page) {
+    const refs = root.querySelector<HTMLDetailsElement>(".references")!;
+    refs.dataset.lesson = page.id;
+    refs.open = keepOpen;
     const area = root.querySelector<HTMLTextAreaElement>("#notes")!;
     area.value = draft?.text ?? page.learner_notes;
     area.readOnly = state.busy;

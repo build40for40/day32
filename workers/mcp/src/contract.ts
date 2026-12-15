@@ -102,11 +102,22 @@ export const startLessonInput = z.strictObject({
   content: text(12000).optional(),
 });
 const lessonRevision = { id: entityId, revision: z.number().int().positive() };
+const referenceInput = z.strictObject({
+  kind: z.enum(["source", "reading", "video"]),
+  title: text(150).min(1),
+  url: text(1500).refine((value) => {
+    const url = URL.parse(value);
+    return url?.protocol === "https:" && !url.username && !url.password;
+  }, "Use a public HTTPS link without credentials."),
+  reason: text(240).min(1),
+});
+export type LessonReference = z.infer<typeof referenceInput>;
 export const updateLessonInput = z.strictObject({
   ...lessonRevision,
+  references: z.array(referenceInput).max(8).optional(),
   content: text(12000).min(1).optional(),
   summary: text(2000).min(1).optional(),
-}).refine((input) => input.content !== undefined || input.summary !== undefined, "Give the lesson text or a closing summary.");
+}).refine((input) => input.content !== undefined || input.summary !== undefined || input.references !== undefined, "Give lesson text, references or a closing summary.");
 export const saveNotesInput = z.strictObject({ ...lessonRevision, learner_notes: z.string().max(12000) });
 export const executeInput = z.object({ code: z.string().trim().min(1).max(20_000) });
 export const screenRefreshInput = showCourseInput;
@@ -351,6 +362,7 @@ export interface CourseLine {
   colour: CourseColour;
 }
 export interface Lesson {
+  references: LessonReference[];
   id: string;
   course_id: string;
   step_id: string;
