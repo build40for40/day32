@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Day 32 brand guidelines</title>
+<meta name="claude:search" content="Brand guidelines for Day 32, a personal learning companion that works inside an AI chat. Shows the idea, principles, colour, type, illustration, components and voice, with a sample lesson. White pages with a warm serif, simple line people and one natural colour per course. Also called a style guide or brand book.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Each sheet: the rule in plain words on the left, the thing itself on the right. Prints as one sheet per page. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface);color:var(--text);font:var(--size-body)/var(--leading-body) var(--font-body);overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-display);line-height:var(--leading-tight);text-wrap:balance}
+h2{font-size:2.75rem}h3{font-size:1.375rem;line-height:1.3}
+img{display:block;width:100%;height:auto}
+code{font:inherit;overflow-wrap:anywhere}
+small,.m{font-size:var(--size-label);line-height:1.45;color:var(--text-muted)}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);min-height:62.5vw;border-bottom:1px solid var(--line)}
+.side{background:var(--surface-sunk);padding:56px 40px 40px;display:flex;flex-direction:column;gap:24px}
+.side>p{color:var(--text-muted)}.side li{margin-bottom:18px}.side li p{font-size:var(--size-small);color:var(--text-muted);margin-top:4px}
+.side .m{margin-top:auto}
+.main{padding:64px 6vw 64px;display:flex;flex-direction:column;justify-content:center;gap:40px}
+.g{display:grid;gap:32px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.lab{font-weight:600;font-size:var(--size-small);margin-bottom:12px}
+.cover{background:var(--course-ground);color:var(--course-ink);min-height:62.5vw;display:grid;grid-template-columns:2fr 3fr;align-items:center;gap:4vw;padding:56px 6vw}
+.cover h1{font-size:clamp(2.75rem,6.5vw,6.5rem)}.cover p{font-size:1.25rem;line-height:1.5;margin-top:24px;max-width:26rem}.cover small{color:inherit;display:block;margin-top:48px}
+.sw{height:150px;border:1px solid var(--line);margin-bottom:12px}
+.pair{display:grid;grid-template-columns:2fr 1fr;height:150px;margin-bottom:12px}
+.pair i:first-child{background:var(--course-ground)}.pair i{background:var(--course-ink)}
+b{font-weight:600}
+.bar{display:flex;height:150px;border:1px solid var(--line)}.bar i{display:block}
+.big{font:400 3.25rem/1 var(--font-display)}
+table{width:100%;border-collapse:collapse;font-size:var(--size-small)}td,th{padding:9px 12px 9px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}th{color:var(--text-muted)}
+.chip{display:inline-block;padding:3px 12px;min-width:6.5rem}
+.abc{font:400 clamp(2.5rem,5.6vw,5.6rem)/1.15 var(--font-display);overflow-wrap:anywhere}
+.abc2{font:400 clamp(1.25rem,2.7vw,2.7rem)/1.35 var(--font-body);overflow-wrap:anywhere}
+.scale{display:grid;gap:18px}.scale>div{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:24px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:16px}
+.btn{font:600 var(--size-body)/1.2 var(--font-body);min-height:var(--tap);padding:0 22px;border-radius:var(--radius-control);border:1px solid transparent;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;transition:background var(--motion)}
+.btn:hover{background:var(--text)}.btn:focus-visible,.ring{outline:2px solid var(--focus);outline-offset:2px}
+.q{background:var(--surface);color:var(--text);border-color:var(--line-strong)}.q:hover{background:var(--surface-sunk)}
+.off,.off:hover{background:var(--surface-sunk);color:var(--text-muted)}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.ch{min-height:var(--tap);border:1px solid var(--line-strong);border-radius:var(--radius-control);padding:11px 16px;display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:1rem}
+.ch.y{border:2px solid var(--text)}
+.ex{background:var(--surface-sunk);padding:22px}
+.map li{display:grid;grid-template-columns:1.75rem minmax(0,1fr) auto;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ki{font:400 var(--size-idea)/var(--leading-snug) var(--font-display)}
+.ph{width:390px;max-width:100%;border:1px solid var(--line);background:var(--surface);padding:0 0 24px}
+.ph .in{padding:20px 22px 0;display:grid;gap:14px}.ph h3{font-size:1.875rem;line-height:1.15}
+.ph p{font-size:1rem;line-height:1.55}
+.notes li{display:grid;grid-template-columns:2rem minmax(0,1fr);gap:12px;margin-bottom:22px}.notes i{font:400 1.375rem/1.2 var(--font-display);color:var(--accent)}
+.say div{border-top:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:3fr 2fr;gap:32px;align-items:baseline}
+.say q{font:400 1.5rem/1.35 var(--font-display);quotes:none}.say s{color:var(--text-muted)}
+.pr{gap:56px}.pr h3{font-size:2rem;margin-bottom:8px}.pr p{font-size:1.1875rem}
+.use{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+@media screen and (max-width:900px){.sheet,.cover{display:block;min-height:0}.side{padding:36px 22px 28px}.side .m{display:none}.main{padding:36px 22px 48px}.cover{padding:40px 22px}.cover img{margin-top:32px}.cover small{margin-top:24px}
+.g3,.g2,.say div{grid-template-columns:minmax(0,1fr)}.say div{gap:8px}.g5,.use{grid-template-columns:repeat(2,minmax(0,1fr))}.sw,.pair{height:96px}.scale>div{grid-template-columns:minmax(0,1fr);gap:4px}h2{font-size:2.25rem}}
+@page{size:1600px 1000px;margin:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet,.cover{height:1000px;min-height:0;break-after:page;break-inside:avoid;border:0;overflow:hidden}.sheet:last-of-type{break-after:auto}.main{padding:48px 90px}.sw,.pair,.bar{height:140px}}
+</style>
+</head>
+<body>
+<header class="cover">
+<div><h1>The Quiet Page</h1><p>Brand guidelines for Day 32. White space, good words and one simple drawing, so the lesson is the main thing.</p><small>Version 0.1, 15 December 2026. Day 32 is a placeholder name.</small></div>
+<img src="illustrations/kneading.svg" alt="A person kneading dough at a table">
+</header>
+<main>
+
+<section class="sheet"><div class="side"><h2>The idea</h2><p>Japanese restraint and Scandinavian usefulness, with the wit of a magazine illustration.</p><p>You should feel intelligent, and met at your own level. Like talking to someone a few levels above you who never talks down.</p><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div class="g g2" style="align-items:center"><div><p class="ki" style="font-size:2.5rem;line-height:1.2">A well-made page with one good drawing on it.</p><p style="margin-top:24px">White and the words do most of the work. One drawing tells you the subject before you've read anything. Colour makes it pop, then gets out of the way.</p></div><img src="illustrations/reading.svg" alt="A person reading in an armchair"></div>
+<div><p class="lab">It must never become</p><div class="g g3"><div><h3>Fake Japanese</h3><p class="m">No cherry blossom, brush lettering or decorative Japanese text.</p></div><div><h3>A generic minimal app</h3><p class="m">Empty isn't enough. Every screen needs one considered detail.</p></div><div><h3>A LinkedIn course</h3><p class="m">No hustle culture, and nothing pretentious.</p></div></div></div></div></section>
+
+<section class="sheet"><div class="side"><h2>Principles</h2><p>Six rules behind every choice here. If you only read one sheet, read this one.</p><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div class="g g2 pr">
+<div><h3>The lesson is the main thing</h3><p>If a detail competes with the words, it goes.</p></div>
+<div><h3>One drawing per screen</h3><p>It says what the subject is before you read a word.</p></div>
+<div><h3>One colour per course</h3><p>It lives in the drawing, the next action and links. Nowhere else.</p></div>
+<div><h3>One considered detail</h3><p>A drawing, a turn of phrase or a beautiful heading. Never just empty.</p></div>
+<div><h3>Space before boxes</h3><p>Use space first, then a thin line, then a Linen panel. Never a shadow.</p></div>
+<div><h3>Big enough to tap</h3><p>Buttons and inputs are 48px tall on every screen.</p></div></div></div></section>
+
+<section class="sheet"><div class="side"><h2>Colour</h2><p>White and dark text carry the page. Five natural pairs give each course its own character.</p><ul><li><h3>Ground and ink</h3><p>Ground is the flat background of the drawing. Ink is the line, the next action and links.</p></li><li><h3>Pick by subject</h3><p>Choose the closest match. If two fit, use one the learner doesn't have yet.</p></li></ul><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div><p class="lab">Page</p><div class="g g3"><div><div class="sw" style="background:var(--page)"></div><b>Page</b> #FFFFFF<p class="m">The background of everything</p></div><div><div class="sw" style="background:var(--linen)"></div><b>Linen</b> #F6F4EF<p class="m">Sets one thing apart</p></div><div><div class="sw" style="background:var(--thread)"></div><b>Thread</b> #DDD9D0<p class="m">Thin dividing lines</p></div></div></div>
+<div><p class="lab">Text</p><div class="g g3"><div><div class="sw" style="background:var(--ink)"></div><b>Ink</b> #22252A<p class="m">Headings and lessons. Replaces black</p></div><div><div class="sw" style="background:var(--pencil)"></div><b>Pencil</b> #5B6067<p class="m">Times, labels and captions</p></div><div><div class="sw" style="background:var(--slate)"></div><b>Slate</b> #7B8087<p class="m">Edges of inputs. Never text</p></div></div></div>
+<div><p class="lab">Course colours</p><div class="g g5">
+<div data-course="clay"><div class="pair"><i></i><i></i></div><b>Clay</b><p class="m">#EDBFA6, #8A3219<br>Making and cooking. The default</p></div>
+<div data-course="moss"><div class="pair"><i></i><i></i></div><b>Moss</b><p class="m">#C5CDA1, #374B20<br>Nature, health and the body</p></div>
+<div data-course="indigo"><div class="pair"><i></i><i></i></div><b>Indigo</b><p class="m">#B3C0DE, #26356F<br>Books, languages and ideas</p></div>
+<div data-course="ochre"><div class="pair"><i></i><i></i></div><b>Ochre</b><p class="m">#EFD28A, #69420A<br>Strategy, money, work and tech</p></div>
+<div data-course="plum"><div class="pair"><i></i><i></i></div><b>Plum</b><p class="m">#DDB8C6, #6B2344<br>People and the arts</p></div></div></div></div></section>
+
+<section class="sheet"><div class="side"><h2>Using colour</h2><p>Colour is the accent, never the main event. These proportions hold on every screen.</p><ul><li><h3>One course, one colour</h3><p>Never two in the same lesson.</p></li><li><h3>Keep ground in the drawing</h3><p>Never behind lesson text. A cover is the one exception.</p></li><li><h3>Never colour alone</h3><p>Right, not yet and done always get an icon and a word.</p></li></ul><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div><div class="bar" aria-hidden="true"><i style="width:68%;background:var(--page)"></i><i style="width:12%;background:var(--linen)"></i><i style="width:12%;background:var(--ink)"></i><i style="width:5%;background:var(--clay)"></i><i style="width:3%;background:var(--clay-ink)"></i></div><div class="g g3" style="margin-top:24px"><div><p class="big">80%</p><p>White and Linen</p></div><div><p class="big">12%</p><p>Ink and Pencil</p></div><div><p class="big">8%</p><p>The course colour</p></div></div></div>
+<div><p class="lab">Text that passes, with its contrast ratio</p><div class="g g2" style="gap:0 56px"><table><tr><td><span class="chip" style="color:var(--ink);border:1px solid var(--line)">Ink</span></td><td>on Page</td><td>15.4</td></tr><tr><td><span class="chip" style="color:var(--pencil);border:1px solid var(--line)">Pencil</span></td><td>on Page</td><td>6.3</td></tr><tr><td><span class="chip" style="color:var(--pencil);background:var(--linen)">Pencil</span></td><td>on Linen</td><td>5.8</td></tr><tr><td><span class="chip" style="color:var(--clay-ink);background:var(--clay)">Clay ink</span></td><td>on Clay</td><td>4.9</td></tr><tr><td><span class="chip" style="color:var(--moss-ink);background:var(--moss)">Moss ink</span></td><td>on Moss</td><td>5.8</td></tr></table>
+<table><tr><td><span class="chip" style="color:#fff;background:var(--clay-ink)">Page</span></td><td>on Clay ink</td><td>8.2</td></tr><tr><td><span class="chip" style="color:#fff;background:var(--ochre-ink)">Page</span></td><td>on Ochre ink</td><td>8.8</td></tr><tr><td><span class="chip" style="color:var(--indigo-ink);background:var(--indigo)">Indigo ink</span></td><td>on Indigo</td><td>6.3</td></tr><tr><td><span class="chip" style="color:var(--ochre-ink);background:var(--ochre)">Ochre ink</span></td><td>on Ochre</td><td>6.0</td></tr><tr><td><span class="chip" style="color:var(--plum-ink);background:var(--plum)">Plum ink</span></td><td>on Plum</td><td>6.0</td></tr></table></div><p class="m" style="margin-top:14px">Body text needs 4.5. The full list is in brand.json.</p></div></div></section>
+
+<section class="sheet"><div class="side"><h2>Type</h2><p>Two free Google Fonts, both first made for Scandinavian companies. The serif has the personality. The sans does the teaching.</p><ul><li><h3>Bigger, never bolder</h3><p>The serif has one weight. Use size for emphasis.</p></li><li><h3>Teach in the sans</h3><p>Never set lesson text in the serif.</p></li><li><h3>Sentence case</h3><p>No all capitals, anywhere.</p></li></ul><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div><p class="lab">Hedvig Letters Serif, for headings and key ideas</p><p class="abc">AaBbCcDdEeFfGgHhIiJj KkRrQqSsTtYy&amp;?£123</p></div><div><p class="lab">Schibsted Grotesk, for lessons, labels and buttons</p><p class="abc2">AaBbCcDdEeFfGgHhIiJjKkLlMm NnOoPpQqRrSsTtUuVvWwXxYyZz 1234567890 £&amp;?</p></div>
+<div class="scale"><div><span style="font:400 2.25rem/1.12 var(--font-display)">Why your bread won't rise</span><span class="m">Title, serif, 36px. Hero goes up to 64px</span></div><div><span class="ki">Yeast is alive, so it has good days and bad days.</span><span class="m">Key idea, serif, 28px. Headings are 24px</span></div><div><span>Warm dough rises faster because the yeast eats faster.</span><span class="m">Lesson text, sans, 17px, line height 1.6</span></div><div><span class="m">12 minutes of study, 40 of practice</span><span class="m">Label, sans, 14px, Pencil</span></div></div></div></section>
+
+<section class="sheet"><div class="side"><h2>Illustration</h2><p>Simple line people doing the thing you're learning. You should get the subject in a second.</p><ul><li><h3>Hands at work</h3><p>Someone is doing something, not posing.</p></li><li><h3>Two colours and white</h3><p>White goes on the one object that matters.</p></li><li><h3>Calm, not cute</h3><p>Tiny faces, thinking or content. Never grinning.</p></li><li><h3>Everyone</h3><p>Vary age, body, hair and gender. Skin is always the ground colour.</p></li></ul><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main" style="gap:28px"><div class="g g2" style="gap:28px"><figure><img src="illustrations/planting.svg" alt="A person repotting a young plant"><figcaption class="m" style="margin-top:8px">Moss, for a gardening course</figcaption></figure><figure><img src="illustrations/talking.svg" alt="Two people talking over tea, one unconvinced"><figcaption class="m" style="margin-top:8px">Plum, for a course on difficult conversations</figcaption></figure></div>
+<div class="g g3" style="gap:28px"><figure><img src="illustrations/deciding.svg" alt="A person thinking over a chess move"><figcaption class="m" style="margin-top:8px">Ochre, for strategy</figcaption></figure><figure><img src="illustrations/reading.svg" alt="A person reading in an armchair"><figcaption class="m" style="margin-top:8px">Indigo, for ideas</figcaption></figure><figure><img src="illustrations/kneading.svg" alt="A person kneading dough"><figcaption class="m" style="margin-top:8px">Clay, for making</figcaption></figure></div></div></section>
+
+<section class="sheet" data-course="ochre"><div class="side"><h2>Drawing a new one</h2><p>Follow the numbers, or give the prompt to an AI with the blanks filled in.</p><p>Stuck on the person? Draw only the hands and the object. A simple drawing that reads beats a figure that looks wrong.</p><p>Magazine and poster references are for mood only. Never copy a drawing.</p><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div class="g g2" style="align-items:center;gap:56px"><img src="illustrations/deciding.svg" alt="A person in glasses thinking over a chess move"><ol class="notes"><li><i>1</i><div><b>Flat ground, square corners</b><p class="m">No gradients, texture or border.</p></div></li><li><i>2</i><div><b>One line weight, round ends</b><p class="m">5px on a 400 by 300 drawing.</p></div></li><li><i>3</i><div><b>One or two solid shapes</b><p class="m">Usually the hair and one piece of clothing.</p></div></li><li><i>4</i><div><b>One white object</b><p class="m">Here, the piece they're about to move.</p></div></li><li><i>5</i><div><b>One line for the table</b><p class="m">No other background.</p></div></li></ol></div>
+<div class="ex"><p class="lab">Prompt for an image AI</p><p>A flat line illustration of [person] [doing the thing], seen from the waist up behind a table. Single even line with round ends in [course ink hex]. Solid [course ink hex] hair and one solid piece of clothing. Skin and background are the same flat [course ground hex]. The [object that matters] is white. Tiny calm face. No shading, no gradients, no texture, no text, no border.</p></div></div></section>
+
+<section class="sheet" data-course="indigo"><div class="side"><h2>Components</h2><p>Quiet parts that let the lesson lead. Shown here in Indigo.</p><ul><li><h3>One next action</h3><p>Only one filled button per screen.</p></li><li><h3>Square and soft</h3><p>Drawings and panels are square. Anything you press has 8px corners.</p></li><li><h3>Not yet, never wrong</h3><p>A tick for right, an open circle for not yet. No red crosses.</p></li></ul><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div><p class="lab">Buttons: next action, focus, quiet, disabled</p><div class="row"><button class="btn" type="button">Start lesson 3</button><button class="btn ring" type="button">Start lesson 3</button><button class="btn q" type="button">Change my plan</button><button class="btn off" type="button" disabled>Start lesson 4</button></div></div>
+<div class="g g2" style="gap:40px 56px"><div><p class="lab">Quiz choices</p><p style="margin-bottom:12px">Why were books so often read aloud?</p><div class="ch"><span>It was the law</span></div><div class="ch y"><span>Few people could read</span><b>✓ Right</b></div><div class="ch"><span>Paper was cheap</span><span>○ Not yet</span></div></div>
+<div><p class="lab">Course map, like a contents page</p><ol class="map"><li><span>1</span><span>Who wrote things down</span><span class="m">✓ Done</span></li><li><span>2</span><b>Reading out loud</b><b>Now</b></li><li><span>3</span><span>The first printed books</span><span class="m">15 min</span></li></ol></div>
+<div><p class="lab">Key idea</p><p class="ki">For most of history, reading was something you heard.</p></div>
+<div class="ex"><p class="lab">Exercise, 10 minutes</p><p>Read one page of any book out loud. Notice where you slow down.</p></div></div></div></section>
+
+<section class="sheet" data-course="clay"><div class="side"><h2>All together</h2><p>A lesson as it looks in a chat panel or on a phone. The bread course is a made-up example.</p><p>Squint at it. You should see a drawing, some words and one button.</p><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div class="g g2" style="align-items:center;gap:72px"><article class="ph"><img src="illustrations/kneading.svg" alt="A person kneading dough"><div class="in"><p class="m">Lesson 2 of 6, 12 minutes</p><h3>Why your bread won't rise</h3><p>Yeast is alive. It eats the sugar in flour and breathes out gas, and that gas is what lifts the dough.</p><p>In a cold kitchen it eats slowly. Your dough isn't broken. It's just not finished.</p><div class="ex" style="padding:16px"><p><b>Tonight, 5 minutes</b><br>Put half your dough somewhere warm. Compare them in an hour.</p></div><button class="btn" type="button">I've tried it</button></div></article>
+<ol class="notes"><li><i>1</i><div><b>The drawing comes first</b><p class="m">You know it's about bread before you read.</p></div></li><li><i>2</i><div><b>The heading answers a real worry</b><p class="m">In the learner's words, not a module name.</p></div></li><li><i>3</i><div><b>The words get the space</b><p class="m">White page, dark text, short paragraphs.</p></div></li><li><i>4</i><div><b>Linen marks the thing to do</b><p class="m">With how long it takes.</p></div></li><li><i>5</i><div><b>One next action</b><p class="m">The only colour outside the drawing.</p></div></li></ol></div></div></section>
+
+<section class="sheet"><div class="side"><h2>Voice</h2><p>A sharp mentor with a plan, who remembers what it was like not to know.</p><ul><li><h3>Assume they're intelligent</h3><p>Plain words first, then the proper term.</p></li><li><h3>Always a next step</h3><p>Say what to do and how long it takes.</p></li><li><h3>No empty praise</h3><p>Say what happened and what to try.</p></li><li><h3>A light joke is welcome</h3><p>Never at the learner's expense.</p></li></ul><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div class="say"><div><p class="lab" style="margin:0">Say</p><p class="lab" style="margin:0">Not</p></div><div><q>You don't need to know what's wrong yet. Tell me what feels off.</q><s>Please define your learning objectives.</s></div><div><q>Your dough isn't rising because the kitchen is cold. Try it somewhere warmer tonight.</q><s>Unlock your full baking potential!</s></div><div><q>Not yet. You've got the first half. Look at what happens to the yeast.</q><s>Oops! Wrong answer.</s></div></div></div></section>
+
+<section class="sheet"><div class="side"><h2>For your AI</h2><p>Point your AI at the brand folder in the Day 32 repo before it makes anything a learner will see.</p><p class="m">Day 32 brand guidelines 0.1</p></div>
+<div class="main"><div class="ex"><p class="lab">Paste this to your AI</p><p>Read brand/brand.json and brand/tokens.css first. Pick one course colour and set data-course on the page. Use the role tokens, never a typed hex code. Include one drawing that follows imagery.rules, and end with one next action. Then run through forAI.check and fix anything that fails.</p></div>
+<div class="g g2" style="gap:40px 56px"><div><p class="lab">What's in the folder</p><table><tr><td>brand.json</td><td>Every rule, for your AI</td></tr><tr><td>tokens.css</td><td>The same values, for code</td></tr><tr><td>illustrations</td><td>Five drawings you can recolour</td></tr><tr><td>guidelines.html</td><td>This page</td></tr><tr><td>guidelines.pdf</td><td>This page, to print or send</td></tr></table></div>
+<div><p class="lab">Still open</p><table><tr><td>The app's name and logo. Until then, set Day 32 in the serif</td></tr><tr><td>Whether artifacts need a dark version</td></tr><tr><td>Who it's for, once the 5 W's card is filled in</td></tr></table></div></div></div></section>
+</main>
+</body>
+</html>

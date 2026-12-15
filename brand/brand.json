@@ -1,0 +1,203 @@
+{
+  "_about": "Day 32 brand guidelines. The source of truth for people and AI. brand/tokens.css holds the same values for code, brand/guidelines.html shows them, and brand/guidelines.pdf is the printable copy. Change them together.",
+  "version": "0.1",
+  "name": { "app": "Day 32", "appStatus": "Placeholder until the team picks a name", "direction": "The Quiet Page" },
+  "frame": {
+    "_source": "The Day 32 plan and brief. The Define the 5 W's card was still empty when this was written.",
+    "who": "Anyone who feels something is off or wants to learn something, but can't say what or where to start.",
+    "what": "A personal learning companion inside Claude or ChatGPT. It works out where you are and where you want to be, then builds a course and adapts it.",
+    "where": "Inside a chat, on a phone or in a narrow side panel, plus a landing page.",
+    "when": "A quiet moment set aside to study, or the moment a vague worry won't go away.",
+    "why": "They want a plan at their own level, not a generic course or another unstructured chat.",
+    "feeling": "Intelligent, and met at your own level. Like talking to someone a few levels above you who never talks down."
+  },
+  "idea": {
+    "metaphor": "A well-made page with one good drawing on it.",
+    "summary": "Japanese restraint and Scandinavian usefulness, with the wit of a magazine illustration. White and the words do most of the work, because the lesson is the main thing. One simple drawing says what the subject is. Colour makes it pop and then gets out of the way.",
+    "never": [
+      "Fake Japanese styling: no cherry blossom, brush lettering or decorative Japanese text",
+      "A generic minimal app: empty isn't enough, every screen needs one considered detail",
+      "Pretentious, hustle culture or a LinkedIn course"
+    ]
+  },
+  "principles": {
+    "items": [
+      "The lesson is the main thing. If a detail competes with the words, it goes",
+      "One drawing per screen, and it says what the subject is before you read a word",
+      "One colour per course. It lives in the drawing, the next action and links, nowhere else",
+      "Every screen has one considered detail: a drawing, a turn of phrase or a beautiful heading",
+      "Space separates things. Reach for a thin line before a box, and never use a shadow",
+      "Big enough to tap: buttons and inputs are 48px tall on every screen"
+    ]
+  },
+  "colour": {
+    "palette": {
+      "base": [
+        { "name": "Page", "hex": "#FFFFFF", "token": "--page", "use": "The background of everything. The lesson sits on this" },
+        { "name": "Linen", "hex": "#F6F4EF", "token": "--linen", "use": "A quiet fill to set one thing apart, such as an exercise" },
+        { "name": "Thread", "hex": "#DDD9D0", "token": "--thread", "use": "Thin dividing lines. Decoration only" }
+      ],
+      "anchor": [
+        { "name": "Ink", "hex": "#22252A", "token": "--ink", "use": "Headings, lesson text and icons. Replaces black" },
+        { "name": "Pencil", "hex": "#5B6067", "token": "--pencil", "use": "Secondary text: times, labels and captions" },
+        { "name": "Slate", "hex": "#7B8087", "token": "--slate", "use": "Edges of inputs and quiet buttons. Never text" }
+      ],
+      "accent": [
+        { "name": "Clay", "ground": "#EDBFA6", "ink": "#8A3219", "course": "clay", "suits": "Making and cooking. The default, and the landing page colour" },
+        { "name": "Moss", "ground": "#C5CDA1", "ink": "#374B20", "course": "moss", "suits": "Nature, health and the body" },
+        { "name": "Indigo", "ground": "#B3C0DE", "ink": "#26356F", "course": "indigo", "suits": "Books, languages, history and ideas" },
+        { "name": "Ochre", "ground": "#EFD28A", "ink": "#69420A", "course": "ochre", "suits": "Strategy, money, work and technology" },
+        { "name": "Plum", "ground": "#DDB8C6", "ink": "#6B2344", "course": "plum", "suits": "People, relationships and the arts" }
+      ]
+    },
+    "howAccentsWork": "Each course colour is a pair. The ground is the flat background of the drawing. The ink is the drawing's line, the next action button, links and focus rings. Pick the closest subject. If two fit, use the one the learner's other courses don't.",
+    "never": [
+      "Black #000000 for text",
+      "Two course colours in one lesson",
+      "Ground behind lesson text, or as a page background. A cover is the one exception",
+      "Colour alone to show right, wrong or done. Add an icon and a word"
+    ],
+    "proportions": { "base": 80, "anchor": 12, "accent": 8 },
+    "contrast": {
+      "pairs": [
+        { "text": "Ink", "on": "Page", "ratio": "15.4:1", "passes": "AAA" },
+        { "text": "Ink", "on": "Linen", "ratio": "14.0:1", "passes": "AAA" },
+        { "text": "Pencil", "on": "Page", "ratio": "6.3:1", "passes": "AA" },
+        { "text": "Pencil", "on": "Linen", "ratio": "5.8:1", "passes": "AA" },
+        { "text": "Slate", "on": "Page", "ratio": "4.0:1", "passes": "Edges and icons only, not text" },
+        { "text": "Page", "on": "Clay ink", "ratio": "8.2:1", "passes": "AAA" },
+        { "text": "Page", "on": "Moss ink", "ratio": "9.6:1", "passes": "AAA" },
+        { "text": "Page", "on": "Indigo ink", "ratio": "11.5:1", "passes": "AAA" },
+        { "text": "Page", "on": "Ochre ink", "ratio": "8.8:1", "passes": "AAA" },
+        { "text": "Page", "on": "Plum ink", "ratio": "10.8:1", "passes": "AAA" },
+        { "text": "Clay ink", "on": "Clay", "ratio": "4.9:1", "passes": "AA" },
+        { "text": "Moss ink", "on": "Moss", "ratio": "5.8:1", "passes": "AA" },
+        { "text": "Indigo ink", "on": "Indigo", "ratio": "6.3:1", "passes": "AA" },
+        { "text": "Ochre ink", "on": "Ochre", "ratio": "6.0:1", "passes": "AA" },
+        { "text": "Plum ink", "on": "Plum", "ratio": "6.0:1", "passes": "AA" }
+      ]
+    }
+  },
+  "typography": {
+    "faces": [
+      { "family": "Hedvig Letters Serif", "weights": [400], "role": "Headings and key ideas", "source": "Google Fonts", "fallback": "Iowan Old Style, Palatino, Georgia, serif" },
+      { "family": "Schibsted Grotesk", "weights": [400, 600], "role": "Lessons, labels, buttons and numbers", "source": "Google Fonts", "fallback": "system-ui, sans-serif" }
+    ],
+    "scale": [
+      { "role": "Hero", "face": "Hedvig Letters Serif", "weight": 400, "size": "40 to 64px", "lineHeight": 1.12 },
+      { "role": "Title", "face": "Hedvig Letters Serif", "weight": 400, "size": "36px", "lineHeight": 1.12 },
+      { "role": "Key idea", "face": "Hedvig Letters Serif", "weight": 400, "size": "28px", "lineHeight": 1.35 },
+      { "role": "Heading", "face": "Hedvig Letters Serif", "weight": 400, "size": "24px", "lineHeight": 1.35 },
+      { "role": "Lesson text", "face": "Schibsted Grotesk", "weight": 400, "size": "17px", "lineHeight": 1.6 },
+      { "role": "Button", "face": "Schibsted Grotesk", "weight": 600, "size": "17px", "lineHeight": 1.2 },
+      { "role": "Label", "face": "Schibsted Grotesk", "weight": 400, "size": "14px", "lineHeight": 1.35 }
+    ],
+    "rules": [
+      "The serif has one weight. Make it bigger for emphasis, never bolder",
+      "Never set lesson text in the serif",
+      "Sentence case everywhere. No all capitals",
+      "Lines of lesson text stop at 38rem, about 70 characters"
+    ]
+  },
+  "imagery": {
+    "summary": "Simple line people doing the thing you're learning.",
+    "rules": [
+      "Someone is doing something. Show the hands at work, not a person posing",
+      "Two colours and white: the course ground, the course ink, and white on the one object that matters",
+      "One line weight with round ends: 5px on a 400 by 300 drawing",
+      "One or two solid shapes, usually the hair and one piece of clothing. Everything else is outline",
+      "Faces are tiny: two eyes, a nose and a mouth. Calm or thinking, never grinning",
+      "Flat ground, square corners, a single line for the table or floor. No shading, gradients or shadows",
+      "Vary age, body, hair and gender. Skin is always the ground colour"
+    ],
+    "files": [
+      { "file": "brand/illustrations/kneading.svg", "course": "clay" },
+      { "file": "brand/illustrations/planting.svg", "course": "moss" },
+      { "file": "brand/illustrations/reading.svg", "course": "indigo" },
+      { "file": "brand/illustrations/deciding.svg", "course": "ochre" },
+      { "file": "brand/illustrations/talking.svg", "course": "plum" }
+    ],
+    "recolour": "Paste the SVG into the page and it takes --course-ground and --course-ink from the nearest data-course. Used as an image file, it keeps its own colour.",
+    "prompt": "A flat line illustration of [person] [doing the thing], seen from the waist up behind a table. Single even line with round ends in [course ink hex]. Solid [course ink hex] hair and one solid piece of clothing. Skin and background are the same flat [course ground hex]. The [object that matters] is white. Tiny calm face. No shading, no gradients, no texture, no text, no border.",
+    "ifYouCannotDraw": "If a clear person is too hard to draw in SVG, draw only the hands and the white object, or only the object. A simple drawing that reads is better than a figure that looks wrong. Never use emoji or stock icons instead.",
+    "referenceOnly": ["The New Yorker and Japandi poster screenshots are for mood only. Never copy their drawings, characters or lettering"]
+  },
+  "components": {
+    "shapes": "Drawings and panels have square corners. Things you press or type in have 8px corners.",
+    "items": [
+      { "name": "Next action", "spec": "48px tall, 8px corners, course ink with Page text, Schibsted Grotesk 17 Semibold. One per screen. Hover: Ink. Focus: 2px course ink ring with a 2px gap. Disabled: Linen with Pencil text" },
+      { "name": "Quiet button", "spec": "48px tall, 8px corners, Page with a 1px Slate edge and Ink text. Hover: Linen" },
+      { "name": "Input", "spec": "48px tall or more, 8px corners, 1px Slate edge, label above. Focus: 2px course ink ring" },
+      { "name": "Quiz choice", "spec": "Full width, 48px tall or more, 1px Slate edge. Right: tick and the word Right. Otherwise: an open circle and the words Not yet. Never a red cross" },
+      { "name": "Key idea", "spec": "Hedvig 28 on Page with space around it. No box" },
+      { "name": "Exercise", "spec": "Linen panel, square corners, with the time it takes" },
+      { "name": "Course map", "spec": "A contents page: number, lesson name and time on one line, with Thread lines between. Bold name and the word Now for where you are" },
+      { "name": "Course cover", "spec": "Drawing first at 4:3 with square corners, then title in Hedvig 24 and one line of Pencil text. No border or shadow" },
+      { "name": "Icon", "spec": "24px, 2px line, round ends, Ink. Only where a word needs help" }
+    ]
+  },
+  "layout": {
+    "spacing": [4, 8, 12, 16, 24, 36, 56, 96],
+    "radii": { "control": "8px", "panel": "0" },
+    "rules": [
+      "Phone and chat panel first: everything works at 390px wide with no sideways scroll",
+      "One reading column, aligned left",
+      "Start with the drawing or the heading, then the words, then one next action",
+      "Light only for now. The white page is the brand"
+    ]
+  },
+  "motion": { "rules": ["150ms fades on things you press. Nothing else moves", "No movement at all when someone has reduced motion turned on"] },
+  "voice": {
+    "character": "A sharp mentor with a plan, a few levels above you, who remembers what it was like not to know.",
+    "rules": [
+      "Assume they're intelligent. Explain the idea, not how clever it is",
+      "Plain words first, then the proper term",
+      "Say what to do next and how long it takes",
+      "When something's wrong, say what happened and what to try. No empty praise",
+      "A light joke is welcome. Never at the learner's expense",
+      "No dashes mid-sentence, and times are UK time"
+    ],
+    "samples": [
+      { "say": "Your dough isn't rising because the kitchen is cold. Try it somewhere warmer tonight.", "not": "Unlock your full baking potential!" },
+      { "say": "Not yet. You've got the first half. Look at what happens to the yeast.", "not": "Oops! Wrong answer." },
+      { "say": "You don't need to know what's wrong yet. Tell me what feels off.", "not": "Please define your learning objectives." }
+    ]
+  },
+  "forAI": {
+    "before": "Read this file and brand/tokens.css before making anything a learner will see.",
+    "steps": [
+      "Pick one course colour from colour.palette.accent and set data-course on the page",
+      "Put the contents of brand/tokens.css in the page's own style block, since an artifact is a single file",
+      "Use the role tokens, such as --text and --accent. Never type a hex code in a component",
+      "Include one drawing that follows imagery.rules",
+      "End with one next action"
+    ],
+    "check": [
+      "Is the lesson the first thing you notice after the drawing?",
+      "Is there exactly one drawing, one course colour and one next action?",
+      "Does it have one considered detail, or is it just empty?",
+      "Does it work at 390px wide, with 48px targets and no sideways scroll?",
+      "Would a smart adult feel respected by every sentence?"
+    ]
+  },
+  "audiences": { "views": [] },
+  "references": {
+    "liked": [
+      { "ref": "Japandi posters", "why": "Very clean, but always with personality and a considered design decision" },
+      { "ref": "The New Yorker illustrations", "why": "Minimal, yet the drawing says everything about the subject. Colour makes it pop" },
+      { "ref": "Oxford's course listing", "why": "Opens with 'Not sure where to begin?' in plain sentences" },
+      { "ref": "Seasoned brand guidelines (Day 16)", "why": "Simple enough for a person, detailed enough for an AI" }
+    ],
+    "disliked": [
+      { "ref": "LinkedIn courses and hustle culture", "why": "Performance instead of learning" },
+      { "ref": "MIT OpenCourseWare's home page", "why": "Busy photo and several colours competing for attention. From the research, not the team" }
+    ]
+  },
+  "openQuestions": {
+    "items": [
+      "The app's name and logo. Until then, set Day 32 in Hedvig Letters Serif",
+      "Whether artifacts need a dark version for people who use dark mode",
+      "The who, when and why above need checking against the 5 W's card once it's filled in"
+    ]
+  }
+}

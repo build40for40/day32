@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A person reading in an armchair">
+<rect width="400" height="300" fill="var(--course-ground,#B3C0DE)"/>
+<g fill="none" stroke="var(--course-ink,#26356F)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M96 262 V126 C96 92 132 84 156 92 C176 98 184 116 184 140 V262 Z" fill="var(--course-ink,#26356F)"/>
+<path d="M110 262 V278 M262 262 V278"/>
+<path d="M92 190 C92 172 120 172 120 190 V226 H272 V262 H92 Z" fill="var(--course-ground,#B3C0DE)"/>
+<path d="M176 214 H258 C274 214 278 224 278 236 V252" stroke-width="32"/><path d="M176 214 H258 C274 214 278 224 278 236 V252" stroke="var(--course-ground,#B3C0DE)" stroke-width="22"/>
+<path d="M176 208 H246 C268 206 284 214 296 232 L316 264" stroke-width="32"/><path d="M176 208 H246 C268 206 284 214 296 232 L316 264" stroke="var(--course-ground,#B3C0DE)" stroke-width="22"/>
+<path d="M300 268 C308 256 326 252 338 264 C346 272 344 278 338 278 H304 Z" fill="var(--course-ink,#26356F)"/>
+<path d="M262 278 H306 C304 264 292 262 284 262 H262 Z" fill="var(--course-ink,#26356F)"/>
+<path d="M142 218 C136 178 144 148 166 142 C190 138 202 152 204 178 L206 218 Z" fill="var(--course-ground,#B3C0DE)"/>
+<path d="M174 122 V140" stroke-width="24"/><path d="M174 122 V140" stroke="var(--course-ground,#B3C0DE)" stroke-width="14"/>
+<path d="M150 70 C150 44 206 44 206 76 C206 102 198 124 180 124 C160 124 150 100 150 70 Z" fill="var(--course-ground,#B3C0DE)"/>
+<path d="M146 92 C134 46 168 32 186 36 C208 38 214 54 208 68 C194 70 182 66 174 60 C166 70 166 84 160 92 C156 98 150 98 146 92 Z" fill="var(--course-ink,#26356F)"/>
+<path d="M180 88 q5 5 10 0 M198 90 l8 12 l-7 2 M188 110 q5 3 9 0"/>
+<path d="M214 136 L262 124 L276 172 L228 186 Z" fill="#fff"/>
+<path d="M214 136 L206 144 L220 192 L228 186" fill="#fff"/>
+<path d="M168 162 C170 192 196 198 226 178" stroke-width="24"/><path d="M168 162 C170 192 196 198 226 178" stroke="var(--course-ground,#B3C0DE)" stroke-width="14"/>
+<path d="M56 278 H352"/>
+</g>
+</svg>
