@@ -1,0 +1,100 @@
+/* Day 32 brand tokens: The Quiet Page. Source of truth is brand/brand.json.
+   White page, dark text, one drawing. Each course wears one colour.
+   The role names match design/tokens.css, so this file can replace it. */
+
+@import url("https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap");
+
+:root {
+  color-scheme: light;
+
+  /* Swatches */
+  --page: #ffffff;
+  --linen: #f6f4ef;
+  --thread: #ddd9d0;
+  --ink: #22252a;
+  --pencil: #5b6067;
+  --slate: #7b8087;
+  --clay: #edbfa6;    --clay-ink: #8a3219;
+  --moss: #c5cda1;    --moss-ink: #374b20;
+  --indigo: #b3c0de;  --indigo-ink: #26356f;
+  --ochre: #efd28a;   --ochre-ink: #69420a;
+  --plum: #ddb8c6;    --plum-ink: #6b2344;
+
+  /* Surfaces */
+  --surface: var(--page);
+  --surface-sunk: var(--linen);
+  --line: var(--thread);
+  --line-strong: var(--slate);
+
+  /* Text */
+  --text: var(--ink);
+  --text-muted: var(--pencil);
+
+  /* States: always paired with an icon and a word, never colour alone */
+  --positive: var(--ink);
+  --positive-surface: var(--linen);
+  --caution: var(--pencil);
+  --caution-surface: var(--page);
+
+  /* Font roles. Fallbacks matter: some chats block web fonts. */
+  --font-display: "Hedvig Letters Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-body: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: var(--font-body);
+  --weight-display: 400;
+  --weight-strong: 600;
+  --weight-body: 400;
+
+  /* Type scale */
+  --size-hero: clamp(2.5rem, 8vw, 4rem);
+  --size-title: 2.25rem;
+  --size-heading: 1.5rem;
+  --size-idea: 1.75rem;
+  --size-lead: 1.1875rem;
+  --size-body: 1.0625rem;
+  --size-small: 0.9375rem;
+  --size-label: 0.875rem;
+  --leading-tight: 1.12;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+  --tracking-display: -0.01em;
+  --measure: 38rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-7: 3.5rem;
+  --space-8: 6rem;
+
+  /* Shape: square drawings, softly rounded controls */
+  --radius-control: 0.5rem;
+  --radius-panel: 0;
+  --radius-marker: 999px;
+  --rule: 1px;
+  --rule-strong: 2px;
+  --rule-mark: 4px;
+  --marker: 1.75rem;
+
+  /* Interaction */
+  --tap: 3rem;
+  --motion: 150ms ease-out;
+}
+
+/* One colour per course. Put data-course on the page or on any part of it. Clay is the default. */
+:root, [data-course="clay"] { --course-ground: var(--clay); --course-ink: var(--clay-ink); }
+[data-course="moss"]   { --course-ground: var(--moss);   --course-ink: var(--moss-ink); }
+[data-course="indigo"] { --course-ground: var(--indigo); --course-ink: var(--indigo-ink); }
+[data-course="ochre"]  { --course-ground: var(--ochre);  --course-ink: var(--ochre-ink); }
+[data-course="plum"]   { --course-ground: var(--plum);   --course-ink: var(--plum-ink); }
+:root, [data-course] {
+  --accent: var(--course-ink);
+  --on-accent: var(--page);
+  --focus: var(--course-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0ms; }
+}

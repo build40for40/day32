@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A person repotting a young plant">
+<rect width="400" height="300" fill="var(--course-ground,#C5CDA1)"/>
+<g fill="none" stroke="var(--course-ink,#374B20)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 132 V154" stroke-width="26"/><path d="M150 132 V154" stroke="var(--course-ground,#C5CDA1)" stroke-width="16"/>
+<path d="M92 246 C92 200 94 172 114 158 C130 150 172 150 188 160 C204 174 208 200 208 246" fill="var(--course-ground,#C5CDA1)"/>
+<path d="M118 246 V190 H182 V246 Z" fill="var(--course-ink,#374B20)"/>
+<path d="M128 190 L122 156 M172 190 L178 156"/>
+<path d="M122 66 C122 40 178 40 180 72 C180 98 172 124 154 124 C134 124 122 98 122 66 Z" fill="var(--course-ground,#C5CDA1)"/>
+<path d="M112 70 C104 28 196 22 194 68 C176 70 160 66 148 58 C142 66 132 70 112 70 Z" fill="var(--course-ink,#374B20)"/>
+<path d="M112 68 C104 92 108 112 118 122 C126 104 124 86 122 68 Z" fill="var(--course-ink,#374B20)"/>
+<path d="M141 84 q5 5 10 0"/><path d="M167 84 q4 5 8 0"/><path d="M159 88 l4 10 l-6 1"/><path d="M155 107 q5 4 9 0"/>
+<path d="M50 246 H350"/>
+<path d="M236 196 H308 L298 246 H246 Z" fill="#fff"/><path d="M230 196 H314"/>
+<path d="M272 196 C270 164 274 138 272 108"/>
+<path d="M272 150 C246 150 234 134 236 118 C258 118 270 132 272 150 Z" fill="var(--course-ink,#374B20)"/>
+<path d="M272 132 C274 108 292 98 310 100 C310 120 296 132 272 132 Z" fill="var(--course-ink,#374B20)"/>
+<path d="M272 108 C258 94 262 76 272 66 C284 78 284 94 272 108 Z" fill="var(--course-ink,#374B20)"/>
+<path d="M192 176 C206 204 222 222 250 220" stroke-width="25"/><path d="M192 176 C206 204 222 222 250 220" stroke="var(--course-ground,#C5CDA1)" stroke-width="15"/>
+<path d="M112 176 C92 206 104 226 140 228 C170 230 206 232 238 234" stroke-width="25"/><path d="M112 176 C92 206 104 226 140 228 C170 230 206 232 238 234" stroke="var(--course-ground,#C5CDA1)" stroke-width="15"/>
+</g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A person kneading dough at a table">
+<rect width="400" height="300" fill="var(--course-ground,#EDBFA6)"/>
+<g fill="none" stroke="var(--course-ink,#8A3219)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M200 128 V150" stroke-width="26"/><path d="M200 128 V150" stroke="var(--course-ground,#EDBFA6)" stroke-width="16"/>
+<path d="M134 244 C136 196 138 168 158 152 C176 144 224 144 242 152 C262 168 264 196 266 244 Z" fill="var(--course-ink,#8A3219)"/>
+<path d="M172 60 C172 34 230 34 230 66 C230 92 222 120 202 120 C182 120 172 92 172 60 Z" fill="var(--course-ground,#EDBFA6)"/>
+<path d="M170 78 C158 40 186 26 206 30 C232 30 240 56 232 80 C226 62 212 54 196 54 C184 54 174 62 170 78 Z" fill="var(--course-ink,#8A3219)"/>
+<circle cx="192" cy="22" r="13" fill="var(--course-ink,#8A3219)"/>
+<path d="M187 82 q5 5 10 0"/><path d="M213 82 q4 5 8 0"/><path d="M205 86 l4 10 l-6 1"/><path d="M201 105 q5 4 9 0"/>
+<path d="M62 246 H338"/>
+<path d="M152 168 C118 184 108 214 138 222 C150 224 160 214 176 206" stroke-width="26"/><path d="M152 168 C118 184 108 214 138 222 C150 224 160 214 176 206" stroke="var(--course-ground,#EDBFA6)" stroke-width="16"/>
+<path d="M248 168 C282 184 292 214 262 222 C250 224 240 214 224 206" stroke-width="26"/><path d="M248 168 C282 184 292 214 262 222 C250 224 240 214 224 206" stroke="var(--course-ground,#EDBFA6)" stroke-width="16"/>
+<path d="M136 246 C134 226 154 218 172 220 C184 212 216 212 228 220 C246 218 266 226 264 246 Z" fill="#fff"/>
+<path d="M84 246 V222 H108 V246"/><path d="M80 222 H112"/>
+</g>
+</svg>
