@@ -248,17 +248,20 @@ function renderLesson(course: Course, page: Lesson): string {
   const step = course.steps.find((item) => item.id === page.step_id);
   const status = page.finished_at ? "Finished" : "In progress";
   const actions = app.getHostCapabilities()?.message
-    ? `<button class="quiet" data-act="teach">Continue with Pearl</button><button class="primary" data-act="finish">Finish and tidy up</button>`
-    : `<p>Ask Pearl in chat to continue this lesson or finish and tidy up.</p>`;
+    ? `<button class="quiet" data-act="finish">Finish lesson</button>`
+    : "";
   return `<button class="link" data-act="back">‹ Back to curriculum</button>
     ${cover(course, (topic?.name ?? course.title) + " · " + status, page.title)}
     ${step ? `<p class="summary label">${step.kind === "practice" ? "Practice" : "Study"} · ${step.minutes} min</p>` : ""}
     ${page.content || step?.detail ? `<div class="exercise sheet">${h(page.content || step?.detail)}</div>` : ""}
     ${page.summary ? `<h2>Lesson summary</h2><p class="sheet summary">${h(page.summary)}</p>` : ""}
-    <h2><label for="notes">My notes</label></h2>
-    <p class="label" id="hint">These notes save to your notebook and are shared with Pearl. Leave out sensitive details.</p>
-    <textarea id="notes" rows="6" maxlength="12000" aria-describedby="hint" placeholder="What did you try? What would you change?"></textarea>
+    ${page.finished_at ? "" : '<p class="summary"><strong>Answer in chat.</strong></p>'}
+    <details class="notes" data-page="${h(page.id)}"><summary>My notes${page.learner_notes ? "" : " (optional)"}</summary>
+    <label for="notes" class="label">What would you like to remember?</label>
+    <p class="label" id="hint">Pearl can read saved notes. Writing here won’t send a chat message.</p>
+    <textarea id="notes" rows="6" maxlength="12000" aria-describedby="hint" placeholder="A thought to keep…"></textarea>
     <p role="status" class="label" id="save"></p><div id="resolve"></div>
+    </details>
     ${renderReferences(page)}
     <div class="row">${page.finished_at ? (step ? `<button class="primary" data-act="start" data-id="${h(step.id)}">Start another lesson</button>` : "") : actions}</div>`;
 }
@@ -267,7 +270,14 @@ function updateSave(): void {
   const status = document.getElementById("save");
   const resolve = document.getElementById("resolve");
   if (!status || !resolve) return;
+  const notes = root.querySelector<HTMLDetailsElement>(".notes");
   const different = conflict();
+  if (notes) {
+    if (different || saveError) notes.open = true;
+    const summary = notes.querySelector("summary")!;
+    summary.textContent = draft || saving ? "My notes · Saving…" : selected()?.learner_notes ? "My notes" : "My notes (optional)";
+    if (different || saveError) summary.textContent = "My notes · Check your changes";
+  }
   status.textContent = saving ? "Saving…" : different ? "Your notes changed elsewhere. Your draft is still here." :
     saveError || (draft ? "Unsaved changes" : "Up to date");
   resolve.innerHTML = saving ? "" : different ? `<div class="exercise"><strong>Saved version</strong><p class="sheet">${h(selected()?.learner_notes)}</p></div>
@@ -296,6 +306,7 @@ function render(): void {
   const page = selected();
   const body = screen.course ? page ? renderLesson(screen.course, page) : renderCourse(screen, screen.course) : renderEmpty(screen);
   const keepOpen = root.querySelector<HTMLDetailsElement>(".references[open]")?.dataset.lesson === page?.id;
+  const notesOpen = root.querySelector<HTMLDetailsElement>(".notes[open]")?.dataset.page === page?.id;
   const old = root.querySelector<HTMLTextAreaElement>("#notes");
   const editing = old && old === document.activeElement;
   const alert = state.failed ? `<p class="alert" role="alert">${h(state.failed)}</p>` : "";
@@ -305,6 +316,7 @@ function render(): void {
     const refs = root.querySelector<HTMLDetailsElement>(".references")!;
     refs.dataset.lesson = page.id;
     refs.open = keepOpen;
+    root.querySelector<HTMLDetailsElement>(".notes")!.open = notesOpen || !!draft;
     const area = root.querySelector<HTMLTextAreaElement>("#notes")!;
     area.value = draft?.text ?? page.learner_notes;
     area.readOnly = state.busy;
@@ -490,7 +502,7 @@ root.addEventListener("click", (event) => {
     render();
     void poll();
   } else if (act === "start" || act === "page" || act === "resume") void openPage(act, el.dataset.id!);
-  else if (act === "finish" || act === "teach") void run(() => teach(act === "finish"));
+  else if (act === "finish") void run(() => teach(true));
   else if (act === "refresh") void refresh();
   else if (act === "next") void next();
   else if ((act === "confirm" || act === "dismiss") && dream) void decide(act, dream, change);
