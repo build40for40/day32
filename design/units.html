@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Units of information</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--surface); color: var(--text); font: var(--weight-body) var(--size-body)/var(--leading-body) var(--font-body); }
+h1, h2, h3, h4, p, ol, ul, dl, dd, figure, fieldset, table { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: var(--weight-display); line-height: var(--leading-tight); letter-spacing: var(--tracking-display); text-wrap: balance; }
+p { text-wrap: pretty; overflow-wrap: break-word; }
+strong { font-weight: var(--weight-strong); }
+:focus-visible { outline: var(--rule-strong) solid var(--focus); outline-offset: var(--space-1); }
+
+/* ---------- Shared parts ---------- */
+.unit { container-type: inline-size; max-width: var(--measure); }
+.stack > * + * { margin-top: var(--space-3); }
+.label { font: var(--weight-strong) var(--size-label)/var(--leading-snug) var(--font-body); letter-spacing: 0; color: var(--text-muted); }
+.muted { color: var(--text-muted); }
+.small { font-size: var(--size-small); line-height: var(--leading-snug); }
+.heading { font-size: var(--size-heading); }
+.data { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: var(--space-2) var(--space-5); border: var(--rule) solid var(--accent); border-radius: var(--radius-control); background: var(--accent); color: var(--on-accent); font: var(--weight-strong) var(--size-body)/var(--leading-snug) var(--font-body); text-decoration: none; cursor: pointer; transition: opacity var(--motion); }
+.button:hover { opacity: 0.85; }
+.button.quiet { background: transparent; color: var(--text); border-color: var(--line-strong); }
+.field { display: block; width: 100%; min-height: calc(var(--tap) * 2); padding: var(--space-3) var(--space-4); border: var(--rule) solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; resize: vertical; }
+
+/* ---------- Before and after ---------- */
+.shift { display: grid; gap: var(--space-4); }
+.shift dd { font-size: var(--size-lead); line-height: var(--leading-snug); margin-top: var(--space-1); }
+.shift .after { padding-top: var(--space-4); border-top: var(--rule-strong) solid var(--accent); }
+.shift .after dd { font-family: var(--font-display); font-weight: var(--weight-display); font-size: var(--size-heading); }
+@container (min-width: 32rem) {
+  .shift { grid-template-columns: 2fr 3fr; gap: var(--space-5); }
+  .shift > div { padding-top: var(--space-4); border-top: var(--rule-strong) solid var(--line); }
+  .shift .after { border-color: var(--accent); }
+}
+
+/* ---------- Time budget ---------- */
+.budget { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.budget .data { display: block; font-size: var(--size-heading); line-height: var(--leading-snug); }
+
+/* ---------- Course map ---------- */
+.map li { position: relative; padding: 0 0 var(--space-5) calc(var(--marker) + var(--space-4)); }
+.map li:last-child { padding-bottom: 0; }
+.map li:not(:last-child)::before { content: ""; position: absolute; left: calc(var(--marker) / 2 - var(--rule-strong) / 2); top: var(--marker); bottom: 0; width: var(--rule-strong); background: var(--line); }
+.map li.done:not(:last-child)::before { background: var(--accent); }
+.marker { display: grid; place-items: center; width: var(--marker); height: var(--marker); border: var(--rule-strong) solid var(--line-strong); border-radius: var(--radius-marker); font: var(--weight-strong) var(--size-label)/1 var(--font-data); background: var(--surface); }
+.map .marker { position: absolute; left: 0; top: 0; }
+.done > .marker { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.now > .marker { border-color: var(--accent); border-width: var(--rule-mark); }
+.map h4 { font-size: var(--size-body); line-height: var(--marker); letter-spacing: 0; }
+.map .now h4 { font-size: var(--size-heading); }
+.map .next h4 { font-weight: var(--weight-body); }
+
+/* ---------- Lesson header ---------- */
+.lesson-header h4 { font-size: var(--size-title); }
+.lesson-header .lead { font-size: var(--size-lead); line-height: var(--leading-snug); }
+
+/* ---------- Key idea, prose ---------- */
+.idea { padding-left: var(--space-5); border-left: var(--rule-mark) solid var(--accent); }
+.idea p { font: var(--weight-display) var(--size-idea)/var(--leading-snug) var(--font-display); letter-spacing: var(--tracking-display); text-wrap: balance; }
+.prose > * + * { margin-top: var(--space-4); }
+.prose dfn { font-style: normal; font-weight: var(--weight-strong); }
+
+/* ---------- Term ---------- */
+.term dt { font: var(--weight-display) var(--size-lead)/var(--leading-snug) var(--font-display); }
+.term dd + dd { margin-top: var(--space-2); }
+
+/* ---------- Worked example ---------- */
+.example { padding: var(--space-5); background: var(--surface-sunk); border-radius: var(--radius-panel); }
+.working { margin-top: var(--space-4); }
+.working li { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-top: var(--rule) solid var(--line); }
+.working .data { font-size: var(--size-lead); }
+@container (min-width: 32rem) { .working li { grid-template-columns: 1fr auto; align-items: baseline; gap: var(--space-5); } }
+
+/* ---------- Comparison ---------- */
+.compare { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--size-small); line-height: var(--leading-snug); }
+.compare caption { text-align: left; padding-bottom: var(--space-4); color: var(--text); }
+.compare th, .compare td { padding: var(--space-3) var(--space-3) var(--space-3) 0; vertical-align: top; border-top: var(--rule) solid var(--line); }
+.compare thead td { border-top: 0; }
+.compare thead th { border-top: 0; border-bottom: var(--rule-strong) solid var(--accent); font-size: var(--size-body); }
+.compare tbody tr:first-child > * { border-top: 0; }
+.compare tbody th { width: 26%; color: var(--text-muted); font-weight: var(--weight-strong); }
+
+/* ---------- Steps ---------- */
+.steps { counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: var(--marker) 1fr; gap: 0 var(--space-4); }
+.steps li + li { margin-top: var(--space-4); }
+.steps li::before { content: counter(step); grid-row: span 2; font: var(--weight-display) var(--size-heading)/var(--leading-snug) var(--font-display); }
+.steps li > * { grid-column: 2; }
+
+/* ---------- Exercise ---------- */
+.exercise { padding-top: var(--space-4); border-top: var(--rule-strong) solid var(--accent); }
+.exercise > * + * { margin-top: var(--space-5); }
+.facts { display: grid; gap: var(--space-3); }
+.facts dd { line-height: var(--leading-snug); }
+
+/* ---------- Quiz ---------- */
+.quiz legend { padding: 0; font: var(--weight-display) var(--size-heading)/var(--leading-snug) var(--font-display); letter-spacing: var(--tracking-display); }
+.choices { margin-top: var(--space-4); display: grid; gap: var(--space-2); }
+.choice { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-3); min-height: var(--tap); padding: var(--space-3) var(--space-4); border: var(--rule) solid var(--line-strong); border-radius: var(--radius-control); line-height: var(--leading-snug); cursor: pointer; }
+.choice input { appearance: none; width: 1.25rem; height: 1.25rem; margin: 0; border: var(--rule-strong) solid var(--line-strong); border-radius: var(--radius-marker); background: var(--surface); }
+.choice input:checked { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 45%, transparent 50%); }
+.choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 var(--rule) var(--accent); }
+.choice:has(:focus-visible) { outline: var(--rule-strong) solid var(--focus); outline-offset: var(--space-1); }
+.choice input:focus-visible { outline: 0; }
+.choice:has(input:disabled) { cursor: default; }
+.choice:has(input:disabled):not(:has(input:checked)) { border-color: var(--line); color: var(--text-muted); }
+.quiz .button { margin-top: var(--space-4); }
+.verdict { margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-control); }
+.verdict .result { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-strong); }
+.verdict .result + p { margin-top: var(--space-2); }
+.verdict.right { background: var(--positive-surface); border: var(--rule-strong) solid var(--positive); }
+.verdict.right .result { color: var(--positive); }
+.verdict.not-yet { background: var(--caution-surface); border: var(--rule-strong) dashed var(--caution); }
+.verdict.not-yet .result { color: var(--caution); }
+
+/* ---------- Reflection ---------- */
+.reflection label { display: block; font: var(--weight-display) var(--size-heading)/var(--leading-snug) var(--font-display); letter-spacing: var(--tracking-display); }
+
+/* ---------- Progress ---------- */
+.meter { display: flex; gap: var(--space-1); }
+.meter span { flex: 1; height: var(--space-2); border: var(--rule) solid var(--line-strong); border-radius: var(--radius-marker); }
+.meter .full { background: var(--accent); border-color: var(--accent); }
+.evidence { display: grid; gap: var(--space-4); }
+@container (min-width: 32rem) { .evidence { grid-template-columns: 1fr 1fr; gap: var(--space-5); } }
+
+/* ---------- Course change ---------- */
+.change dl { display: grid; gap: var(--space-4); }
+.change del { color: var(--text-muted); }
+.change ins { text-decoration: none; font-weight: var(--weight-strong); }
+
+/* ---------- Next action ---------- */
+.next-action { display: grid; gap: var(--space-4); justify-items: start; padding: var(--space-5); background: var(--surface-sunk); border-radius: var(--radius-panel); }
+.next-action .button { width: 100%; }
+@container (min-width: 32rem) { .next-action { grid-template-columns: 1fr auto; align-items: center; } .next-action .button { width: auto; } }
+
+/* ---------- Log ---------- */
+.log > li { padding: var(--space-4) 0; border-top: var(--rule) solid var(--line); }
+.log > li:first-child { border-top: 0; padding-top: 0; }
+
+/* ---------- Empty ---------- */
+.empty { padding: var(--space-6) 0; }
+
+/* ---------- This page only, not part of the units ---------- */
+.page { max-width: 64rem; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-8); }
+.page > header { max-width: var(--measure); }
+.page h1 { font-size: var(--size-title); }
+.index { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); margin-top: var(--space-4); }
+.index a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; text-underline-offset: var(--space-1); }
+.group { margin-top: var(--space-8); }
+.group > h2 { font-size: var(--size-title); padding-bottom: var(--space-4); border-bottom: var(--rule) solid var(--line); }
+.specimen { display: grid; gap: var(--space-4); margin-top: var(--space-7); }
+.specimen > h3 { font: var(--weight-strong) var(--size-small)/var(--leading-snug) var(--font-data); letter-spacing: 0; color: var(--text-muted); }
+.specimen > * { min-width: 0; }
+.composition > * + * { margin-top: var(--space-6); }
+@media (min-width: 56rem) { .specimen { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-6); } }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="stack">
+  <h1>Units of information</h1>
+  <p>The pieces a learning page is made of, before any branding. One learner runs through all of it: their bread keeps coming out flat and they can't say why.</p>
+  <nav aria-label="Groups"><ul class="index">
+    <li><a href="#direction">Direction</a></li><li><a href="#explain">Explain</a></li><li><a href="#practise">Practise</a></li><li><a href="#adapt">Adapt</a></li><li><a href="#together">Put together</a></li>
+  </ul></nav>
+</header>
+
+<main>
+<section class="group" id="direction"><h2>Direction</h2>
+
+<div class="specimen"><h3>Before and after</h3>
+<div class="unit"><dl class="shift">
+  <div><dt class="label">Where you are</dt><dd>My loaves come out flat and I don't know why.</dd></div>
+  <div class="after"><dt class="label">Where you're going</dt><dd>I can read my dough and fix a loaf before it goes in the oven.</dd></div>
+</dl></div></div>
+
+<div class="specimen"><h3>Time budget</h3>
+<div class="unit stack"><dl class="budget">
+  <div><dt class="label">Study</dt><dd><span class="data">40 min</span><span class="small muted">Two sittings a week</span></dd></div>
+  <div><dt class="label">Practice</dt><dd><span class="data">1 bake</span><span class="small muted">Saturday, mostly waiting</span></dd></div>
+</dl><p class="small muted">If a week gets busy, keep the bake and drop the reading.</p></div></div>
+
+<div class="specimen"><h3>Course map</h3>
+<div class="unit"><ol class="map">
+  <li class="done"><span class="marker" aria-hidden="true">✓</span><h4>Know your starter</h4><p class="small muted">Done. You can tell when it's ready to use.</p></li>
+  <li class="now" aria-current="step"><span class="marker" aria-hidden="true"></span><h4>Read the first rise</h4><p class="small">You're here. Judge dough by how it looks, not by the clock.</p></li>
+  <li class="next"><span class="marker" aria-hidden="true">3</span><h4>Shape for height</h4><p class="small muted">Next. Build enough tension to hold the loaf up.</p></li>
+  <li class="next"><span class="marker" aria-hidden="true">4</span><h4>Diagnose any loaf</h4><p class="small muted">Later. Cut it open and work out what happened.</p></li>
+</ol></div></div>
+
+<div class="specimen"><h3>Next action</h3>
+<div class="unit"><div class="next-action"><div><p class="label">Do this next</p><p class="heading"><strong>Mark your jar before Saturday's bake</strong></p><p class="small muted">2 minutes. You need a straight jar and a rubber band.</p></div><button class="button" type="button">Show me how</button></div></div></div>
+</section>
+
+<section class="group" id="explain"><h2>Explain</h2>
+
+<div class="specimen"><h3>Lesson header</h3>
+<div class="unit lesson-header stack"><p class="label">Milestone 2, lesson 1. About 12 minutes</p><h4>When is the first rise finished?</h4><p class="lead muted">By the end you'll be able to look at a bowl of dough and say wait, shape or too late.</p></div></div>
+
+<div class="specimen"><h3>Key idea</h3>
+<div class="unit"><div class="idea"><p>The clock tells you when to look. The dough tells you when to stop.</p></div></div></div>
+
+<div class="specimen"><h3>Explanation</h3>
+<div class="unit prose"><p>A recipe that says four hours was written in somebody else's kitchen. Yeast works faster in the warm and slower in the cold, so the same dough can be ready in four hours in July and need seven in January.</p><p>This is why your results feel random. You've been repeating the time and changing the temperature without noticing. Watch the <dfn>rise</dfn> instead and the season stops mattering so much.</p></div></div>
+
+<div class="specimen"><h3>Term and definition</h3>
+<div class="unit"><dl class="term"><dt>Underproofed</dt><dd>The dough hasn't made enough gas yet.</dd><dd class="small muted">What you'd see: a tight, gummy middle with a few big holes.</dd></dl></div></div>
+
+<div class="specimen"><h3>Worked example</h3>
+<div class="unit"><div class="example"><p class="label">Worked example</p><h4 class="heading">How wet is this dough?</h4>
+<ol class="working">
+  <li><span>Find the flour. It always counts as 100%.</span><span class="data">500 g</span></li>
+  <li><span>Find the water.</span><span class="data">350 g</span></li>
+  <li><span>Divide water by flour.</span><span class="data">350 ÷ 500 = 0.70</span></li>
+  <li><strong>So it's a 70% dough. Wet enough to be open, firm enough to handle.</strong><strong class="data">70%</strong></li>
+</ol></div></div></div>
+
+<div class="specimen"><h3>Comparison</h3>
+<div class="unit"><table class="compare"><caption>Both can give you a flat loaf. The fix is opposite, so check which one you have.</caption>
+<thead><tr><td></td><th scope="col">Too early</th><th scope="col">Too late</th></tr></thead>
+<tbody><tr><th scope="row">Poke it</th><td>Springs straight back</td><td>Stays dented</td></tr><tr><th scope="row">Cut it</th><td>Gummy, a few big holes</td><td>Small, even holes</td></tr><tr><th scope="row">Next time</th><td>Wait longer</td><td>Stop sooner</td></tr></tbody></table></div></div>
+
+<div class="specimen"><h3>Steps</h3>
+<div class="unit"><ol class="steps">
+  <li><strong>Put a spoonful of dough in a straight jar.</strong><span class="small muted">Do it right after mixing, so both start together.</span></li>
+  <li><strong>Mark the top with a rubber band.</strong><span class="small muted">This is your zero.</span></li>
+  <li><strong>Keep the jar next to the bowl.</strong><span class="small muted">Same spot, same temperature.</span></li>
+</ol></div></div>
+</section>
+
+<section class="group" id="practise"><h2>Practise</h2>
+
+<div class="specimen"><h3>Practical exercise</h3>
+<div class="unit"><div class="exercise"><div><p class="label">Try it</p><h4 class="heading">Watch one rise from start to finish</h4></div>
+<dl class="facts"><div><dt class="label">You'll need</dt><dd>Your usual dough, a straight jar, a phone camera</dd></div><div><dt class="label">Do this</dt><dd>Photograph the jar every hour until the dough has risen by half.</dd></div><div><dt class="label">It worked if</dt><dd>You can say how many hours your kitchen takes, and what the dough looked like at the end.</dd></div></dl>
+<button class="button" type="button">I've done this</button></div></div></div>
+
+<div class="specimen"><h3>Quiz question, unanswered</h3>
+<div class="unit"><form class="quiz" data-answer="wait"><fieldset><legend>The recipe says shape at four hours. It's been four hours and the dough has risen by a quarter. What do you do?</legend><div class="choices">
+  <label class="choice"><input type="radio" name="q1" value="shape" required><span>Shape it, the time is up</span></label>
+  <label class="choice"><input type="radio" name="q1" value="wait"><span>Wait, then check the rise again</span></label>
+  <label class="choice"><input type="radio" name="q1" value="add"><span>Knead in more starter</span></label>
+</div></fieldset><button class="button" type="submit">Check my answer</button>
+<div role="status">
+<div class="verdict right" hidden><p class="result"><span aria-hidden="true">✓</span> That's right</p><p>You trusted the dough over the clock. It needs to rise by about half before you shape it.</p></div>
+<div class="verdict not-yet" hidden><p class="result"><span aria-hidden="true">↻</span> Not yet</p><p>Look at the rise, not the time. A quarter is only halfway to where it needs to be.</p></div>
+</div></form></div></div>
+
+<div class="specimen"><h3>Quiz question, right</h3>
+<div class="unit"><div class="quiz"><fieldset disabled><legend>You poke the shaped dough and the dent stays put. What does that tell you?</legend><div class="choices">
+  <label class="choice"><input type="radio" name="q2"><span>It needs longer</span></label>
+  <label class="choice"><input type="radio" name="q2" checked><span>It's gone too far</span></label>
+</div></fieldset><div class="verdict right"><p class="result"><span aria-hidden="true">✓</span> That's right</p><p>The dough has no spring left to push back with. Bake it now, and stop sooner next time.</p></div></div></div></div>
+
+<div class="specimen"><h3>Quiz question, not yet</h3>
+<div class="unit"><div class="quiz"><fieldset disabled><legend>Your loaf is flat and gummy, with a few huge holes. What went wrong?</legend><div class="choices">
+  <label class="choice"><input type="radio" name="q3"><span>It didn't rise for long enough</span></label>
+  <label class="choice"><input type="radio" name="q3" checked><span>It rose for too long</span></label>
+</div></fieldset><div class="verdict not-yet"><p class="result"><span aria-hidden="true">↻</span> Not yet</p><p>Good instinct to look at the rise. Now use the gummy middle as your clue. Which kind of dough hasn't made enough gas?</p></div><button class="button quiet" type="button">Try again</button></div></div></div>
+
+<div class="specimen"><h3>Reflection</h3>
+<div class="unit reflection stack"><label for="reflect">What did you notice this time that you would have missed a month ago?</label><p class="small muted" id="reflect-help">One honest sentence beats a paragraph. I'll use it to plan your next lesson.</p><textarea class="field" id="reflect" aria-describedby="reflect-help" rows="3"></textarea><button class="button quiet" type="button">Save this</button></div></div>
+</section>
+
+<section class="group" id="adapt"><h2>Adapt</h2>
+
+<div class="specimen"><h3>Progress</h3>
+<div class="unit stack"><p class="heading"><strong>1 of 4 milestones done</strong></p><div class="meter" aria-hidden="true"><span class="full"></span><span></span><span></span><span></span></div>
+<dl class="evidence"><div><dt class="label">You've shown you can</dt><dd>Tell when a starter is ready to use</dd></div><div><dt class="label">Still shaky</dt><dd>Telling too early from too late</dd></div></dl></div></div>
+
+<div class="specimen"><h3>Course change</h3>
+<div class="unit change stack"><h4 class="heading">I moved shaping back a week</h4><dl>
+  <div><dt class="label">Why</dt><dd>You mixed up too early and too late in two quizzes. Good shaping won't rescue dough that isn't ready.</dd></div>
+  <div><dt class="label">What changed</dt><dd><del>Saturday: shape two loaves</del><br><ins>Saturday: watch one rise in a jar</ins></dd></div>
+  <div><dt class="label">What stayed</dt><dd>Everything you've finished, and your one bake a week.</dd></div>
+</dl><button class="button quiet" type="button">Keep the old plan</button></div></div>
+
+<div class="specimen"><h3>Learning log</h3>
+<div class="unit"><ol class="log">
+  <li class="stack"><p class="label"><time datetime="2026-12-12">Saturday 12 December</time>. Practice</p><p><strong>Baked one loaf. Flat again, but this time you know why.</strong></p><p class="small">Cut it open and found a gummy middle. Shaped at four hours in a cold kitchen.</p><p class="small muted">Look again on Saturday 19 December</p></li>
+  <li class="stack"><p class="label"><time datetime="2026-12-09">Wednesday 9 December</time>. Study</p><p><strong>Finished Know your starter.</strong></p></li>
+</ol></div></div>
+
+<div class="specimen"><h3>Empty state</h3>
+<div class="unit empty stack"><h4 class="heading">What feels off?</h4><p>You don't need a goal yet. Tell me what's bothering you in the chat, however vague, and we'll work out what's underneath it.</p><p class="muted">Something like: my bread is always flat and I've tried everything.</p></div></div>
+</section>
+
+<section class="group" id="together"><h2>Put together</h2>
+
+<div class="specimen"><h3>Course overview</h3>
+<article class="composition">
+  <div class="unit lesson-header stack"><p class="label">Your course</p><h4>Bread that stands up</h4></div>
+  <div class="unit"><dl class="shift"><div><dt class="label">Where you are</dt><dd>My loaves come out flat and I don't know why.</dd></div><div class="after"><dt class="label">Where you're going</dt><dd>I can read my dough and fix a loaf before it goes in the oven.</dd></div></dl></div>
+  <div class="unit"><div class="next-action"><div><p class="label">Do this next</p><p class="heading"><strong>When is the first rise finished?</strong></p><p class="small muted">A 12 minute lesson. No flour needed.</p></div><button class="button" type="button">Start the lesson</button></div></div>
+  <div class="unit"><ol class="map"><li class="done"><span class="marker" aria-hidden="true">✓</span><h4>Know your starter</h4><p class="small muted">Done</p></li><li class="now" aria-current="step"><span class="marker" aria-hidden="true"></span><h4>Read the first rise</h4><p class="small">You're here</p></li><li class="next"><span class="marker" aria-hidden="true">3</span><h4>Shape for height</h4><p class="small muted">Next</p></li><li class="next"><span class="marker" aria-hidden="true">4</span><h4>Diagnose any loaf</h4><p class="small muted">Later</p></li></ol></div>
+  <div class="unit"><dl class="budget"><div><dt class="label">Study</dt><dd><span class="data">40 min</span><span class="small muted">A week</span></dd></div><div><dt class="label">Practice</dt><dd><span class="data">1 bake</span><span class="small muted">A week</span></dd></div></dl></div>
+</article></div>
+
+<div class="specimen"><h3>A lesson</h3>
+<article class="composition">
+  <div class="unit lesson-header stack"><p class="label">Milestone 2, lesson 1. About 12 minutes</p><h4>When is the first rise finished?</h4></div>
+  <div class="unit prose"><p>A recipe that says four hours was written in somebody else's kitchen. Yours is colder, so your dough needs longer.</p></div>
+  <div class="unit"><div class="idea"><p>The clock tells you when to look. The dough tells you when to stop.</p></div></div>
+  <div class="unit"><table class="compare"><caption>Two signs to check before you shape.</caption><thead><tr><td></td><th scope="col">Wait</th><th scope="col">Shape</th></tr></thead><tbody><tr><th scope="row">Rise</th><td>Up by a quarter</td><td>Up by about half</td></tr><tr><th scope="row">Surface</th><td>Flat and dense</td><td>Domed, with bubbles</td></tr></tbody></table></div>
+  <div class="unit"><div class="exercise"><div><p class="label">Try it</p><h4 class="heading">Watch one rise from start to finish</h4></div><ol class="steps"><li><strong>Put a spoonful of dough in a straight jar.</strong></li><li><strong>Mark the top with a rubber band.</strong></li><li><strong>Photograph it every hour until it's up by half.</strong></li></ol><button class="button" type="button">I've done this</button></div></div>
+</article></div>
+
+<div class="specimen"><h3>A quiz result</h3>
+<article class="composition">
+  <div class="unit lesson-header stack"><p class="label">Read the first rise, check in</p><h4>3 of 5, and the misses have a pattern</h4><p class="lead muted">You know what to do at each stage. You're less sure which stage you're looking at.</p></div>
+  <div class="unit"><dl class="evidence"><div><dt class="label">You've shown you can</dt><dd>Judge a rise without the clock</dd></div><div><dt class="label">Still shaky</dt><dd>Telling too early from too late</dd></div></dl></div>
+  <div class="unit change stack"><h4 class="heading">I moved shaping back a week</h4><p>Good shaping won't rescue dough that isn't ready. One more look at the rise first.</p></div>
+  <div class="unit"><div class="next-action"><div><p class="label">Do this next</p><p class="heading"><strong>Watch one rise in a jar</strong></p><p class="small muted">Saturday, alongside your usual bake.</p></div><button class="button" type="button">Show me how</button></div></div>
+</article></div>
+</section>
+</main>
+</div>
+<script>
+// Only the unanswered quiz is live, so the change of state can be tried.
+document.querySelectorAll("form.quiz").forEach((form) => {
+  const show = (state) => form.querySelectorAll(".verdict").forEach((v) => { v.hidden = !v.classList.contains(state); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); show(form.querySelector("input:checked").value === form.dataset.answer ? "right" : "not-yet"); });
+  form.addEventListener("change", () => show("none"));
+});
+</script>
+</body>
+</html>

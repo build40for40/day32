@@ -1,111 +1,265 @@
-<!DOCTYPE html>
-<html lang="en-GB" data-course="clay">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pearl, Day 32 of 40 for 40</title>
-    <meta name="description" content="Day 32 of 40 for 40: Pearl, a learning companion inside Claude and ChatGPT for when you know something's wrong but can't say what.">
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Schibsted+Grotesk:wght@400;600&display=swap");
-      :root {
-        color-scheme: light;
-        --page: #ffffff;
-        --linen: #f6f4ef;
-        --thread: #ddd9d0;
-        --ink: #22252a;
-        --pencil: #5b6067;
-        --slate: #7b8087;
-        --course-ground: #edbfa6;
-        --course-ink: #8a3219;
-        --font-display: "Hedvig Letters Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-        --font-body: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-        --motion: 150ms ease-out;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        :root { --motion: 0ms; }
-      }
-      *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-      body {
-        margin: 0;
-        padding: 24px 16px 56px;
-        background: var(--page);
-        color: var(--ink);
-        font: 17px/1.6 var(--font-body);
-        overflow-x: clip;
-      }
-      main { max-width: 38rem; margin: 0 auto; }
-      .day { margin: 0 0 24px; color: var(--pencil); font-size: 0.875rem; }
-      .drawing { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
-      h1 {
-        margin: 36px 0 16px;
-        font: 400 clamp(2.5rem, 8vw, 4rem)/1.12 var(--font-display);
-        letter-spacing: -0.01em;
-        text-wrap: balance;
-      }
-      p { margin: 0 0 16px; text-wrap: pretty; }
-      .lede { font-size: 1.1875rem; }
-      .problem { color: var(--pencil); }
-      .url { margin: 24px 0 0; padding: 16px; background: var(--linen); }
-      .url span { display: block; color: var(--pencil); font-size: 0.875rem; }
-      .url code { font: 600 1.0625rem/1.35 var(--font-body); overflow-wrap: anywhere; }
-      nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-      nav a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 48px;
-        padding: 0 20px;
-        border: 1px solid var(--slate);
-        border-radius: 8px;
-        color: var(--ink);
-        font-weight: 600;
-        text-decoration: none;
-        transition: background var(--motion);
-      }
-      nav a:hover { background: var(--linen); }
-      nav a:first-child { flex: 1 1 100%; background: var(--course-ink); border-color: var(--course-ink); color: var(--page); }
-      nav a:first-child:hover { background: var(--ink); border-color: var(--ink); }
-      a:focus-visible { outline: 2px solid var(--course-ink); outline-offset: 2px; }
-      footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--thread); color: var(--pencil); font-size: 0.875rem; }
-      footer a { color: var(--course-ink); }
-    </style>
-  </head>
-  <body>
-    <main>
-      <p class="day">Day 32 of 40 for 40, built live from London</p>
-      <svg class="drawing" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Two people talking over tea">
-      <rect width="400" height="300" fill="var(--course-ground,#DDB8C6)"/>
-      <g fill="none" stroke="var(--course-ink,#6B2344)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M62 250 C60 204 64 176 84 164 C102 156 132 158 144 170 C156 186 158 214 158 250 Z" fill="var(--course-ink,#6B2344)"/>
-      <path d="M112 138 V160" stroke-width="25"/><path d="M112 138 V160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
-      <path d="M86 80 C86 54 142 54 142 86 C142 112 134 134 116 134 C98 134 86 110 86 80 Z" fill="var(--course-ground,#DDB8C6)"/>
-      <path d="M84 98 C70 56 100 40 120 44 C142 46 150 62 144 76 C130 78 116 74 108 68 C102 78 102 90 96 100 C92 106 86 104 84 98 Z" fill="var(--course-ink,#6B2344)"/>
-      <path d="M115 94 q5 5 10 0 M134 94 l7 12 l-7 2 M122 116 q6 6 12 0"/>
-      <g transform="translate(400 0) scale(-1 1)">
-      <path d="M62 250 C60 204 64 176 84 164 C102 156 132 158 144 170 C156 186 158 214 158 250" fill="var(--course-ground,#DDB8C6)"/>
-      <path d="M112 138 V160" stroke-width="25"/><path d="M112 138 V160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
-      <path d="M86 80 C86 54 142 54 142 86 C142 112 134 134 116 134 C98 134 86 110 86 80 Z" fill="var(--course-ground,#DDB8C6)"/>
-      <path d="M82 88 C70 48 102 38 118 42 C140 42 152 62 142 78 C130 64 112 66 106 72 C100 100 104 130 92 150 C74 148 70 118 82 88 Z" fill="var(--course-ink,#6B2344)"/>
-      <path d="M114 96 h10 M134 94 l7 12 l-7 2 M122 118 q5 -3 10 0"/>
-      <path d="M136 184 C150 216 160 226 182 206 L186 196" stroke-width="24"/><path d="M136 184 C150 216 160 226 182 206 L186 196" stroke="var(--course-ground,#DDB8C6)" stroke-width="14"/>
-      </g>
-      <path d="M82 184 C66 222 84 236 112 236 H160" stroke-width="25"/><path d="M82 184 C66 222 84 236 112 236 H160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
-      <path d="M40 252 H360"/>
-      <path d="M178 222 H210 C210 240 206 250 194 250 C182 250 178 240 178 222 Z" fill="#fff"/><path d="M210 228 C222 226 222 242 208 242"/>
-      <path d="M188 208 q-6 -8 0 -16 q6 -8 0 -16"/>
-      </g>
-      </svg>
-      <h1>Pearl</h1>
-      <p class="lede">You don't need to know what's wrong yet. Tell Pearl what feels off, inside Claude or ChatGPT. It works out where you are and where you want to be, builds a course at your level in the time you actually have, and changes it as you learn.</p>
-      <p class="problem">The problem: "Unclear problem submission", from Shahnawaz.</p>
-      <p class="url"><span>Add it as a connector</span><code>https://pearl.build40for40.com/mcp</code></p>
-      <nav>
-        <a href="https://build40for40.com/pearl/">Get Pearl</a>
-        <a href="https://www.twitch.tv/40for40">Watch the build</a>
-        <a href="https://github.com/build40for40/day32">Read the code</a>
-        <a href="https://build40for40.com">All 40 days</a>
-      </nav>
-      <footer>Open source under the <a href="https://github.com/build40for40/day32/blob/main/LICENSE">MIT licence</a>. Help yourself.</footer>
-    </main>
-  </body>
+<!doctype html>
+<!-- Pearl, in The Quiet Page brand. Read brand/brand.json before changing the words or the look. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pearl, a personal tutor for Claude and ChatGPT</title>
+<meta name="description" content="A personal tutor inside Claude or ChatGPT that asks good questions, remembers you and adapts until you hit your goal.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23fff' stroke='%238a3219' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Serif:opsz@12..24&family=Schibsted+Grotesk:wght@400..700&display=swap">
+<style>
+/* Copied from brand/tokens.css, with the fonts linked above instead. If the brand changes, copy it again. */
+/* Pearl brand tokens: The Quiet Page. Source of truth is brand/brand.json.
+   White page, dark text, one drawing. Each course wears one colour.
+   The role names match design/tokens.css, so this file can replace it. */
+
+:root {
+  color-scheme: light;
+
+  /* Swatches */
+  --page: #ffffff;
+  --linen: #f6f4ef;
+  --thread: #ddd9d0;
+  --ink: #22252a;
+  --pencil: #5b6067;
+  --slate: #7b8087;
+  --clay: #edbfa6;    --clay-ink: #8a3219;
+  --moss: #c5cda1;    --moss-ink: #374b20;
+  --indigo: #b3c0de;  --indigo-ink: #26356f;
+  --ochre: #efd28a;   --ochre-ink: #69420a;
+  --plum: #ddb8c6;    --plum-ink: #6b2344;
+
+  /* Surfaces */
+  --surface: var(--page);
+  --surface-sunk: var(--linen);
+  --line: var(--thread);
+  --line-strong: var(--slate);
+
+  /* Text */
+  --text: var(--ink);
+  --text-muted: var(--pencil);
+
+  /* States: always paired with an icon and a word, never colour alone */
+  --positive: var(--ink);
+  --positive-surface: var(--linen);
+  --caution: var(--pencil);
+  --caution-surface: var(--page);
+
+  /* Font roles. Fallbacks matter: some chats block web fonts. */
+  --font-display: "Hedvig Letters Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-body: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: var(--font-body);
+  --weight-display: 400;
+  --weight-strong: 600;
+  --weight-body: 400;
+
+  /* Type scale */
+  --size-hero: clamp(2.5rem, 8vw, 4rem);
+  --size-title: 2.25rem;
+  --size-heading: 1.5rem;
+  --size-idea: 1.75rem;
+  --size-lead: 1.1875rem;
+  --size-body: 1.0625rem;
+  --size-small: 0.9375rem;
+  --size-label: 0.875rem;
+  --leading-tight: 1.12;
+  --leading-snug: 1.35;
+  --leading-body: 1.6;
+  --tracking-display: -0.01em;
+  --measure: 38rem;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-7: 3.5rem;
+  --space-8: 6rem;
+
+  /* Shape: square drawings, softly rounded controls */
+  --radius-control: 0.5rem;
+  --radius-panel: 0;
+  --radius-marker: 999px;
+  --rule: 1px;
+  --rule-strong: 2px;
+  --rule-mark: 4px;
+  --marker: 1.75rem;
+
+  /* Interaction */
+  --tap: 3rem;
+  --motion: 150ms ease-out;
+}
+
+/* One colour per course. Put data-course on the page or on any part of it. Clay is the default. */
+:root, [data-course="clay"] { --course-ground: var(--clay); --course-ink: var(--clay-ink); }
+[data-course="moss"]   { --course-ground: var(--moss);   --course-ink: var(--moss-ink); }
+[data-course="indigo"] { --course-ground: var(--indigo); --course-ink: var(--indigo-ink); }
+[data-course="ochre"]  { --course-ground: var(--ochre);  --course-ink: var(--ochre-ink); }
+[data-course="plum"]   { --course-ground: var(--plum);   --course-ink: var(--plum-ink); }
+:root, [data-course] {
+  --accent: var(--course-ink);
+  --on-accent: var(--page);
+  --focus: var(--course-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0ms; }
+}
+
+/* Page-only sizes, which the learning units don't need. */
+:root {
+  --size-display: clamp(2rem, 5vw, 3rem);
+  --space-section: clamp(4rem, 9vw, 7rem);
+  --space-page: clamp(1rem, 5vw, 4rem);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--surface);color:var(--text);font:var(--size-body)/var(--leading-body) var(--font-body);-webkit-text-size-adjust:100%}
+body{margin:0}
+h1,h2,h3,p,ol{margin:0}
+h1,h2,h3{font-family:var(--font-display);font-weight:var(--weight-display);letter-spacing:var(--tracking-display);text-wrap:balance}
+p,li{text-wrap:pretty}
+strong{font-weight:var(--weight-strong);color:var(--text)}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.wrap{max-width:1120px;margin:0 auto;padding-inline:var(--space-page)}
+.label{font-size:var(--size-label);font-weight:var(--weight-strong);color:var(--text-muted)}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);padding-block:var(--space-4)}
+.mark{display:inline-flex;align-items:center;min-height:var(--tap);font-family:var(--font-display);font-weight:var(--weight-display);font-size:1.75rem;letter-spacing:var(--tracking-display);text-decoration:none;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:0 var(--space-5);border:1px solid var(--accent);border-radius:var(--radius-control);background:var(--accent);color:var(--on-accent);font:var(--weight-strong) var(--size-body)/1 var(--font-body);text-decoration:none;white-space:nowrap;transition:background var(--motion)}
+a.btn:hover{background:var(--text);border-color:var(--text)}
+.btn:disabled{border-color:transparent;background:var(--surface-sunk);color:var(--text-muted)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,5vw,72px);padding-block:clamp(24px,5vw,64px) clamp(56px,8vw,96px)}
+.art{display:block;width:100%;height:auto}
+.hero h1{max-width:11em;margin-top:var(--space-4);font-size:var(--size-hero);line-height:1.06}
+.hero h1 em{font-style:normal;color:var(--text-muted)}
+.lede{margin-top:var(--space-5);max-width:34em;font-size:var(--size-lead);color:var(--text-muted)}
+
+.story{padding-block:0 var(--space-section)}
+.story p{max-width:22em;font:var(--weight-display) clamp(1.75rem,4vw,2.5rem)/1.25 var(--font-display);letter-spacing:var(--tracking-display)}
+
+.install{background:var(--surface-sunk);padding-block:var(--space-section)}
+.install h2{margin-top:var(--space-4);font-size:var(--size-display);line-height:1.08}
+.url{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);max-width:640px;margin-top:var(--space-6);padding:var(--space-3) var(--space-3) var(--space-3) var(--space-5);border-radius:var(--radius-panel);background:var(--surface)}
+.url code{flex:1 1 220px;min-width:0;font-family:var(--font-data);overflow-wrap:anywhere}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5);margin-top:var(--space-7)}
+.way{padding:clamp(24px,3vw,32px);border-radius:var(--radius-panel);background:var(--surface)}
+.way h3{font-size:var(--size-title);line-height:1.1}
+.way ol{list-style:none;padding:0;margin-top:var(--space-5);counter-reset:st}
+.way li{position:relative;counter-increment:st;padding-left:36px;color:var(--text-muted)}
+.way li+li{margin-top:14px}
+.way li::before{content:counter(st);position:absolute;left:0;top:0;font-family:var(--font-data);color:var(--text)}
+.note{margin-top:var(--space-6);max-width:40em;color:var(--text-muted)}
+
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-6);padding-block:var(--space-5);font-size:var(--size-small);color:var(--text-muted)}
+.foot nav{display:flex;flex-wrap:wrap;gap:0 var(--space-5)}
+.foot a{display:inline-flex;align-items:center;min-height:var(--tap);color:var(--text)}
+
+@media (max-width:720px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.ways{grid-template-columns:minmax(0,1fr)}
+.url .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<header class="wrap top">
+<a class="mark" href="./" aria-label="Pearl, home">Pearl</a>
+<a class="btn" href="#install">Install</a>
+</header>
+
+<main>
+<section class="wrap hero">
+<div>
+<p class="label">A personal tutor for Claude and ChatGPT</p>
+<h1>The world’s greatest tutor has one student. <em>You.</em></h1>
+<p class="lede">Upload your CV, or just say what you want. Pearl asks the right questions, builds your plan, then remembers you and adapts as you learn. Aim for $10k more a year or being a better human. You’re allowed both.</p>
+</div>
+<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="A tutor and a student talking over tea">
+<rect width="400" height="300" fill="var(--course-ground,#DDB8C6)"/>
+<g fill="none" stroke="var(--course-ink,#6B2344)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M62 250 C60 204 64 176 84 164 C102 156 132 158 144 170 C156 186 158 214 158 250 Z" fill="var(--course-ink,#6B2344)"/>
+<path d="M112 138 V160" stroke-width="25"/><path d="M112 138 V160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
+<path d="M86 80 C86 54 142 54 142 86 C142 112 134 134 116 134 C98 134 86 110 86 80 Z" fill="var(--course-ground,#DDB8C6)"/>
+<path d="M84 98 C70 56 100 40 120 44 C142 46 150 62 144 76 C130 78 116 74 108 68 C102 78 102 90 96 100 C92 106 86 104 84 98 Z" fill="var(--course-ink,#6B2344)"/>
+<path d="M115 94 q5 5 10 0 M134 94 l7 12 l-7 2 M122 116 q6 6 12 0"/>
+<g transform="translate(400 0) scale(-1 1)">
+<path d="M62 250 C60 204 64 176 84 164 C102 156 132 158 144 170 C156 186 158 214 158 250" fill="var(--course-ground,#DDB8C6)"/>
+<path d="M112 138 V160" stroke-width="25"/><path d="M112 138 V160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
+<path d="M86 80 C86 54 142 54 142 86 C142 112 134 134 116 134 C98 134 86 110 86 80 Z" fill="var(--course-ground,#DDB8C6)"/>
+<path d="M82 88 C70 48 102 38 118 42 C140 42 152 62 142 78 C130 64 112 66 106 72 C100 100 104 130 92 150 C74 148 70 118 82 88 Z" fill="var(--course-ink,#6B2344)"/>
+<path d="M114 96 h10 M134 94 l7 12 l-7 2 M122 118 q5 -3 10 0"/>
+<path d="M136 184 C150 216 160 226 182 206 L186 196" stroke-width="24"/><path d="M136 184 C150 216 160 226 182 206 L186 196" stroke="var(--course-ground,#DDB8C6)" stroke-width="14"/>
+</g>
+<path d="M82 184 C66 222 84 236 112 236 H160" stroke-width="25"/><path d="M82 184 C66 222 84 236 112 236 H160" stroke="var(--course-ground,#DDB8C6)" stroke-width="15"/>
+<path d="M40 252 H360"/>
+<path d="M178 222 H210 C210 240 206 250 194 250 C182 250 178 240 178 222 Z" fill="#fff"/><path d="M210 228 C222 226 222 242 208 242"/>
+<path d="M188 208 q-6 -8 0 -16 q6 -8 0 -16"/>
+</g>
+</svg>
+</section>
+
+<section class="wrap story" aria-label="Why it’s called Pearl">
+<p>Every pearl starts with something irritating. Layer by layer, it becomes something worth keeping.</p>
+</section>
+
+<section class="install" id="install" aria-labelledby="install-title">
+<div class="wrap">
+<p class="label">Install</p>
+<h2 id="install-title">Plug it in, then tell it your goal.</h2>
+<div class="url">
+<code id="mcp-url">https://pearl.build40for40.com/mcp</code>
+<button class="btn" type="button" data-copy="mcp-url">Copy</button>
+</div>
+<div class="ways">
+<div class="way" id="claude">
+<h3>Claude</h3>
+<ol>
+<li>Settings, then Connectors, then <strong>Add custom connector</strong>.</li>
+<li>Name it Pearl and paste the address above.</li>
+<li>Click Connect, then sign in or make an account.</li>
+<li>In a new chat, switch Pearl on and say <strong>Teach me</strong>.</li>
+</ol>
+</div>
+<div class="way" id="chatgpt">
+<h3>ChatGPT</h3>
+<ol>
+<li>Settings, then Apps and Connectors, then Advanced, and turn on <strong>Developer mode</strong>.</li>
+<li>Create an app called Pearl with the same address, choose OAuth, and sign in.</li>
+<li>In a new chat, pick Pearl and say <strong>Teach me</strong>.</li>
+</ol>
+</div>
+</div>
+<p class="note">One account, one memory. Your goals, your progress and the bit you still don’t quite get follow you between Claude and ChatGPT.</p>
+</div>
+</section>
+</main>
+
+<footer class="wrap foot">
+<p>Built in a day, live on Twitch, as Day 32 of 40 for 40. Problem by Shahnawaz.</p>
+<nav aria-label="Footer">
+<a href="https://github.com/build40for40/day32/blob/main/LICENSE">MIT licence</a>
+<a href="https://build40for40.com">build40for40.com</a>
+</nav>
+</footer>
+<script>
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent);
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = "Copy"; }, 2000);
+    } catch {}
+  });
+});
+</script>
+</body>
 </html>

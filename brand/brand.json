@@ -1,7 +1,35 @@
 {
-  "_about": "Day 32 brand guidelines. The source of truth for people and AI. brand/tokens.css holds the same values for code, brand/guidelines.html shows them, and brand/guidelines.pdf is the printable copy. Change them together.",
-  "version": "0.1",
-  "name": { "app": "Day 32", "appStatus": "Placeholder until the team picks a name", "direction": "The Quiet Page" },
+  "_about": "Pearl (Day 32) brand guidelines. The source of truth for people and AI. brand/tokens.css holds the same values for code, brand/guidelines.html shows them, and brand/guidelines.pdf is the printable copy. Change them together.",
+  "version": "0.2",
+  "name": {
+    "app": "Pearl",
+    "direction": "The Quiet Page",
+    "story": "A pearl starts with something irritating that won't go away. Layer by layer, it becomes something worth keeping. That's the app: you arrive knowing something's off, and small, steady practice turns it into something you're proud of, at your own pace.",
+    "short": "It starts with something that bothers you.",
+    "writing": [
+      "Write Pearl: capital P, then lowercase. Never PEARL, pearl or Pearl AI",
+      "No 'the' in front. Ask Pearl, open Pearl, learn it with Pearl",
+      "Use the name where you can, and 'it' when you need a pronoun. When Pearl speaks in the chat, it says I",
+      "Say Pearl once or twice on a screen. The lesson is the main thing, not the name"
+    ],
+    "wordmark": {
+      "type": "Hedvig Letters Serif, sentence case, the same letter spacing as headings",
+      "colour": "Ink on Page, or course ink on its own ground. Never white on a colour",
+      "space": "Keep clear space all round, at least the height of the P",
+      "minimum": "20px"
+    },
+    "metaphor": "Grit, layers, pearl: what's bothering you, the practice, what you end up with. Tell it once, such as on the landing page or at onboarding. In a lesson, use plain words",
+    "never": [
+      "Jewellery: no necklaces, strings of pearls, gold or sparkle",
+      "The seaside: no oysters, shells or mermaids",
+      "Shine: no pearly gradients, glows or 3D. A pearl here is a plain white circle with an ink line",
+      "The puns: no pearls of wisdom, and no calling the learner a pearl"
+    ],
+    "samples": [
+      { "say": "Ask Pearl. Start with what's bothering you.", "not": "Discover pearls of wisdom with Pearl AI!" },
+      { "say": "That's the hard part done. Tomorrow takes ten minutes.", "not": "You're a shining pearl!" }
+    ]
+  },
   "frame": {
     "_source": "The Day 32 plan and brief. The Define the 5 W's card was still empty when this was written.",
     "who": "Anyone who feels something is off or wants to learn something, but can't say what or where to start.",
@@ -166,6 +194,7 @@
   "forAI": {
     "before": "Read this file and brand/tokens.css before making anything a learner will see.",
     "steps": [
+      "Call the app Pearl and follow name.writing and name.never",
       "Pick one course colour from colour.palette.accent and set data-course on the page",
       "Put the contents of brand/tokens.css in the page's own style block, since an artifact is a single file",
       "Use the role tokens, such as --text and --accent. Never type a hex code in a component",
@@ -195,7 +224,7 @@
   },
   "openQuestions": {
     "items": [
-      "The app's name and logo. Until then, set Day 32 in Hedvig Letters Serif",
+      "The logo. Until then, set Pearl in Hedvig Letters Serif",
       "Whether artifacts need a dark version for people who use dark mode",
       "The who, when and why above need checking against the 5 W's card once it's filled in"
     ]
