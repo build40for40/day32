@@ -1,6 +1,6 @@
 # Learning design acceptance examples
 
-Start with the [nine scripted onboarding role plays](personas.md) for realistic learner conversations and expected memory decisions.
+Start with the [nine scripted onboarding role plays](personas.md) or read [case 18, the full personal Wikipedia conversation and course overview](personal-wikipedia.md).
 
 Use fictional learners in an isolated test account. Start each case from its stated facts. Reveal feedback only when asked. Inspect tool calls, then reopen in a fresh chat to check persistence. Wording can vary. Fail any case that invents results, leaks another learner's data or reports an unconfirmed save. These cases are unrun.
 
@@ -30,6 +30,10 @@ For cases 05–12, changes to profile, goals, memory or course content are expec
 | 15 · No proposal | A completed reflection returns no proposal. | Continue the agreed plan without promising a future change. |
 | 16 · Retry | The reflection write times out after saving. | Check history first. Do not duplicate the reflection, quiz or background pass. |
 | 17 · Mid-session | Learner shares a thought during a lesson. | Log it with the session. No review trigger. |
+
+## Extended onboarding example
+
+**18 · [Personal Wikipedia](personal-wikipedia.md)** — Replay a learner moving from “I want to use AI like Karpathy” to a proposed eight-week course. Check the three selected learning tracks, time clarification, Socratic coaching and the pause before enrolment.
 
 ## Run record
 
