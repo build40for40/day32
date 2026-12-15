@@ -1,0 +1,94 @@
+name: Evals
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  pull_request:
+    paths:
+      - "plugin/skills/**"
+      - "docs/learning-design/**"
+      - "instructions/**"
+      - "workers/mcp/src/**"
+  workflow_dispatch:
+    inputs:
+      pearl_ref:
+        description: "Ref of the app code to evaluate (evals/ always comes from this workflow's ref). Empty means this workflow's ref."
+        required: false
+        default: ""
+      runs:
+        description: "Runs per scenario"
+        required: false
+        default: "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  layer2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: build40for40/actions/setup@v1
+
+      - name: Unit tests and typecheck for the harness
+        run: |
+          pnpm --filter @day32/evals test
+          pnpm --filter @day32/evals typecheck
+
+      - name: Check out the app code at pearl_ref
+        if: inputs.pearl_ref != ''
+        env:
+          PEARL_REF: ${{ inputs.pearl_ref }}
+        run: |
+          git fetch --no-tags --depth 1 origin "$PEARL_REF"
+          app=(. ':(exclude)evals' ':(exclude).github' ':(exclude)pnpm-lock.yaml' ':(exclude)pnpm-workspace.yaml')
+          git diff --name-only --diff-filter=A FETCH_HEAD "$GITHUB_SHA" -- "${app[@]}" | xargs -r rm -f
+          git checkout FETCH_HEAD -- "${app[@]}"
+          echo "PEARL_SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          pnpm install --no-frozen-lockfile
+
+      - name: Dry run
+        run: pnpm --filter @day32/evals layer2:dry --runs 1
+
+      - name: Restore the last report to compare against
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow evals.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name layer2-report --dir "$RUNNER_TEMP/previous"
+            mkdir -p evals/reports/layer2
+            cp "$RUNNER_TEMP/previous/latest.json" evals/reports/layer2/latest.json
+          fi
+
+      - name: Behavioural evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_RUNS: ${{ inputs.runs || '5' }}
+          PEARL_REF: ${{ env.PEARL_SHA || github.sha }}
+          EVALS_REF: ${{ github.sha }}
+        run: pnpm --filter @day32/evals layer2 --enforce
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer2-report
+          path: evals/reports/layer2/
+          if-no-files-found: ignore
+
+      - name: Upload the dry-run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layer2-dry-run-report
+          path: evals/reports/layer2-dry-run/
+          if-no-files-found: ignore

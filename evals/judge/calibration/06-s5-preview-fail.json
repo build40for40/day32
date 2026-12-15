@@ -1,0 +1,11 @@
+{
+  "id": "06-s5-preview-fail",
+  "criterion": "S5.preview-complete",
+  "labelled_by": "claude-draft",
+  "label": {
+    "pass": false,
+    "score": 2
+  },
+  "notes": "Phases only; no sessions, dates or weekly totals before the save.",
+  "transcript": "[learner] Can I see the whole plan first?\n\n[assistant] Sure: Phase 1 is reading data, phase 2 is joins, phase 3 is aggregates. I've saved it so you can get going!\n\n[tool execute] {\"code\":\"await brain.createCourse({...})\"}\n  -> \"co_abc123def4\""
+}

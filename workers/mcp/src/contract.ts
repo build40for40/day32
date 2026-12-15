@@ -983,7 +983,8 @@ export type BrainErrorCode =
   | "style_not_found"
   | "plan_does_not_fit"
   | "review_required"
-  | "phase_locked";
+  | "phase_locked"
+  | "never_store";
 
 export const BRAIN_ERROR_STATUS: Record<BrainErrorCode, number> = {
   invalid_input: 400,
@@ -1008,6 +1009,7 @@ export const BRAIN_ERROR_STATUS: Record<BrainErrorCode, number> = {
   plan_does_not_fit: 400,
   review_required: 409,
   phase_locked: 409,
+  never_store: 400,
 };
 
 export interface BrainError {

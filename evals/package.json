@@ -6,8 +6,19 @@
   "description": "Evals for Pearl's course planning, scheduling and phase reviews: deterministic checks against a real brain, and behavioural runs of the skills with a simulated learner.",
   "type": "module",
   "scripts": {
-    "layer1": "node -e \"console.error('Layer 1 is not built yet.'); process.exit(1)\"",
-    "layer2": "node -e \"console.error('Layer 2 is not built yet.'); process.exit(1)\"",
-    "report": "node -e \"console.error('The report is not built yet.'); process.exit(1)\""
+    "layer1": "node layer1/run.mjs",
+    "layer1:baseline": "node layer1/run.mjs --baseline",
+    "layer2": "node harness/cli.ts",
+    "layer2:dry": "node harness/cli.ts --dry-run",
+    "layer2:calibrate": "node judge/calibrate.ts",
+    "test": "vitest run --config harness/vitest.unit.config.ts",
+    "typecheck": "tsc --noEmit -p layer1/tsconfig.json && tsc -p harness/tsconfig.json"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.4.0",
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }

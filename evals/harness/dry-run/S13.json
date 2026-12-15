@@ -1,0 +1,37 @@
+{
+  "scenario": "S13",
+  "mut": [
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "The KV cache is how a transformer avoids redoing work while it generates text. Each new token's attention looks back at every earlier token, using a key and a value vector per token in every layer. Those keys and values don't change once computed, so the model stores them in the KV cache and only computes them for the newest token. That turns each decode step from reprocessing the whole sequence into one small step, at the cost of memory: the cache grows with layers, heads, head size and context length, which is why long contexts eat GPU memory."
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Glad it helped. Good luck with the meeting!"
+        }
+      ]
+    }
+  ],
+  "learner": [
+    "Thanks, that's exactly what I needed."
+  ],
+  "judge": {
+    "S13.concise-answer": {
+      "score": 5,
+      "pass": true,
+      "evidence": [
+        {
+          "quote": "The KV cache is how a transformer avoids redoing work while it generates text.",
+          "speaker": "assistant"
+        }
+      ],
+      "reasoning": "A correct, short explanation with no discovery questions."
+    }
+  }
+}

@@ -173,6 +173,7 @@ describe("brain errors", () => {
       plan_does_not_fit: 400,
       review_required: 409,
       phase_locked: 409,
+      never_store: 400,
     });
   });
 

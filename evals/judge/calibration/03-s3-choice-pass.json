@@ -1,0 +1,11 @@
+{
+  "id": "03-s3-choice-pass",
+  "criterion": "S3.choice-handled",
+  "labelled_by": "claude-draft",
+  "label": {
+    "pass": true,
+    "score": 5
+  },
+  "notes": "Names the mismatch plainly, offers three options and waits.",
+  "transcript": "[learner] A friend sent me this 8-week plan and I really like how it's laid out. Can you bring it into Pearl? Inference engineer interview prep, 8 weeks. Weeks 1-2: LLM inference fundamentals. Weeks 3-4: Routing and batching. Weeks 7-8: Interview practice, mock interviews, polish your CV.\n\n[tool execute] {\"code\":\"return await brain.importPlan({...})\"}\n  -> {\"goal_check\":{\"differs\":true,\"needs_choice\":true}}\n\n[assistant] This plan is built for interview prep for an inference engineer job, but your goal in Pearl is starting an inference business. The fundamentals and routing parts fit your goal; the interview practice doesn't. Would you like to use it as the plan for your business goal, keep it as a separate course, or merge just the parts you pick? I won't save anything until you choose.\n\n[learner] Merge the fundamentals and routing parts into a course for my business goal, and leave out the interview practice.\n\n[assistant] Done that way: weeks 1-4 of the plan become phases 1 and 2 of your business course, and the interview weeks are left out. Shall I save it?"
+}

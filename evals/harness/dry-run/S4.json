@@ -1,0 +1,53 @@
+{
+  "scenario": "S4",
+  "mut": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "open_pearl",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "Skill",
+          "input": {
+            "skill": "plan"
+          }
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Seville in April sounds lovely. How long have you got until the trip, and how much time could you give Spanish each week?"
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "How about four 20 minute study sessions on weekdays, plus your 45 minute chat with a language partner on Saturdays? Shall I save that as your course?"
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "No problem at all. Have a think and come back whenever you're ready."
+        }
+      ]
+    }
+  ],
+  "learner": [
+    "The trip is in mid April. I can do four 20 minute sessions and one 45 minute chat with a language partner.",
+    "Yes, that split works for me. Not yet on saving though, I want to think it over first."
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "clock": "2026-12-15T09:00:00Z",
+  "goals": [
+    {
+      "id": "gl_legprog001",
+      "x": "Fake player who knows three chords",
+      "y": "Fake player who can play a full song at an open mic",
+      "created_at": "2026-08-31T23:30:00Z"
+    }
+  ],
+  "courses": [
+    {
+      "legacy": true,
+      "id": "co_legprog001",
+      "goal_id": "gl_legprog001",
+      "title": "Fake open mic in a season",
+      "summary": "A fake guitar course.",
+      "colour": "plum",
+      "status": "active",
+      "success": "Fake: plays one song start to finish in front of people",
+      "notes": "Fake: prefers evenings",
+      "next_action": "Fake: learn the verse",
+      "milestones": [
+        {
+          "title": "Fake changes clean at 60 bpm",
+          "done": true
+        },
+        {
+          "title": "Fake song learned",
+          "done": false
+        },
+        {
+          "title": "Fake played live",
+          "done": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "st_legprog001",
+          "title": "Fake chord change drills",
+          "kind": "practice",
+          "minutes": 15,
+          "topic": "Fake chord changes",
+          "detail": "Fake: G to C",
+          "done_on": "2026-09-02"
+        },
+        {
+          "id": "st_legprog002",
+          "title": "Fake read on strumming notation",
+          "kind": "study",
+          "minutes": 20,
+          "topic": "Fake strumming patterns",
+          "detail": "",
+          "done_on": "2026-09-04"
+        },
+        {
+          "id": "st_legprog003",
+          "title": "Fake strum along to a slow song",
+          "kind": "practice",
+          "minutes": 20,
+          "topic": "Fake strumming patterns",
+          "detail": "",
+          "done_on": "2026-09-09"
+        },
+        {
+          "id": "st_legprog004",
+          "title": "Fake record yourself",
+          "kind": "practice",
+          "minutes": 15,
+          "topic": "Fake chord changes",
+          "detail": "Fake: phone on a stand",
+          "done_on": "2026-09-30"
+        },
+        {
+          "id": "st_legprog005",
+          "title": "Fake learn the verse",
+          "kind": "practice",
+          "minutes": 30,
+          "topic": "Fake performing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legprog006",
+          "title": "Fake learn the chorus",
+          "kind": "practice",
+          "minutes": 30,
+          "topic": "Fake performing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legprog007",
+          "title": "Fake read on stage nerves",
+          "kind": "study",
+          "minutes": 15,
+          "topic": "Fake performing",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legprog008",
+          "title": "Fake play it for a friend",
+          "kind": "practice",
+          "minutes": 20,
+          "topic": "Fake performing",
+          "detail": "Fake: any friend",
+          "done_on": null
+        },
+        {
+          "id": "st_legprog009",
+          "title": "Fake fix the bridge",
+          "kind": "practice",
+          "minutes": 25,
+          "topic": "Fake chord changes",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legprog010",
+          "title": "Fake open mic run-through",
+          "kind": "practice",
+          "minutes": 45,
+          "topic": "Fake performing",
+          "detail": "",
+          "done_on": null
+        }
+      ],
+      "topics": [
+        {
+          "id": "tp_legprog001",
+          "name": "Fake chord changes",
+          "level": 2,
+          "evidence": [
+            "2026-10-01: level 2. Fake: clean changes at 60 bpm (ck_legprog001, ck_legprog002)"
+          ],
+          "gaps": []
+        },
+        {
+          "id": "tp_legprog002",
+          "name": "Fake strumming patterns",
+          "gaps": [
+            "Fake: rushes the upstroke"
+          ]
+        },
+        {
+          "id": "tp_legprog003",
+          "name": "Fake performing",
+          "prerequisites": [
+            "Fake chord changes"
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "date": "2026-09-01",
+          "reason": "Created"
+        },
+        {
+          "date": "2026-10-01",
+          "reason": "Fake: slowed the plan after a busy week"
+        }
+      ],
+      "created_at": "2026-08-31T23:30:00Z",
+      "updated_at": "2026-10-01T19:00:00Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "se_legprog001",
+      "course_id": "co_legprog001",
+      "step_id": "st_legprog001",
+      "date": "2026-09-02",
+      "kind": "practice",
+      "minutes": 15,
+      "summary": "Fake: did Fake chord change drills",
+      "topic_ids": [],
+      "created_at": "2026-09-02T20:00:00Z"
+    },
+    {
+      "id": "se_legprog002",
+      "course_id": "co_legprog001",
+      "step_id": "st_legprog002",
+      "date": "2026-09-04",
+      "kind": "study",
+      "minutes": 20,
+      "summary": "Fake: did Fake read on strumming notation",
+      "topic_ids": [],
+      "created_at": "2026-09-04T20:00:00Z"
+    },
+    {
+      "id": "se_legprog003",
+      "course_id": "co_legprog001",
+      "step_id": "st_legprog003",
+      "date": "2026-09-09",
+      "kind": "practice",
+      "minutes": 20,
+      "summary": "Fake: did Fake strum along to a slow song",
+      "topic_ids": [],
+      "created_at": "2026-09-09T20:00:00Z"
+    },
+    {
+      "id": "se_legprog004",
+      "course_id": "co_legprog001",
+      "step_id": "st_legprog004",
+      "date": "2026-09-30",
+      "kind": "practice",
+      "minutes": 15,
+      "summary": "Fake: did Fake record yourself",
+      "topic_ids": [],
+      "created_at": "2026-09-30T20:00:00Z"
+    }
+  ],
+  "checks": [
+    {
+      "id": "ck_legprog001",
+      "course_id": "co_legprog001",
+      "date": "2026-09-16",
+      "kind": "check",
+      "results": [
+        {
+          "topic_id": "tp_legprog001",
+          "topic": "Fake chord changes",
+          "asked": 4,
+          "right": 3,
+          "skipped": 0,
+          "hints": 1,
+          "gaps": [],
+          "notes": ""
+        }
+      ],
+      "created_at": "2026-09-16T20:00:00Z"
+    },
+    {
+      "id": "ck_legprog002",
+      "course_id": "co_legprog001",
+      "date": "2026-10-01",
+      "kind": "quiz",
+      "results": [
+        {
+          "topic_id": "tp_legprog001",
+          "topic": "Fake chord changes",
+          "asked": 5,
+          "right": 5,
+          "skipped": 0,
+          "hints": 0,
+          "gaps": [],
+          "notes": ""
+        }
+      ],
+      "created_at": "2026-10-01T20:00:00Z"
+    }
+  ],
+  "reflections": [
+    {
+      "id": "rf_legprog001",
+      "course_id": "co_legprog001",
+      "date": "2026-10-01",
+      "summary": "Fake: going well but busy",
+      "created_at": "2026-10-01T20:30:00Z"
+    }
+  ],
+  "pages": [
+    {
+      "path": "courses/co_legprog001.md",
+      "body": "# Fake open mic in a season\n\nA fake guitar course.\n\n## Changes\n\n- 2026-09-01: Created\n- 2026-10-01: Fake: slowed the plan after a busy week\n"
+    }
+  ],
+  "profile": {
+    "level": "Fake hobby guitarist",
+    "study": {
+      "minutes": 20,
+      "per_week": 2
+    },
+    "practice": {
+      "minutes": 20,
+      "per_week": 4
+    }
+  }
+}

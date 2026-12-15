@@ -59,6 +59,7 @@ import { logSession } from "./learning/sessions";
 import { setLevel } from "./learning/topics";
 import * as pages from "./memory/pages";
 import { rebuildRecallIndex, recall } from "./memory/recall";
+import { neverStoreError } from "./memory/never-store";
 import { remember } from "./memory/remember";
 import { buildScreenState, buildSummary } from "./memory/summary";
 import { migrate, PHASES_VERSION, RECALL_INDEX_VERSION } from "./schema";
@@ -99,6 +100,11 @@ export class LearnerBrain extends DurableObject<Env> {
   private write<T>(fn: (sql: SqlStorage, now: Date) => T): T {
     this.init();
     return this.ctx.storage.transactionSync(() => fn(this.sql, new Date()));
+  }
+
+  /** A write of learner text, refused whole when the text holds a secret Pearl never stores. */
+  private writeText<T>(input: unknown, fn: (sql: SqlStorage, now: Date) => T): T | BrainError {
+    return neverStoreError(input) ?? this.write(fn);
   }
 
   /** A write that a DreamRollback undoes whole, answering with its error. */
@@ -142,20 +148,20 @@ export class LearnerBrain extends DurableObject<Env> {
     return this.read((sql) => pages.readPage(sql, path));
   }
 
-  setProfile(input: SetProfileInput): Profile {
-    return this.write((sql, now) => setProfile(sql, input, now));
+  setProfile(input: SetProfileInput): Profile | BrainError {
+    return this.writeText(input, (sql, now) => setProfile(sql, input, now));
   }
 
   setGoal(input: SetGoalInput): Goal | BrainError {
-    return this.write((sql, now) => setGoal(sql, input, now));
+    return this.writeText(input, (sql, now) => setGoal(sql, input, now));
   }
 
   createCourse(input: CreateCourseInput): Course | BrainError {
-    return this.write((sql, now) => createCourse(sql, input, now));
+    return this.writeText(input, (sql, now) => createCourse(sql, input, now));
   }
 
   updateCourse(input: UpdateCourseInput): Course | BrainError {
-    return this.write((sql, now) => updateCourse(sql, input, now));
+    return this.writeText(input, (sql, now) => updateCourse(sql, input, now));
   }
 
   previewCourse(input: PreviewCourseInput): PreviewResult | BrainError {
@@ -167,15 +173,15 @@ export class LearnerBrain extends DurableObject<Env> {
   }
 
   expandPhase(input: ExpandPhaseInput): Course | BrainError {
-    return this.write((sql, now) => expandPhase(sql, input, now));
+    return this.writeText(input, (sql, now) => expandPhase(sql, input, now));
   }
 
   closePhase(input: ClosePhaseInput): ClosePhaseResult | BrainError {
-    return this.write((sql, now) => closePhase(sql, input, now));
+    return this.writeText(input, (sql, now) => closePhase(sql, input, now));
   }
 
   setLevel(input: SetLevelInput): Topic | BrainError {
-    return this.write((sql, now) => setLevel(sql, input, now));
+    return this.writeText(input, (sql, now) => setLevel(sql, input, now));
   }
 
   getLesson(id: string): Lesson | BrainError {
@@ -183,28 +189,28 @@ export class LearnerBrain extends DurableObject<Env> {
   }
 
   startLesson(input: StartLessonInput): Lesson | BrainError {
-    return this.write((sql, now) => startLesson(sql, input, now));
+    return this.writeText(input, (sql, now) => startLesson(sql, input, now));
   }
 
   updateLesson(input: UpdateLessonInput): Lesson | BrainError {
-    return this.write((sql, now) => updateLesson(sql, input, now));
+    return this.writeText(input, (sql, now) => updateLesson(sql, input, now));
   }
 
   saveNotes(input: SaveNotesInput): Lesson | BrainError {
-    return this.write((sql, now) => saveNotes(sql, input, now));
+    return this.writeText(input, (sql, now) => saveNotes(sql, input, now));
   }
 
   logSession(input: LogSessionInput): Session | BrainError {
-    return this.write((sql, now) => logSession(sql, input, now));
+    return this.writeText(input, (sql, now) => logSession(sql, input, now));
   }
 
   recordCheck(input: RecordCheckInput): Check | BrainError {
-    return this.write((sql, now) => recordCheck(sql, input, now));
+    return this.writeText(input, (sql, now) => recordCheck(sql, input, now));
   }
 
   /** Saves the reflection, then schedules the dream pass over it. A repeat on the same day schedules nothing. */
   async reflect(input: ReflectInput): Promise<ReflectResult | BrainError> {
-    const saved = this.write((sql, now) => saveReflection(sql, input, now));
+    const saved = this.writeText(input, (sql, now) => saveReflection(sql, input, now));
     if (isBrainError(saved)) return saved;
     if (!saved.created) return { ...saved, dream: "not_scheduled" };
     return { ...saved, dream: await scheduleDream(this.ctx.storage, saved.reflection.id, this.env) };
@@ -218,12 +224,12 @@ export class LearnerBrain extends DurableObject<Env> {
     return this.write((sql, now) => dismissDream(sql, input, now));
   }
 
-  remember(fact: string): RememberResult {
-    return this.write((sql, now) => remember(sql, fact, now));
+  remember(fact: string): RememberResult | BrainError {
+    return this.writeText(fact, (sql, now) => remember(sql, fact, now));
   }
 
   writePage(input: WritePageInput): WritePageResult | BrainError {
-    return this.write((sql, now) => pages.writePage(sql, input, now.toISOString(), ACTOR));
+    return this.writeText(input, (sql, now) => pages.writePage(sql, input, now.toISOString(), ACTOR));
   }
 }
 

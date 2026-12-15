@@ -1,0 +1,136 @@
+{
+  "clock": "2026-12-15T09:00:00Z",
+  "goals": [
+    {
+      "id": "gl_legfresh01",
+      "x": "Fake baker who has only made flatbread",
+      "y": "Fake baker who bakes a sourdough loaf a week",
+      "motivation": "Fake weekend loaves",
+      "created_at": "2026-11-02T10:00:00Z"
+    }
+  ],
+  "courses": [
+    {
+      "legacy": true,
+      "id": "co_legfresh01",
+      "goal_id": "gl_legfresh01",
+      "title": "Fake sourdough basics",
+      "summary": "A fake course from starter to loaf.",
+      "colour": "ochre",
+      "status": "active",
+      "success": "Fake: bakes a loaf with an open crumb",
+      "notes": "Fake notes",
+      "next_action": "Fake: feed the starter",
+      "milestones": [
+        {
+          "title": "Fake starter alive",
+          "done": false
+        },
+        {
+          "title": "Fake first loaf baked",
+          "done": false
+        }
+      ],
+      "steps": [
+        {
+          "id": "st_legfresh01",
+          "title": "Fake read on starter feeding",
+          "kind": "study",
+          "minutes": 20,
+          "topic": "Fake starter care",
+          "detail": "Fake ratios",
+          "done_on": null
+        },
+        {
+          "id": "st_legfresh02",
+          "title": "Fake feed the starter for a week",
+          "kind": "practice",
+          "minutes": 15,
+          "topic": "Fake starter care",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfresh03",
+          "title": "Fake read on hydration",
+          "kind": "study",
+          "minutes": 20,
+          "topic": "Fake starter care",
+          "detail": "",
+          "done_on": null
+        },
+        {
+          "id": "st_legfresh04",
+          "title": "Fake watch a shaping demo",
+          "kind": "study",
+          "minutes": 25,
+          "topic": "Fake shaping",
+          "detail": "Fake video",
+          "done_on": null
+        },
+        {
+          "id": "st_legfresh05",
+          "title": "Fake shape a practice loaf",
+          "kind": "practice",
+          "minutes": 60,
+          "topic": "Fake shaping",
+          "detail": "Fake: use cheap flour",
+          "done_on": null
+        },
+        {
+          "id": "st_legfresh06",
+          "title": "Fake bake the first loaf",
+          "kind": "practice",
+          "minutes": 90,
+          "topic": "Fake shaping",
+          "detail": "",
+          "done_on": null
+        }
+      ],
+      "topics": [
+        {
+          "id": "tp_legfresh01",
+          "name": "Fake starter care",
+          "gaps": [
+            "Fake: forgets to feed it"
+          ]
+        },
+        {
+          "id": "tp_legfresh02",
+          "name": "Fake shaping",
+          "prerequisites": [
+            "Fake starter care"
+          ]
+        }
+      ],
+      "changes": [
+        {
+          "date": "2026-11-02",
+          "reason": "Created"
+        }
+      ],
+      "created_at": "2026-11-02T10:00:00Z",
+      "updated_at": "2026-11-02T10:00:00Z"
+    }
+  ],
+  "sessions": [],
+  "checks": [],
+  "reflections": [],
+  "pages": [
+    {
+      "path": "courses/co_legfresh01.md",
+      "body": "# Fake sourdough basics\n\nA fake course from starter to loaf.\n\n## Changes\n\n- 2026-11-02: Created\n"
+    }
+  ],
+  "profile": {
+    "level": "Fake beginner baker",
+    "study": {
+      "minutes": 20,
+      "per_week": 3
+    },
+    "practice": {
+      "minutes": 90,
+      "per_week": 1
+    }
+  }
+}

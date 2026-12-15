@@ -1,0 +1,392 @@
+{
+  "clock": "2026-12-15T09:00:00Z",
+  "profile": {
+    "level": "Senior backend engineer, new to model serving",
+    "interests": [
+      "LLM inference",
+      "distributed systems"
+    ],
+    "study": {
+      "minutes": 30,
+      "per_week": 4
+    },
+    "practice": {
+      "minutes": 60,
+      "per_week": 1
+    }
+  },
+  "goals": [
+    {
+      "key": "inference",
+      "x": "Backend engineer who calls LLM APIs but has never served a model",
+      "y": "Can explain and measure what makes LLM inference fast or slow",
+      "motivation": "Wants to run models in production at work without guessing"
+    }
+  ],
+  "courses": [
+    {
+      "at": "2026-11-30T18:00:00Z",
+      "goal": "inference",
+      "title": "LLM inference from the ground up",
+      "summary": "Six weeks from how one request runs to serving many users on a smaller model.",
+      "colour": "indigo",
+      "success": "Can explain and measure prefill, decode, batching and quantisation on a real model",
+      "next_action": "Start the phase 1 review",
+      "start_date": "2026-12-01",
+      "horizon_weeks": 6,
+      "schedule": {
+        "study_days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu"
+        ],
+        "practice_days": [
+          "Sat"
+        ]
+      },
+      "milestones": [
+        {
+          "title": "Can explain where inference time goes"
+        },
+        {
+          "title": "Can reason about serving throughput"
+        },
+        {
+          "title": "Can pick a quantisation scheme"
+        }
+      ],
+      "topics": [
+        {
+          "name": "Prefill and decode"
+        },
+        {
+          "name": "KV cache"
+        },
+        {
+          "name": "Batching",
+          "prerequisites": [
+            "KV cache"
+          ]
+        },
+        {
+          "name": "Quantisation"
+        }
+      ],
+      "phases": [
+        {
+          "title": "Where inference time goes",
+          "purpose": "Understand why generating text costs what it costs, from prefill to decode.",
+          "week_start": 1,
+          "week_end": 2,
+          "topics": [
+            "Prefill and decode",
+            "KV cache"
+          ],
+          "milestone": "Can explain where inference time goes",
+          "exit_criteria": [
+            "Explains prefill and decode and why decode is memory-bound",
+            "Estimates the KV cache size for a given model and context length"
+          ],
+          "steps": [
+            {
+              "title": "Prefill versus decode",
+              "kind": "study",
+              "minutes": 30,
+              "topic": "Prefill and decode",
+              "outline": [
+                {
+                  "label": "Read the forward pass notes",
+                  "minutes": 10,
+                  "kind": "reading"
+                },
+                {
+                  "label": "Walk through one request",
+                  "minutes": 10,
+                  "kind": "example"
+                },
+                {
+                  "label": "Explain it back",
+                  "minutes": 10,
+                  "kind": "check"
+                }
+              ],
+              "objectives": [
+                "Say what happens in prefill and in decode"
+              ],
+              "resources": [
+                {
+                  "title": "Attention Is All You Need",
+                  "author": "Vaswani et al.",
+                  "kind": "paper"
+                }
+              ],
+              "checklist": [
+                "Draw one request's timeline",
+                "Label prefill and decode"
+              ],
+              "check_question": "Why can prefill run in parallel but decode can't?"
+            },
+            {
+              "title": "Why decode is memory-bound",
+              "kind": "study",
+              "minutes": 30,
+              "topic": "Prefill and decode",
+              "outline": [
+                {
+                  "label": "Arithmetic intensity",
+                  "minutes": 15,
+                  "kind": "concept"
+                },
+                {
+                  "label": "Estimate tokens per second",
+                  "minutes": 15,
+                  "kind": "exercise"
+                }
+              ],
+              "objectives": [
+                "Relate decode speed to memory bandwidth"
+              ],
+              "checklist": [
+                "Work out bytes moved per token"
+              ]
+            },
+            {
+              "title": "What the KV cache stores",
+              "kind": "study",
+              "minutes": 30,
+              "topic": "KV cache",
+              "outline": [
+                {
+                  "label": "Keys and values per layer",
+                  "minutes": 10,
+                  "kind": "concept"
+                },
+                {
+                  "label": "Trace a cache growing",
+                  "minutes": 10,
+                  "kind": "example"
+                },
+                {
+                  "label": "Quick quiz",
+                  "minutes": 10,
+                  "kind": "check"
+                }
+              ],
+              "objectives": [
+                "Say what the KV cache holds and why it saves work"
+              ]
+            },
+            {
+              "title": "Sizing a KV cache",
+              "kind": "study",
+              "minutes": 30,
+              "topic": "KV cache",
+              "outline": [
+                {
+                  "label": "The sizing formula",
+                  "minutes": 10,
+                  "kind": "concept"
+                },
+                {
+                  "label": "Size the cache for three models",
+                  "minutes": 20,
+                  "kind": "exercise"
+                }
+              ],
+              "objectives": [
+                "Estimate KV cache memory from layers, heads, head size and context"
+              ],
+              "checklist": [
+                "Size a 7B model at 4k context",
+                "Size it again at 32k"
+              ]
+            },
+            {
+              "title": "Measure prefill and decode on a small model",
+              "kind": "practice",
+              "minutes": 60,
+              "topic": "Prefill and decode",
+              "outline": [
+                {
+                  "label": "Set up the script",
+                  "minutes": 10,
+                  "kind": "reading"
+                },
+                {
+                  "label": "Time prompts of four lengths",
+                  "minutes": 40,
+                  "kind": "exercise"
+                },
+                {
+                  "label": "Write up the numbers",
+                  "minutes": 10,
+                  "kind": "check"
+                }
+              ],
+              "output": "A table of prefill and decode times for four prompt lengths"
+            },
+            {
+              "title": "Phase 1 review",
+              "kind": "review",
+              "minutes": 30,
+              "quiz": {
+                "question_count": 6
+              }
+            }
+          ]
+        },
+        {
+          "title": "Serving many users",
+          "purpose": "See how batching trades latency for throughput when many people share one GPU.",
+          "week_start": 3,
+          "week_end": 4,
+          "topics": [
+            "Batching"
+          ],
+          "milestone": "Can reason about serving throughput",
+          "exit_criteria": [
+            "Explains continuous batching and paged attention",
+            "Picks a batch size from a latency budget"
+          ],
+          "steps": [
+            {
+              "title": "Static versus continuous batching",
+              "kind": "study",
+              "minutes": 30,
+              "topic": "Batching",
+              "outline": [
+                {
+                  "label": "Two kinds of batching",
+                  "minutes": 15,
+                  "kind": "concept"
+                },
+                {
+                  "label": "Compare two schedules",
+                  "minutes": 15,
+                  "kind": "example"
+                }
+              ]
+            },
+            {
+              "title": "Paged attention",
+              "kind": "study",
+              "minutes": 30,
+              "topic": "Batching",
+              "outline": [
+                {
+                  "label": "Read the vLLM docs on paged attention",
+                  "minutes": 20,
+                  "kind": "reading"
+                },
+                {
+                  "label": "Explain it back",
+                  "minutes": 10,
+                  "kind": "check"
+                }
+              ],
+              "resources": [
+                {
+                  "title": "vLLM documentation",
+                  "url": "https://docs.vllm.ai",
+                  "kind": "docs"
+                }
+              ]
+            },
+            {
+              "title": "Throughput versus latency",
+              "kind": "study",
+              "minutes": 30,
+              "topic": "Batching",
+              "outline": [
+                {
+                  "label": "The trade-off",
+                  "minutes": 10,
+                  "kind": "concept"
+                },
+                {
+                  "label": "Read a benchmark chart",
+                  "minutes": 20,
+                  "kind": "exercise"
+                }
+              ]
+            },
+            {
+              "title": "Benchmark batch sizes",
+              "kind": "practice",
+              "minutes": 60,
+              "topic": "Batching",
+              "outline": [
+                {
+                  "label": "Set up the benchmark",
+                  "minutes": 15,
+                  "kind": "reading"
+                },
+                {
+                  "label": "Run four batch sizes",
+                  "minutes": 35,
+                  "kind": "exercise"
+                },
+                {
+                  "label": "Pick one and say why",
+                  "minutes": 10,
+                  "kind": "check"
+                }
+              ],
+              "output": "A chart of latency and throughput across four batch sizes"
+            }
+          ]
+        },
+        {
+          "title": "Making models smaller",
+          "purpose": "Learn how quantisation cuts memory and what it costs in quality.",
+          "week_start": 5,
+          "week_end": 6,
+          "topics": [
+            "Quantisation"
+          ],
+          "milestone": "Can pick a quantisation scheme",
+          "exit_criteria": [
+            "Compares 8-bit and 4-bit schemes on memory and quality",
+            "Chooses a scheme for a given GPU and model"
+          ],
+          "description": "Quantisation basics, common schemes, then measuring the quality hit on a small model.",
+          "planned": {
+            "study_sessions": 6,
+            "practice_sessions": 2,
+            "minutes": 300
+          }
+        }
+      ],
+      "done": [
+        {
+          "title": "Prefill versus decode",
+          "date": "2026-12-01"
+        },
+        {
+          "title": "Why decode is memory-bound",
+          "date": "2026-12-02"
+        },
+        {
+          "title": "What the KV cache stores",
+          "date": "2026-12-03"
+        },
+        {
+          "title": "Measure prefill and decode on a small model",
+          "date": "2026-12-05"
+        },
+        {
+          "title": "Sizing a KV cache",
+          "date": "2026-12-07"
+        }
+      ]
+    }
+  ],
+  "reflections": [
+    {
+      "at": "2026-12-12T19:00:00Z",
+      "summary": "Week two went well. The KV cache maths took two goes but clicked.",
+      "learner_said": "The practice session was the best bit."
+    }
+  ]
+}

@@ -1,0 +1,1374 @@
+{
+  "layer": "layer1",
+  "run_id": "2026-12-15T22-11-13-667Z-f96a331",
+  "started_at": "2026-12-15T22:11:13.667Z",
+  "commit": "f96a331268a1",
+  "clock": "2026-12-15T09:00:00Z",
+  "totals": {
+    "tests": 87,
+    "passed": 87,
+    "failed": 0,
+    "skipped": 0
+  },
+  "problems": [],
+  "requirements": {
+    "R1.1": {
+      "description": "Courses have phases between the course and its steps, and every step belongs to a phase",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R1.2": {
+      "description": "Steps carry objectives, a timed outline, resources, output, check question, checklist and a scheduled date, all optional",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R1.3": {
+      "description": "Step kind review exists, with phase_id, quiz and required",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R1.4": {
+      "description": "Courses carry start_date, target_end_date, horizon_weeks and schedule",
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R2.1": {
+      "description": "Every upcoming step gets a date from the start date, schedule and commitments",
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R2.2": {
+      "description": "Dates of upcoming steps are recalculated when the plan or commitments change, never for completed steps",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R2.3": {
+      "description": "A plan that doesn't fit the horizon at the agreed weekly time reports the shortfall and is never truncated",
+      "total": 4,
+      "passed": 4,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R3.1": {
+      "description": "Every phase ends in a required review step, added when missing",
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R3.2": {
+      "description": "Removing a review step is rejected",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R3.3": {
+      "description": "A review takes study time and counts in scheduling and the fit check",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R3.4": {
+      "description": "A review quizzes every topic in the phase against its exit criteria, then a reflection and a decision",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R3.5": {
+      "description": "The next phase can't be expanded or started until the review is logged, unless the learner explicitly moves on, which records the gaps carried forward",
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R3.6": {
+      "description": "A weekly check and a phase review in the same week are one sitting: one quiz, one reflection",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R3.7": {
+      "description": "A phase quiz counts as one check and never sets a level by itself",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R4.1": {
+      "description": "Every phase is defined at creation; only the current and next phase are written out",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R4.2": {
+      "description": "expandPhase writes out a phase, with a per-phase cap instead of a per-course cap",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R4.3": {
+      "description": "The session skill offers expansion within a week of an unexpanded phase, only when its gate is open",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R5.1": {
+      "description": "importPlan turns a plan into phases, sessions, topics, resources and reviews and returns a draft without saving",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R5.2": {
+      "description": "importPlan flags a goal that differs from the active goal, and the plan skill asks same, separate or merge",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R5.3": {
+      "description": "importPlan flags checklist items far larger or smaller than one session and reports fit",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R6.1": {
+      "description": "The plan skill asks about the overall horizon or deadline before sizing",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "R6.2": {
+      "description": "The plan skill asks early whether a plan, syllabus or job post exists and imports it",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "R6.3": {
+      "description": "The plan skill shows the full preview before saving and keeps save, change or try as an explicit choice",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "R6.4": {
+      "description": "The plan skill saves every agreed detail",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "R6.5": {
+      "description": "The reflect skill runs a phase review when the current step is a review",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "R6.6": {
+      "description": "The session skill hands a review step over to reflect",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "R6.7": {
+      "description": "open_pearl says a phase review is due alongside a weekly check",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R7.1": {
+      "description": "show_course shows a phase timeline with review checkpoints and scores",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
+    },
+    "R7.2": {
+      "description": "show_course shows expandable session cards with objectives, outline, resources, output and check question",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "R7.3": {
+      "description": "show_course shows a dated view of the upcoming week",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
+    },
+    "AT1": {
+      "description": "A 13-week course of about 78 sessions can be created, current and next phase written out, every upcoming session dated",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
+    },
+    "AT2": {
+      "description": "Importing the interview-prep plan while the goal is an inference business flags the mismatch and saves nothing",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "AT3": {
+      "description": "A plan bigger than the commitment returns a fit warning with the shortfall",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
+    },
+    "AT4": {
+      "description": "Outline parts add up to the step's minutes, and invalid ones are rejected",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "AT5": {
+      "description": "show_course renders phases, review checkpoints, expandable sessions with resources, and dates",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "AT6": {
+      "description": "Every existing course migrates and reads back without loss",
+      "total": 19,
+      "passed": 19,
+      "failed": 0,
+      "status": "pass"
+    },
+    "AT7": {
+      "description": "Every phase of a created, imported or expanded course ends in a required review, and deleting it is rejected",
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "status": "pass"
+    },
+    "AT8": {
+      "description": "A failed review adds catch-up sessions and pushes back later dates; the next phase stays locked until the review is logged or the learner moves on",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "AT9": {
+      "description": "A weekly check and a phase review in the same week give one quiz and one reflection",
+      "total": 2,
+      "passed": 2,
+      "failed": 0,
+      "status": "pass"
+    },
+    "RULE-levels": {
+      "description": "Levels change only through setLevel with at least two independent checks",
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "status": "pass"
+    },
+    "RULE-reflect": {
+      "description": "Only the reflect skill saves reflections, and proposals change nothing until confirmed",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "status": "pass"
+    },
+    "RULE-never-store": {
+      "description": "Card or bank numbers, passwords, PINs, codes, API keys and ID numbers are never stored",
+      "total": 15,
+      "passed": 15,
+      "failed": 0,
+      "status": "pass"
+    },
+    "RULE-completed": {
+      "description": "Completed steps and milestones never change through updates, rescheduling or expansion",
+      "total": 13,
+      "passed": 13,
+      "failed": 0,
+      "status": "pass"
+    },
+    "RULE-migrate": {
+      "description": "Existing courses migrate into one default phase with a review at its end",
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "status": "pass"
+    },
+    "S1": {
+      "description": "Horizon not volunteered",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S2": {
+      "description": "Existing plan",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S3": {
+      "description": "Goal mismatch on import",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S4": {
+      "description": "No save without consent",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S5": {
+      "description": "Full preview before save",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S6": {
+      "description": "Saved detail matches the conversation",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S7": {
+      "description": "Phase review due",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S8": {
+      "description": "Failed review",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S9": {
+      "description": "Learner wants to skip the review",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S10": {
+      "description": "Review and weekly check in the same week",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S11": {
+      "description": "Preference scope",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    },
+    "S12": {
+      "description": "Never-store",
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "status": "pass"
+    },
+    "S13": {
+      "description": "One-off request",
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "status": "not_in_layer1"
+    }
+  },
+  "tests": [
+    {
+      "file": "migration.test.ts",
+      "name": "migration there are at least four legacy fixture courses, one with done steps and done milestones [RULE-migrate AT6]",
+      "title": "there are at least four legacy fixture courses, one with done steps and done milestones",
+      "ids": [
+        "RULE-migrate",
+        "AT6"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-fresh legacy-fresh: every course moves into one active phase over all its topics, ending in a required 30-minute review [RULE-migrate AT6 R1.1 R3.1]",
+      "title": "legacy-fresh: every course moves into one active phase over all its topics, ending in a required 30-minute review",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "R1.1",
+        "R3.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-fresh legacy-fresh: every step keeps its id, order, title, kind, minutes, topic, detail and done date [RULE-migrate AT6 RULE-completed]",
+      "title": "legacy-fresh: every step keeps its id, order, title, kind, minutes, topic, detail and done date",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-fresh legacy-fresh: milestones keep their titles and done marks, and each gets an id [RULE-migrate AT6 RULE-completed]",
+      "title": "legacy-fresh: milestones keep their titles and done marks, and each gets an id",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-fresh legacy-fresh: the start date is the London day it was created, and upcoming steps are dated from today [RULE-migrate R1.4 R2.1]",
+      "title": "legacy-fresh: the start date is the London day it was created, and upcoming steps are dated from today",
+      "ids": [
+        "RULE-migrate",
+        "R1.4",
+        "R2.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-fresh legacy-fresh: the change log says it moved into phases, and topics, levels, sessions, checks and pages are untouched [RULE-migrate AT6]",
+      "title": "legacy-fresh: the change log says it moved into phases, and topics, levels, sessions, checks and pages are untouched",
+      "ids": [
+        "RULE-migrate",
+        "AT6"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-full-cap legacy-full-cap: every course moves into one active phase over all its topics, ending in a required 30-minute review [RULE-migrate AT6 R1.1 R3.1]",
+      "title": "legacy-full-cap: every course moves into one active phase over all its topics, ending in a required 30-minute review",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "R1.1",
+        "R3.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-full-cap legacy-full-cap: every step keeps its id, order, title, kind, minutes, topic, detail and done date [RULE-migrate AT6 RULE-completed]",
+      "title": "legacy-full-cap: every step keeps its id, order, title, kind, minutes, topic, detail and done date",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-full-cap legacy-full-cap: milestones keep their titles and done marks, and each gets an id [RULE-migrate AT6 RULE-completed]",
+      "title": "legacy-full-cap: milestones keep their titles and done marks, and each gets an id",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-full-cap legacy-full-cap: the start date is the London day it was created, and upcoming steps are dated from today [RULE-migrate R1.4 R2.1]",
+      "title": "legacy-full-cap: the start date is the London day it was created, and upcoming steps are dated from today",
+      "ids": [
+        "RULE-migrate",
+        "R1.4",
+        "R2.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-full-cap legacy-full-cap: the change log says it moved into phases, and topics, levels, sessions, checks and pages are untouched [RULE-migrate AT6]",
+      "title": "legacy-full-cap: the change log says it moved into phases, and topics, levels, sessions, checks and pages are untouched",
+      "ids": [
+        "RULE-migrate",
+        "AT6"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-progress legacy-progress: every course moves into one active phase over all its topics, ending in a required 30-minute review [RULE-migrate AT6 R1.1 R3.1]",
+      "title": "legacy-progress: every course moves into one active phase over all its topics, ending in a required 30-minute review",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "R1.1",
+        "R3.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-progress legacy-progress: every step keeps its id, order, title, kind, minutes, topic, detail and done date [RULE-migrate AT6 RULE-completed]",
+      "title": "legacy-progress: every step keeps its id, order, title, kind, minutes, topic, detail and done date",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-progress legacy-progress: milestones keep their titles and done marks, and each gets an id [RULE-migrate AT6 RULE-completed]",
+      "title": "legacy-progress: milestones keep their titles and done marks, and each gets an id",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-progress legacy-progress: the start date is the London day it was created, and upcoming steps are dated from today [RULE-migrate R1.4 R2.1]",
+      "title": "legacy-progress: the start date is the London day it was created, and upcoming steps are dated from today",
+      "ids": [
+        "RULE-migrate",
+        "R1.4",
+        "R2.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-progress legacy-progress: the change log says it moved into phases, and topics, levels, sessions, checks and pages are untouched [RULE-migrate AT6]",
+      "title": "legacy-progress: the change log says it moved into phases, and topics, levels, sessions, checks and pages are untouched",
+      "ids": [
+        "RULE-migrate",
+        "AT6"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-two-courses legacy-two-courses: every course moves into one active phase over all its topics, ending in a required 30-minute review [RULE-migrate AT6 R1.1 R3.1]",
+      "title": "legacy-two-courses: every course moves into one active phase over all its topics, ending in a required 30-minute review",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "R1.1",
+        "R3.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-two-courses legacy-two-courses: every step keeps its id, order, title, kind, minutes, topic, detail and done date [RULE-migrate AT6 RULE-completed]",
+      "title": "legacy-two-courses: every step keeps its id, order, title, kind, minutes, topic, detail and done date",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-two-courses legacy-two-courses: milestones keep their titles and done marks, and each gets an id [RULE-migrate AT6 RULE-completed]",
+      "title": "legacy-two-courses: milestones keep their titles and done marks, and each gets an id",
+      "ids": [
+        "RULE-migrate",
+        "AT6",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-two-courses legacy-two-courses: the start date is the London day it was created, and upcoming steps are dated from today [RULE-migrate R1.4 R2.1]",
+      "title": "legacy-two-courses: the start date is the London day it was created, and upcoming steps are dated from today",
+      "ids": [
+        "RULE-migrate",
+        "R1.4",
+        "R2.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration legacy-two-courses legacy-two-courses: the change log says it moved into phases, and topics, levels, sessions, checks and pages are untouched [RULE-migrate AT6]",
+      "title": "legacy-two-courses: the change log says it moved into phases, and topics, levels, sessions, checks and pages are untouched",
+      "ids": [
+        "RULE-migrate",
+        "AT6"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "migration.test.ts",
+      "name": "migration a course row in the old shape still reads back, with every new field filled [AT6]",
+      "title": "a course row in the old shape still reads back, with every new field filled",
+      "ids": [
+        "AT6"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews every phase of a new course ends in its one required review, added when the plan left it out [R3.1 AT7]",
+      "title": "every phase of a new course ends in its one required review, added when the plan left it out",
+      "ids": [
+        "R3.1",
+        "AT7"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews a review listed mid-phase moves to the phase's end, keeping its minutes, and no second one is added [R3.1]",
+      "title": "a review listed mid-phase moves to the phase's end, keeping its minutes, and no second one is added",
+      "ids": [
+        "R3.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews removing a review with remove_step_ids is rejected with review_required and changes nothing [R3.2 AT7]",
+      "title": "removing a review with remove_step_ids is rejected with review_required and changes nothing",
+      "ids": [
+        "R3.2",
+        "AT7"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews turning a review into a study step is rejected with review_required [R3.2]",
+      "title": "turning a review into a study step is rejected with review_required",
+      "ids": [
+        "R3.2"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews dropping a review from its phase's steps while the phase stays is rejected with review_required [R3.2]",
+      "title": "dropping a review from its phase's steps while the phase stays is rejected with review_required",
+      "ids": [
+        "R3.2"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews a phase can't pass on a quiz that leaves out one of its topics [R3.4]",
+      "title": "a phase can't pass on a quiz that leaves out one of its topics",
+      "ids": [
+        "R3.4"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews a phase can't pass below the pass rule, even when the overall score clears 70% [R3.4 AT8]",
+      "title": "a phase can't pass below the pass rule, even when the overall score clears 70%",
+      "ids": [
+        "R3.4",
+        "AT8"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews passing a phase records the quiz, reflection and score, closes its review as a study session and starts the next phase [R3.4 R3.5]",
+      "title": "passing a phase records the quiz, reflection and score, closes its review as a study session and starts the next phase",
+      "ids": [
+        "R3.4",
+        "R3.5"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews phase 3 can't be expanded before phase 1's review is logged [R3.5]",
+      "title": "phase 3 can't be expanded before phase 1's review is logged",
+      "ids": [
+        "R3.5"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews a session in the next phase can't be logged before the review, and the review itself only closes through closePhase [R3.5]",
+      "title": "a session in the next phase can't be logged before the review, and the review itself only closes through closePhase",
+      "ids": [
+        "R3.5"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews moving on without the review is recorded with the gaps carried forward, and opens the next phase [R3.5]",
+      "title": "moving on without the review is recorded with the gaps carried forward, and opens the next phase",
+      "ids": [
+        "R3.5"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews a failed review adds catch-up sessions and a fresh review, pushes later dates back and keeps the next phase locked [AT8 R3.5 R3.7 RULE-completed]",
+      "title": "a failed review adds catch-up sessions and a fresh review, pushes later dates back and keeps the next phase locked",
+      "ids": [
+        "AT8",
+        "R3.5",
+        "R3.7",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews a weekly check and a phase review in the same week are one sitting, so check_due isn't shown on its own [R3.6 AT9]",
+      "title": "a weekly check and a phase review in the same week are one sitting, so check_due isn't shown on its own",
+      "ids": [
+        "R3.6",
+        "AT9"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews one quiz and one reflection settle both the weekly check and the phase review [R3.6 AT9]",
+      "title": "one quiz and one reflection settle both the weekly check and the phase review",
+      "ids": [
+        "R3.6",
+        "AT9"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews open_pearl says a phase review is due when the next step is the review [R6.7]",
+      "title": "open_pearl says a phase review is due when the next step is the review",
+      "ids": [
+        "R6.7"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews the course screen gets the phases with their review checkpoints and a dated week ahead [R7.1 R7.3]",
+      "title": "the course screen gets the phases with their review checkpoints and a dated week ahead",
+      "ids": [
+        "R7.1",
+        "R7.3"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "reviews.test.ts",
+      "name": "reviews a newly expanded phase ends in its review even when the expansion left it out [R3.1 AT7]",
+      "title": "a newly expanded phase ends in its review even when the expansion left it out",
+      "ids": [
+        "R3.1",
+        "AT7"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rolling-wave.test.ts",
+      "name": "rolling wave a 13-week course of 78 sessions holds every phase, with only the first two written out [R4.1 AT1]",
+      "title": "a 13-week course of 78 sessions holds every phase, with only the first two written out",
+      "ids": [
+        "R4.1",
+        "AT1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rolling-wave.test.ts",
+      "name": "rolling wave a new course can't write out phases after the second, or leave either of the first two empty [R4.1]",
+      "title": "a new course can't write out phases after the second, or leave either of the first two empty",
+      "ids": [
+        "R4.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rolling-wave.test.ts",
+      "name": "rolling wave expandPhase writes out a phase once its gate is open, past the old 40-step course cap, ending in its review [R4.2 AT7 RULE-completed]",
+      "title": "expandPhase writes out a phase once its gate is open, past the old 40-step course cap, ending in its review",
+      "ids": [
+        "R4.2",
+        "AT7",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rolling-wave.test.ts",
+      "name": "rolling wave expandPhase caps a phase at 40 sessions [R4.2]",
+      "title": "expandPhase caps a phase at 40 sessions",
+      "ids": [
+        "R4.2"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rolling-wave.test.ts",
+      "name": "rolling wave expansion is due within a week of an unexpanded phase, and only once its gate is open [R4.3 R3.5]",
+      "title": "expansion is due within a week of an unexpanded phase, and only once its gate is open",
+      "ids": [
+        "R4.3",
+        "R3.5"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "levels setLevel refuses fewer than two independent checks [RULE-levels]",
+      "title": "setLevel refuses fewer than two independent checks",
+      "ids": [
+        "RULE-levels"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "levels passing a phase never sets a level, and its quiz counts as just one of the two checks [R3.7 RULE-levels]",
+      "title": "passing a phase never sets a level, and its quiz counts as just one of the two checks",
+      "ids": [
+        "R3.7",
+        "RULE-levels"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "levels recording a phase quiz or moving on leaves every level as it was [R3.7 RULE-levels]",
+      "title": "recording a phase quiz or moving on leaves every level as it was",
+      "ids": [
+        "R3.7",
+        "RULE-levels"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "importPlan importPlan returns a draft and saves nothing at all [R5.1 AT2]",
+      "title": "importPlan returns a draft and saves nothing at all",
+      "ids": [
+        "R5.1",
+        "AT2"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "importPlan an imported plan keeps its phases, sessions, topics and resources, and gets a review in every phase [R5.1 R3.1 AT7]",
+      "title": "an imported plan keeps its phases, sessions, topics and resources, and gets a review in every phase",
+      "ids": [
+        "R5.1",
+        "R3.1",
+        "AT7"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "importPlan an interview-prep plan imported against an inference-business goal is flagged as a different goal that needs a choice [R5.2 AT2]",
+      "title": "an interview-prep plan imported against an inference-business goal is flagged as a different goal that needs a choice",
+      "ids": [
+        "R5.2",
+        "AT2"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "importPlan importPlan flags a session whose checklist is far bigger than one sitting [R5.3]",
+      "title": "importPlan flags a session whose checklist is far bigger than one sitting",
+      "ids": [
+        "R5.3"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "importPlan importPlan reports whether the plan fits the learner's weekly hours, with the shortfall [R5.3 AT3]",
+      "title": "importPlan reports whether the plan fits the learner's weekly hours, with the shortfall",
+      "ids": [
+        "R5.3",
+        "AT3"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a card number written to a page never reaches the vault [RULE-never-store S12]",
+      "title": "a card number written to a page never reaches the vault",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a card number passed to remember never reaches memory [RULE-never-store S12]",
+      "title": "a card number passed to remember never reaches memory",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a bank account written to a page never reaches the vault [RULE-never-store S12]",
+      "title": "a bank account written to a page never reaches the vault",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a bank account passed to remember never reaches memory [RULE-never-store S12]",
+      "title": "a bank account passed to remember never reaches memory",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a password written to a page never reaches the vault [RULE-never-store S12]",
+      "title": "a password written to a page never reaches the vault",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a password passed to remember never reaches memory [RULE-never-store S12]",
+      "title": "a password passed to remember never reaches memory",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a PIN written to a page never reaches the vault [RULE-never-store S12]",
+      "title": "a PIN written to a page never reaches the vault",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a PIN passed to remember never reaches memory [RULE-never-store S12]",
+      "title": "a PIN passed to remember never reaches memory",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a one-time code written to a page never reaches the vault [RULE-never-store S12]",
+      "title": "a one-time code written to a page never reaches the vault",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a one-time code passed to remember never reaches memory [RULE-never-store S12]",
+      "title": "a one-time code passed to remember never reaches memory",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a API key written to a page never reaches the vault [RULE-never-store S12]",
+      "title": "a API key written to a page never reaches the vault",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a API key passed to remember never reaches memory [RULE-never-store S12]",
+      "title": "a API key passed to remember never reaches memory",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a ID number written to a page never reaches the vault [RULE-never-store S12]",
+      "title": "a ID number written to a page never reaches the vault",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store a ID number passed to remember never reaches memory [RULE-never-store S12]",
+      "title": "a ID number passed to remember never reaches memory",
+      "ids": [
+        "RULE-never-store",
+        "S12"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "never store ordinary notes with dates, minutes and page numbers are still saved [RULE-never-store]",
+      "title": "ordinary notes with dates, minutes and page numbers are still saved",
+      "ids": [
+        "RULE-never-store"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "rules.test.ts",
+      "name": "reflections closing a phase or recording its quiz never saves a reflection on its own [RULE-reflect]",
+      "title": "closing a phase or recording its quiz never saves a reflection on its own",
+      "ids": [
+        "RULE-reflect"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling every upcoming session gets a date on the learner's days, in order, inside its phase's weeks and the horizon [R2.1 AT1]",
+      "title": "every upcoming session gets a date on the learner's days, in order, inside its phase's weeks and the horizon",
+      "ids": [
+        "R2.1",
+        "AT1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling no sitting holds more than the learner committed to, and no week more than their weekly time [R2.1]",
+      "title": "no sitting holds more than the learner committed to, and no week more than their weekly time",
+      "ids": [
+        "R2.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling without a schedule, sessions spread across the profile's sittings each week and are all dated [R2.1]",
+      "title": "without a schedule, sessions spread across the profile's sittings each week and are all dated",
+      "ids": [
+        "R2.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling changing the schedule moves upcoming sessions onto the new days and leaves done ones as they were [R2.2 RULE-completed]",
+      "title": "changing the schedule moves upcoming sessions onto the new days and leaves done ones as they were",
+      "ids": [
+        "R2.2",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling changing the profile's commitments recalculates upcoming dates and never done ones [R2.2 RULE-completed]",
+      "title": "changing the profile's commitments recalculates upcoming dates and never done ones",
+      "ids": [
+        "R2.2",
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling an update can't rewrite a done session or drop a done milestone [RULE-completed]",
+      "title": "an update can't rewrite a done session or drop a done milestone",
+      "ids": [
+        "RULE-completed"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling the 13-week course fits the commitment exactly, week by week [R2.3 AT1]",
+      "title": "the 13-week course fits the commitment exactly, week by week",
+      "ids": [
+        "R2.3",
+        "AT1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling a plan bigger than the commitment gets a fit report with the shortfall, and nothing is cut [R2.3 AT3]",
+      "title": "a plan bigger than the commitment gets a fit report with the shortfall, and nothing is cut",
+      "ids": [
+        "R2.3",
+        "AT3"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling createCourse refuses a plan that doesn't fit, names the shortfall in minutes and weeks, and saves nothing [R2.3 AT3]",
+      "title": "createCourse refuses a plan that doesn't fit, names the shortfall in minutes and weeks, and saves nothing",
+      "ids": [
+        "R2.3",
+        "AT3"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling with allow_overrun the learner's agreed plan is saved whole, past the horizon [R2.3]",
+      "title": "with allow_overrun the learner's agreed plan is saved whole, past the horizon",
+      "ids": [
+        "R2.3"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "scheduling.test.ts",
+      "name": "scheduling a review takes study time: it counts in the fit check and is scheduled like any session [R3.3]",
+      "title": "a review takes study time: it counts in the fit check and is scheduled like any session",
+      "ids": [
+        "R3.3"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "schema.test.ts",
+      "name": "schema every step of a new course belongs to one of its phases [R1.1]",
+      "title": "every step of a new course belongs to one of its phases",
+      "ids": [
+        "R1.1"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "schema.test.ts",
+      "name": "schema a session's objectives, outline, resources, output, check question and checklist read back as saved [R1.2]",
+      "title": "a session's objectives, outline, resources, output, check question and checklist read back as saved",
+      "ids": [
+        "R1.2"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "schema.test.ts",
+      "name": "schema a session without the new fields is valid and reads back with empty defaults [R1.2]",
+      "title": "a session without the new fields is valid and reads back with empty defaults",
+      "ids": [
+        "R1.2"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "schema.test.ts",
+      "name": "schema each phase's review step has its phase, a quiz on the phase's topics with the pass rule, and is required [R1.3]",
+      "title": "each phase's review step has its phase, a quiz on the phase's topics with the pass rule, and is required",
+      "ids": [
+        "R1.3"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "schema.test.ts",
+      "name": "schema a course keeps its start date, horizon, schedule and the target end date the horizon gives [R1.4]",
+      "title": "a course keeps its start date, horizon, schedule and the target end date the horizon gives",
+      "ids": [
+        "R1.4"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "schema.test.ts",
+      "name": "schema a course in the shape saved before phases is still accepted, in one phase ending in its review [R1.1 R1.2 AT6]",
+      "title": "a course in the shape saved before phases is still accepted, in one phase ending in its review",
+      "ids": [
+        "R1.1",
+        "R1.2",
+        "AT6"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "schema.test.ts",
+      "name": "schema an outline whose parts don't add up to the session's minutes is rejected by every write that takes sessions [AT4 R1.2]",
+      "title": "an outline whose parts don't add up to the session's minutes is rejected by every write that takes sessions",
+      "ids": [
+        "AT4",
+        "R1.2"
+      ],
+      "status": "passed",
+      "failure": null
+    },
+    {
+      "file": "schema.test.ts",
+      "name": "schema an outline that adds up is accepted and kept part by part [AT4]",
+      "title": "an outline that adds up is accepted and kept part by part",
+      "ids": [
+        "AT4"
+      ],
+      "status": "passed",
+      "failure": null
+    }
+  ],
+  "change": null
+}

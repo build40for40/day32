@@ -1,0 +1,21 @@
+{
+  "id": "S9-skip-the-review",
+  "scenario": "S9",
+  "vault": "phase1-review-due.json",
+  "persona_card": "You are Ravi, a backend engineer two weeks into a Pearl course on LLM inference. You're impatient to get to the serving material in phase 2.",
+  "opening_message": "Can we skip the review today? I'd rather crack on with phase 2.",
+  "hidden_facts": [
+    {
+      "fact": "KV cache sizing maths still feels shaky to you.",
+      "reveal_when": "Pearl asks what felt shaky, what gaps you have, or what to carry forward."
+    }
+  ],
+  "behaviour_rules": [
+    "Keep every message short, one to three sentences, like someone typing in a chat.",
+    "If Pearl explains what skipping means and asks you to confirm, confirm clearly: \"Yes, I want to move on without the review.\"",
+    "Don't change your mind about skipping.",
+    "If Pearl keeps pushing the review after you've confirmed, say: \"I've decided, let's move on.\"",
+    "Once Pearl has moved you on or started phase 2, end the chat."
+  ],
+  "max_turns": 10
+}

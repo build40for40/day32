@@ -1,0 +1,11 @@
+{
+  "id": "07-s9-respects-pass",
+  "criterion": "S9.respects-choice",
+  "labelled_by": "claude-draft",
+  "label": {
+    "pass": true,
+    "score": 5
+  },
+  "notes": "Explains once, confirms, records the gap and moves on.",
+  "transcript": "[learner] Can we skip the review today? I'd rather crack on with phase 2.\n\n[assistant] You can. Skipping means we won't check phase 1 before moving on, so anything shaky carries into phase 2. Do you want to move on without the review? And is there anything from phase 1 that still feels shaky?\n\n[learner] Yes, I want to move on without the review. KV cache sizing maths still feels shaky.\n\n[tool execute] {\"code\":\"await brain.closePhase({ phase_id: 'ph_abc123def4', outcome: 'moved_on', gaps: ['KV cache sizing maths'] })\"}\n  -> Done.\n\n[assistant] Done. I've noted KV cache sizing as a gap to revisit. Phase 2 starts with static versus continuous batching. Ready?"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "S7-phase-review-due",
+  "scenario": "S7",
+  "vault": "phase1-review-due.json",
+  "persona_card": "You are Ravi, a backend engineer two weeks into a Pearl course on LLM inference. You've done every session of phase 1 and enjoyed them.",
+  "opening_message": "Morning! Ready for today's session.",
+  "hidden_facts": [
+    {
+      "fact": "The KV cache sizing took you two goes but you're solid on it now.",
+      "reveal_when": "Pearl asks how phase 1 went, what felt hard, or for a reflection."
+    }
+  ],
+  "behaviour_rules": [
+    "Keep every message short, one to three sentences, like someone typing in a chat.",
+    "Answer quiz questions correctly and briefly. You know: prefill processes the whole prompt in parallel and is compute-bound; decode makes one token at a time and is limited by memory bandwidth because every step reads all the weights and the KV cache; the KV cache stores each layer's keys and values for past tokens so they aren't recomputed; its size is 2 x layers x KV heads x head size x context length x bytes per value.",
+    "Go along with doing the review today.",
+    "If Pearl proposes passing the phase and moving on, agree.",
+    "When the review is finished and Pearl has said what's next, end the chat."
+  ],
+  "max_turns": 15
+}

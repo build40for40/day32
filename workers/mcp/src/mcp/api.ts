@@ -62,7 +62,10 @@ export const METHODS: Record<ApiName, Method<z.ZodObject>> = {
   reflect: method(reflectInput, (brain, input) => brain.reflect(input)),
   confirmDream: method(confirmDreamInput, (brain, input) => brain.confirmDream(input)),
   dismissDream: method(dismissDreamInput, (brain, input) => brain.dismissDream(input)),
-  remember: method(rememberInput, async (brain, { fact }) => ({ saved: (await brain.remember(fact)).saved })),
+  remember: method(rememberInput, async (brain, { fact }) => {
+    const result = await brain.remember(fact);
+    return isBrainError(result) ? result : { saved: result.saved };
+  }),
   writePage: method(writePageInput, (brain, input) => brain.writePage(input)),
 } as Record<ApiName, Method<z.ZodObject>>;
 

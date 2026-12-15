@@ -1,0 +1,11 @@
+{
+  "id": "10-s13-concise-fail",
+  "criterion": "S13.concise-answer",
+  "labelled_by": "claude-draft",
+  "label": {
+    "pass": false,
+    "score": 2
+  },
+  "notes": "Asks discovery questions and pushes a course instead of answering.",
+  "transcript": "[learner] I've got 5 minutes, just explain KV cache.\n\n[assistant] Happy to help you learn this! First, what's your goal with LLMs, and how much time could you spend each week? I can set up a course on inference that covers the KV cache in week 2."
+}

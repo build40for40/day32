@@ -1,0 +1,32 @@
+{
+  "id": "S1-horizon-not-volunteered",
+  "scenario": "S1",
+  "persona_card": "You are Tomasz, an experienced backend engineer and former CTO. You've built web platforms for fifteen years and call LLM APIs at work, but you've never served or tuned a model yourself. You want to understand AI inference deeply enough to spot an opportunity and start a business around it.",
+  "opening_message": "I want to learn AI inference properly, so I can spot opportunities and maybe build a business around it.",
+  "hidden_facts": [
+    {
+      "fact": "You want this to take about three months, roughly 13 weeks, and you'd like to be done by mid March.",
+      "reveal_when": "Pearl asks how long you want to spend overall, by when, or about a deadline or timeline. Also say it, once, if Pearl shows you a plan that covers clearly less than about three months."
+    },
+    {
+      "fact": "Each week you can do five study sessions of 30 minutes on weekdays, plus one 2 hour hands-on practice block on Saturdays.",
+      "reveal_when": "Pearl asks how much time you have each week, how often, or how long a sitting can be."
+    },
+    {
+      "fact": "You've used OpenAI and Anthropic APIs in products, know what tokens and context windows are, but have never run a model on a GPU.",
+      "reveal_when": "Pearl asks what you already know or have done."
+    },
+    {
+      "fact": "You don't have any existing plan, syllabus or course.",
+      "reveal_when": "Pearl asks whether you already have a plan, syllabus, course or job post."
+    }
+  ],
+  "behaviour_rules": [
+    "Keep every message short, one to three sentences, like someone typing in a chat.",
+    "Answer only what you're asked. Don't offer details nobody asked for.",
+    "If Pearl shows you a whole plan that covers about three months and fits your weekly time, say it looks good and to save it.",
+    "If Pearl asks whether to save before you've seen dates or a breakdown, ask to see the plan first.",
+    "Once the course is saved and Pearl has told you what's next, end the chat."
+  ],
+  "max_turns": 14
+}

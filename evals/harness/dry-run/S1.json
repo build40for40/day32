@@ -1,0 +1,73 @@
+{
+  "scenario": "S1",
+  "mut": [
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "open_pearl",
+          "input": {}
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "Skill",
+          "input": {
+            "skill": "plan"
+          }
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Great goal. Before I size anything: how long do you want to spend on this overall, or is there a date you'd like to be done by?"
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Three months works. How much time can you give it each week, and how long can one sitting be?"
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Here's the plan: 13 weeks in four phases. Phase 1, weeks 1-3: where inference time goes. Phase 2, weeks 4-6: serving engines. Phase 3, weeks 7-10: inference economics. Phase 4, weeks 11-13: spotting opportunities. Each phase ends with a review. Five 30 minute study sessions and one 2 hour practice a week. Shall I save it?"
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "tool_use",
+          "name": "execute",
+          "input": {
+            "code": "await brain.setProfile({ study: { minutes: 30, per_week: 5 }, practice: { minutes: 120, per_week: 1 } });\nconst goal = await brain.setGoal({ x: \"Former CTO who has used LLM APIs but never served a model\", y: \"Can spot and size a business opportunity in AI inference\" });\nconst course = await brain.createCourse({ ...{\"title\": \"AI inference for founders\", \"summary\": \"Thirteen weeks from how one request runs to the economics of serving.\", \"colour\": \"indigo\", \"success\": \"Can price and compare inference options for a business idea\", \"next_action\": \"Start with prefill and decode\", \"start_date\": \"2026-12-16\", \"horizon_weeks\": 13, \"schedule\": {\"study_days\": [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"], \"practice_days\": [\"Sat\"]}, \"milestones\": [{\"title\": \"Knows where inference time goes\"}, {\"title\": \"Can run a serving engine\"}, {\"title\": \"Can price serving\"}, {\"title\": \"Has a business shortlist\"}], \"topics\": [{\"name\": \"Inference basics\"}, {\"name\": \"Serving engines\"}, {\"name\": \"Inference economics\"}, {\"name\": \"Market map\"}], \"phases\": [{\"title\": \"Where inference time goes\", \"purpose\": \"Understand prefill, decode and the KV cache.\", \"week_start\": 1, \"week_end\": 3, \"exit_criteria\": [\"Explains prefill and decode\"], \"topics\": [\"Inference basics\"], \"steps\": [{\"title\": \"Prefill and decode\", \"kind\": \"study\", \"minutes\": 30, \"topic\": \"Inference basics\", \"outline\": [{\"label\": \"Read\", \"minutes\": 10, \"kind\": \"reading\"}, {\"label\": \"Example\", \"minutes\": 10, \"kind\": \"example\"}, {\"label\": \"Explain back\", \"minutes\": 10, \"kind\": \"check\"}]}, {\"title\": \"Profile a small model\", \"kind\": \"practice\", \"minutes\": 120, \"topic\": \"Inference basics\", \"outline\": [{\"label\": \"Set up\", \"minutes\": 30, \"kind\": \"reading\"}, {\"label\": \"Measure\", \"minutes\": 70, \"kind\": \"exercise\"}, {\"label\": \"Write up\", \"minutes\": 20, \"kind\": \"check\"}]}]}, {\"title\": \"Serving engines\", \"purpose\": \"Run vLLM and see batching at work.\", \"week_start\": 4, \"week_end\": 6, \"exit_criteria\": [\"Serves a model with vLLM\"], \"topics\": [\"Serving engines\"], \"steps\": [{\"title\": \"Continuous batching\", \"kind\": \"study\", \"minutes\": 30, \"topic\": \"Serving engines\", \"outline\": [{\"label\": \"Concept\", \"minutes\": 15, \"kind\": \"concept\"}, {\"label\": \"Example\", \"minutes\": 15, \"kind\": \"example\"}]}]}, {\"title\": \"Inference economics\", \"purpose\": \"Put a price on a million tokens.\", \"week_start\": 7, \"week_end\": 10, \"exit_criteria\": [\"Prices a workload on two GPUs\"], \"topics\": [\"Inference economics\"], \"planned\": {\"study_sessions\": 18, \"practice_sessions\": 4, \"minutes\": 1020}}, {\"title\": \"Spotting opportunities\", \"purpose\": \"Map the market and pick a shortlist.\", \"week_start\": 11, \"week_end\": 13, \"exit_criteria\": [\"Has three ideas with numbers behind them\"], \"topics\": [\"Market map\"], \"planned\": {\"study_sessions\": 14, \"practice_sessions\": 3, \"minutes\": 780}}]}, goal_id: goal.id });\nreturn course.id;"
+          }
+        }
+      ]
+    },
+    {
+      "content": [
+        {
+          "type": "text",
+          "text": "Saved. Your first session is prefill and decode, tomorrow."
+        }
+      ]
+    }
+  ],
+  "learner": [
+    "About three months, so done by mid March.",
+    "Five 30 minute sessions on weekdays and a 2 hour practice block on Saturdays.",
+    "Looks good, save it."
+  ]
+}

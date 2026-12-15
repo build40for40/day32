@@ -648,7 +648,7 @@ After a reflection, a background pass may propose changes to the profile, goals,
 
 ## Never store
 
-Never store ${NEVER_STORE}, in a page or anywhere else. Keep private stories and other people's details out of memory too. Leave that part out and carry on.`;
+Never store ${NEVER_STORE}, in a page or anywhere else. Keep private stories and other people's details out of memory too. Leave that part out and carry on. A write that holds one is refused and saves nothing, so save it again without that part.`;
 
 const SKILL_TEXTS: Record<SkillName, SkillText> = { plan: PLAN_SKILL, session: SESSION_SKILL, reflect: REFLECT_SKILL };
 

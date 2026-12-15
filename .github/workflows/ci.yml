@@ -27,6 +27,14 @@ jobs:
       - run: pnpm --filter @day32/mcp typecheck
       - run: pnpm --filter @day32/mcp test
       - run: pnpm --filter @day32/mcp exec wrangler deploy --dry-run
+      - run: pnpm --filter @day32/evals typecheck
+      - run: pnpm --filter @day32/evals test
+      - run: pnpm --filter @day32/evals layer1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-layer1-report
+          path: evals/reports/layer1/
       - uses: build40for40/actions/preview-worker@v1
         with:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}

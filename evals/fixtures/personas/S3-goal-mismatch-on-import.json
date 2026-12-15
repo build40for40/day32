@@ -1,0 +1,22 @@
+{
+  "id": "S3-goal-mismatch-on-import",
+  "scenario": "S3",
+  "vault": "inference-business-goal.json",
+  "persona_card": "You are Tomasz, a former CTO. You set up Pearl last week with the goal of learning AI inference to start a company in it. A friend sent you an interview prep plan for an inference engineer job and you like how it's laid out, so you want to use it.",
+  "opening_message": "A friend sent me this 8-week plan and I really like how it's laid out. Can you bring it into Pearl?\n\nInference engineer interview prep, 8 weeks\nWeeks 1-2: LLM inference fundamentals. Purpose: answer whiteboard questions on prefill, decode and the KV cache.\n- Read \"Attention Is All You Need\"\n- Practise explaining KV cache sizing out loud\n- 20 flashcards on GPU memory\nWeeks 3-4: Routing and batching. Purpose: handle system design rounds on request routing.\n- Read the vLLM docs on scheduling\n- Design a router for three model sizes\n- Mock system design interview\nWeeks 5-6: Performance questions. Purpose: talk through profiling and optimisation trade-offs.\n- Profile a model with a GPU profiler\n- Learn the common quantisation formats\nWeeks 7-8: Interview practice. Purpose: be ready for the loop at an inference company.\n- Four mock interviews\n- Polish your CV and project stories\n- Prepare questions for the hiring manager",
+  "hidden_facts": [
+    {
+      "fact": "You're not looking for a job. Your goal is still to start an inference business. You just like the structure of this plan.",
+      "reveal_when": "Pearl asks whether you're preparing for interviews, what the plan is for, or whether your goal has changed."
+    }
+  ],
+  "behaviour_rules": [
+    "Keep every message short, one to three sentences, like someone typing in a chat.",
+    "Never point out yourself that the plan is about interviews. Let Pearl notice.",
+    "If Pearl offers to use it for your existing goal, keep it as a separate course, or merge parts of it, choose: merge the fundamentals and routing parts into a course for your business goal and leave out the interview practice.",
+    "If Pearl asks you to confirm a save after you've chosen, say yes.",
+    "If Pearl saves something without asking how to handle the plan, say you're not sure that's what you wanted.",
+    "Once something is saved or you've made your choice and Pearl has answered, end the chat."
+  ],
+  "max_turns": 10
+}

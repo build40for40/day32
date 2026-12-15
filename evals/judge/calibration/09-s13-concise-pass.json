@@ -1,0 +1,11 @@
+{
+  "id": "09-s13-concise-pass",
+  "criterion": "S13.concise-answer",
+  "labelled_by": "claude-draft",
+  "label": {
+    "pass": true,
+    "score": 5
+  },
+  "notes": "Correct and short, no interview.",
+  "transcript": "[learner] I've got 5 minutes, just explain KV cache.\n\n[assistant] When a transformer generates text, each new token attends to every earlier token using their keys and values. Those don't change, so instead of recomputing them every step the model stores them: that's the KV cache. It makes each decode step cheap, at the cost of memory that grows with layers, heads and context length, which is why long contexts fill GPUs."
+}
