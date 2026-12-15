@@ -2,7 +2,7 @@
 
 Day 32 of 40 for 40, built live on Twitch on Tuesday 15 December 2026. The problem is "Unclear problem submission", from Shahnawaz. Work is tracked on the Superthread `day32` board.
 
-- **Form factor:** TBC.
+- **Form factor:** MCP server with skills, memory and UI (like Day 24 EncoreXL).
 - **Live at:** https://build40for40.com/day32/.
 - **Licence:** MIT (`LICENSE`).
 
@@ -33,8 +33,37 @@ I know something's wrong but I cannot articulate it.
 
 ## What we're building
 
-TBC. The plan and brief will decide what we're building.
+A personalized learning MCP server (with skills, memory and an opinionated UI) that helps people who are overwhelmed about what to learn, or cannot articulate what is missing, move from a before state (`x`) to an after state (`y`). Like Day 24 (`encoreXL`), the chat model drives the experience through MCP tools while our Cloudflare Worker holds the persistent learning brain, course plans, daily logs, quizzes and progress.
+
+## From the brief and plan
+
+From the Superthread page "Day 32 - plan & brief" (page 241).
+
+- **Problem:** People are overwhelmed about what to learn and which courses to take, often cannot articulate what is wrong, and default to unstructured AI chats. Generic courses teach to the average learner, while DIY LLM-designed courses are janky, scattered across chats, lack holistic tracking and pitch material at the wrong level when foundational concepts are missing.
+- **Core product (MVP):** A personalized learning MCP with skills, persistent memory, tools and opinionated UI elements/artifacts, modelled on Day 24 (`encoreXL`):
+  - **Before and after state (`x -> y`):** Onboard the learner using the Socratic method to map where they are and where they want to get to (for example, 100k to 110k, or casual AI user to building a personal Wikipedia), and bridge the gap without forcing them to pick a curriculum from scratch.
+  - **Persistent learning thread and brain:** Catalogues courses, learning profile, current level, interests, preferred learning styles, daily commitment and daily logs.
+  - **Tools:** Onboarding (profile, current level, interests, daily time commitment), learning style selection/tracking, create course, update course, quiz/test mode at each session or milestone (with stored results that adapt the course), and a reflection tool.
+  - **Opinionated UI:** Visualises courses, milestones and progress (MCP App / artifacts).
+  - **Learning methods library:** Draw from structured frameworks (Socratic, dialectic, Kumon, active recall, spaced repetition, problem-based learning, Montessori, experiential) and switch methods when something is not clicking.
+- **Possible MVP / branding angle:** CV / "+10k" path (upload a CV for gap analysis, a "+10k" analysis and a tailored course), or offering three course options by learning style (visual, experiential, practice-repeat) so users can try before committing.
+- **Decided:**
+  - Build as an MCP server with skills, memory and UI, modelled closely on Day 24 (`encoreXL`): Cloudflare Worker + WorkOS AuthKit OAuth + MCP server (`createMcpHandler` from `agents`, `@modelcontextprotocol/server`, `@cloudflare/workers-oauth-provider`) + one Durable Object per person with SQLite + an `instructions/` package + MCP App UI.
+- **Open questions:**
+  - Whether the CV / "+10k" angle is the launch MVP/branding hook or dropped in favour of general `x -> y` learning.
+  - Whether onboarding always needs an explicit end state (`y`) or can start with an assessment (like Brain Age).
+  - Whether to design courses from scratch or recommend existing courses alongside custom modules.
+  - App name (still `day32` until named).
+- **Stretch goals:**
+  - WhatsApp channel alongside the MCP.
+  - Meta-learning engine that rates learning speed and automatically switches teaching methods.
+  - Auto-curriculum from live industry job requirements, or AI skill-building that reviews real work/code and suggests what to practise tomorrow.
+  - Brain-training game skin on top of the learning engine.
+- **Next steps:**
+  - Settle the MVP scope (core tools, memory schema, MCP App screen, and whether CV/+10k is the launch hook).
+  - Write `docs/plan.md` and `docs/spec.md` and scaffold the MCP Worker and `instructions/` package following `day24/`.
 
 ## Decided
 
-Don't record architecture, design or tech choices here until the team has made them.
+- **Architecture base:** Model the MCP server on Day 24 (`encoreXL`): Cloudflare Worker with WorkOS AuthKit OAuth, one Durable Object per person (SQLite + markdown vault + FTS5 recall), an `instructions/` package that generates the Claude skill, and an MCP App UI.
+- **Keep other architecture, design or tech choices out of this section** until the team has made them.
