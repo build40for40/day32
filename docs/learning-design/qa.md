@@ -35,6 +35,10 @@ For cases 05–12, changes to profile, goals, memory or course content are expec
 
 **18 · [Personal Wikipedia](personal-wikipedia.md)** — Replay a learner moving from “I want to use AI like Karpathy” to a proposed eight-week course. Check the three selected learning tracks, time clarification, Socratic coaching and the pause before enrolment.
 
+## Weekly review conversations
+
+[Cases 19–23 · Five weekly reviews](reflect-examples.md) cover faster progress, repeated difficulty, limited time, disengagement and a new goal, including approval decisions on the next opening.
+
 ## Run record
 
 For each case capture the build commit, case ID, initial state, learner-visible response, attempted and successful writes, fresh-chat state, pass or fail, and mismatch owner. Use synthetic excerpts only.
