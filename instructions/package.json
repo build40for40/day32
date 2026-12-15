@@ -1,0 +1,20 @@
+{
+  "name": "@day32/instructions",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Every tool name, description and guide for the Day 32 MCP server, and the Claude skill built from them.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "skill": "node src/skill.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

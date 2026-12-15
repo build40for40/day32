@@ -1,0 +1,6 @@
+WORKOS_API_KEY=
+ANTHROPIC_API_KEY=
+
+# Local sign-in uses the staging WorkOS client, whose redirect and logout URIs include localhost:8787.
+WORKOS_CLIENT_ID=client_01M6E5ZDCH31RFHPJTD8N5JQZY
+MCP_RESOURCE=http://localhost:8787/mcp

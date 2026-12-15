@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "day32-mcp",
+  "account_id": "9b4d3e616e55585a0ae844f424717b43",
+  "compatibility_date": "2026-11-04",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "main": "src/index.ts",
+  // Inlines screen/ into src/mcp/screen-html.generated.ts before dev and deploy.
+  "build": { "command": "node scripts/build-screen.mjs", "watch_dir": "screen" },
+  "vars": {
+    "WORKOS_CLIENT_ID": "client_01M6E5ZDQ9XBYYE28XYN7H3XTJ",
+    // Every OAuth token is bound to it.
+    "MCP_RESOURCE": "https://day32.build40for40.com/mcp"
+  },
+  // Secrets, in .dev.vars locally: ANTHROPIC_API_KEY (optional) and WORKOS_API_KEY. Typed in src/env.d.ts.
+  "durable_objects": {
+    "bindings": [{ "name": "LEARNER_BRAIN", "class_name": "LearnerBrain" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LearnerBrain"] }],
+  "worker_loaders": [{ "binding": "LOADER" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "2ee880831e7e4f65bbfaeb9a90485cd5" }],
+  "assets": { "directory": "./landing", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [
+    { "pattern": "build40for40.com/day32/api", "zone_name": "build40for40.com" },
+    { "pattern": "build40for40.com/day32/api/*", "zone_name": "build40for40.com" }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}
