@@ -2,13 +2,16 @@ import { brainError, isBrainError, type BrainError, type Lesson, type SaveNotesI
 import { newId } from "../ids";
 import { getCourse } from "./courses";
 
-type LessonRow = { [K in keyof Lesson]: Lesson[K] };
+type LessonRow = { [K in Exclude<keyof Lesson, "references">]: Lesson[K] } & { resources: string };
+function toLesson({ resources, ...page }: LessonRow): Lesson {
+  return { ...page, references: JSON.parse(resources) };
+}
 const HEADER = "id, course_id, step_id, topic_id, title, revision, created_at, updated_at, finished_at";
-const COLUMNS = `${HEADER}, content, learner_notes, summary`;
+const COLUMNS = `${HEADER}, content, learner_notes, summary, resources`;
 
 export function getLesson(sql: SqlStorage, id: string): Lesson | BrainError {
-  return sql.exec<LessonRow>(`SELECT ${COLUMNS} FROM lessons WHERE id = ?`, id).toArray()[0]
-    ?? brainError("lesson_not_found", "That lesson is missing. Reopen the course and choose a page.");
+  const row = sql.exec<LessonRow>(`SELECT ${COLUMNS} FROM lessons WHERE id = ?`, id).toArray()[0];
+  return row ? toLesson(row) : brainError("lesson_not_found", "That lesson is missing. Reopen the course and choose a page.");
 }
 
 /** Send only the open page's text to the workspace, even for a long course. */
@@ -16,10 +19,11 @@ export function listLessons(sql: SqlStorage, courseId: string, lessonId?: string
   return sql.exec<LessonRow>(
     `SELECT ${HEADER}, CASE WHEN id = ? THEN content ELSE '' END AS content,
       CASE WHEN id = ? THEN learner_notes ELSE '' END AS learner_notes,
-      CASE WHEN id = ? THEN summary ELSE '' END AS summary
+      CASE WHEN id = ? THEN summary ELSE '' END AS summary,
+      CASE WHEN id = ? THEN resources ELSE '[]' END AS resources
     FROM lessons WHERE course_id = ? ORDER BY rowid DESC`,
-    lessonId ?? null, lessonId ?? null, lessonId ?? null, courseId,
-  ).toArray();
+    lessonId ?? null, lessonId ?? null, lessonId ?? null, lessonId ?? null, courseId,
+  ).toArray().map(toLesson);
 }
 
 export function openLesson(sql: SqlStorage, courseId: string) {
@@ -36,7 +40,7 @@ export function startLesson(sql: SqlStorage, input: StartLessonInput, now: Date)
   const existing = sql.exec<LessonRow>(
     `SELECT ${COLUMNS} FROM lessons WHERE course_id = ? AND step_id = ? AND previous_id = ?`, course_id, step_id, previous_id,
   ).toArray()[0];
-  if (existing) return existing;
+  if (existing) return toLesson(existing);
   const course = getCourse(sql, course_id);
   if (!course) return brainError("course_not_found", "Choose a saved course first.");
   const step = course.steps.find((s) => s.id === step_id);
@@ -68,12 +72,13 @@ function saved(sql: SqlStorage, id: string, rows: number): Lesson | BrainError {
 export function updateLesson(sql: SqlStorage, input: UpdateLessonInput, now: Date): Lesson | BrainError {
   const lesson = getLesson(sql, input.id);
   if (isBrainError(lesson)) return lesson;
-  if (lesson.finished_at) return brainError("completed_work", "That page is finished. Start a new page for another attempt.");
+  if (lesson.finished_at && (input.content !== undefined || input.summary !== undefined)) return brainError("completed_work", "That page is finished. Start a new page for another attempt.");
   const at = now.toISOString();
   const result = sql.exec(
-    `UPDATE lessons SET content = ?, summary = ?, finished_at = ?, revision = revision + 1, updated_at = ?
+    `UPDATE lessons SET content = ?, summary = ?, finished_at = ?, resources = ?, revision = revision + 1, updated_at = ?
      WHERE id = ? AND revision = ?`,
-    input.content ?? lesson.content, input.summary ?? "", input.summary ? at : null, at, input.id, input.revision,
+    input.content ?? lesson.content, input.summary ?? lesson.summary, input.summary ? at : lesson.finished_at,
+    JSON.stringify(input.references ?? lesson.references), at, input.id, input.revision,
   );
   return saved(sql, input.id, result.rowsWritten);
 }

@@ -63,6 +63,27 @@ describe("lesson notebook", () => {
     });
   });
 
+  it("keeps sources on the selected page through edits, closing and a later reading recommendation", async () => {
+    const { brain, page, course } = await setup();
+    const source = { kind: "source" as const, url: "https://example.org/leaf", title: "Leaves", reason: "Compare leaf edges." };
+    const id = page.id;
+    expect(await brain.updateLesson({ id, revision: 1, references: [source] })).toMatchObject({ references: [source] });
+    expect(await brain.updateLesson({ id, revision: 1, references: [] })).toMatchObject({ error: "lesson_stale" });
+    expect(await brain.saveNotes({ id, revision: 2, learner_notes: "Curved edges." })).toMatchObject({ references: [source] });
+    const finished = await brain.updateLesson({ id, revision: 3, summary: "Done." }) as Lesson;
+    expect(finished.references).toEqual([source]);
+    const references = [source, { ...source, kind: "video" as const, url: "https://example.org/watch" }];
+    await brain.updateLesson({ id, revision: 4, references });
+    expect(await brain.screen(course.id)).toMatchObject({ lessons: [{ references: [] }] });
+    expect(await brain.screen(course.id, id)).toMatchObject({ lessons: [{ references, finished_at: finished.finished_at, learner_notes: "Curved edges.", summary: "Done." }] });
+    const input = { id, revision: 5 };
+    expect(updateLessonInput.safeParse({ ...input, references }).success).toBe(true);
+    for (const url of ["javascript:alert(1)", "http://example.org", "https://user:pass@example.org", "not a link"]) {
+      expect(updateLessonInput.safeParse({ ...input, references: [{ ...source, url }] }).success).toBe(false);
+    }
+    expect(updateLessonInput.safeParse({ ...input, references: Array(9).fill(source) }).success).toBe(false);
+  });
+
   it("keeps learner and tutor permissions separate and bounds page sizes", () => {
     const revision = { id: "ls_fake000000", revision: 1 };
     expect(updateLessonInput.safeParse({ ...revision, content: "Edit", learner_notes: "Replace" }).success).toBe(false);
