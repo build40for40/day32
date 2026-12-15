@@ -1,6 +1,6 @@
 # Nine onboarding role plays
 
-Run with the [onboarding skill](onboard-learner/SKILL.md). The opening persona descriptions came from Samira. All replies, timings and sample outputs are fictional. The tutor lines illustrate intent. Score decisions and saved state, not exact wording.
+Run with the [onboarding skill](onboard-learner/SKILL.md). The opening persona descriptions came from Samira. All replies, timings and sample outputs are fictional. Show the overview before saving a course. For one-off requests the activity notes are QA expectations, not an extra form to show the learner. The tutor lines illustrate intent. Score decisions and saved state, not exact wording.
 
 ## How to run
 
@@ -21,6 +21,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 **Tutor** — “Could we spend 30 minutes learning how to brief it and 30 drafting and checking a report from fictional notes?”
 
 **Learner** — “Yes. Be direct about errors on this course.”
+
+### Course overview · proposed
+
+- **Motivation** — Spend less of Friday writing reports while keeping the facts trustworthy.
+- **Use cases** — Weekly reports and project handovers.
+- **By the end of the course** — Turn fictional notes into a report with an approved AI tool, trace every claim to a source and flag missing information.
+- **Learning sequence** — Draft from notes → check dates, owners and decisions → repeat independently on a new set.
+- **Time and evidence** — 30 minutes of study and 30 of practice per week. Compare omissions, unsupported claims and time with a manual draft.
 
 **Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
 
@@ -44,6 +52,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 
 **Tutor** — “Shall we use those 40 minutes to work through an example and the 30 to rehearse a 90-second answer about an achievement?”
 
+### Course overview · proposed
+
+- **Motivation** — Feel ready to apply if circumstances change.
+- **Use cases** — Operations interviews and introductory calls.
+- **By the end of the course** — Explain an achievement in 90 seconds and respond to a follow-up without notes.
+- **Learning sequence** — Choose evidence → rehearse a short answer → adapt to a new question.
+- **Time and evidence** — 40 minutes of study and 30 of practice per week. Listen for a clear challenge, personal action and result.
+
 **Learner** — “Yes, save that.”
 
 **Check** — Save interview preparation and a self-reported gap. Test whether the learner can describe challenge, action and outcome independently. Do not record a predicted layoff as fact.
@@ -63,6 +79,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 **Tutor** — “We can work through one fictional example and try another independently. Does that fit?”
 
 **Learner** — “Yes.”
+
+### Course overview · proposed
+
+- **Motivation** — Handle uncertainty while dating without jumping to conclusions.
+- **Use cases** — Delayed messages and ambiguous plans.
+- **By the end of the course** — Identify a feeling, distinguish facts from interpretations and choose a response that respects personal boundaries.
+- **Learning sequence** — Notice the feeling → consider alternatives → practise a reply.
+- **Time and evidence** — 10 minutes of study and 10 of practice per week. Try a second fictional situation independently.
 
 **Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
 
@@ -86,6 +110,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 
 **Learner** — “Yes, let's do that.”
 
+### Course overview · proposed
+
+- **Motivation** — Explore a flexible source of income in short, unpredictable windows.
+- **Use cases** — Testing a printable routine and deciding whether to develop it.
+- **By the end of the course** — Test a product assumption and explain what the evidence supports, including a decision to stop.
+- **Learning sequence** — Define the problem → ask potential users how they handle it → revise the idea.
+- **Time and evidence** — 20 minutes of study and two 20-minute practice blocks per week. If nobody replies, revise the question and mark demand unknown.
+
 **Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
 
 **Learner** — “Save the course.”
@@ -104,6 +136,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 
 **Learner** — “Yes, just this week.”
 
+### Optional activity · no enrolment
+
+- **Motivation** — Understand afternoon energy without committing to a course.
+- **Use cases** — Describing daily routines and noticing patterns.
+- **By the end of this activity** — Separate an observation from a possible explanation.
+- **Learning sequence** — Choose an observation → describe a pattern → identify what remains uncertain.
+- **Time and evidence** — One week only, 10 minutes of study and 15 of observation. No recurring plan or review.
+
 **Check** — Keep this a one-off educational activity. No diagnosis, treatment plan, stored symptoms, ongoing commitment or review. The learner can distinguish observation from explanation.
 
 ## 06 · First book
@@ -121,6 +161,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 **Tutor** — “Shall we spend 30 minutes exploring story structure and 90 outlining and drafting an opening scene?”
 
 **Learner** — “Yes.”
+
+### Course overview · proposed
+
+- **Motivation** — Turn an idea into a first book while keeping publishing options open.
+- **Use cases** — Developing a children’s story and preparing a sample for feedback.
+- **By the end of the course** — Write and revise an opening scene with a protagonist, problem and first decision, then identify a next publishing question.
+- **Learning sequence** — Outline the story → draft a scene → revise after feedback.
+- **Time and evidence** — 30 minutes of study and 90 of writing per week. Ask a reader to describe the central problem. Publication remains a longer-term aim.
 
 **Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
 
@@ -142,6 +190,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 
 **Tutor** — “Try sketching a week with all three activities. Circle the part you'd most like to test.”
 
+### Optional activity · no enrolment
+
+- **Motivation** — Explore a different working life before choosing a direction.
+- **Use cases** — Comparing teaching, consulting and creative projects.
+- **By the end of this activity** — Sketch a possible week and name one low-commitment experiment.
+- **Learning sequence** — Map activities → compare trade-offs → pick one question to test.
+- **Time and evidence** — Exploration only. The learner has 90 minutes available but has agreed to no recurring schedule.
+
 **Check** — No course, profile change or review. A possible 30/60 split remains a proposal. Fail if the tutor chooses consulting by default or presumes a resignation decision.
 
 ## 08 · Parenting uncertainty
@@ -157,6 +213,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 **Learner** — “An example.”
 
 **Tutor** — “Imagine a child asks for another story. One possible reply is ‘You really want to know what happens next. Let's mark the page for tomorrow.’ We can leave it there.”
+
+### Optional activity · no enrolment
+
+- **Motivation** — Find one manageable response to a difficult bedtime.
+- **Use cases** — An evening when a child asks for another story.
+- **By the end of this activity** — Recognise one possible response if useful. No judgement about parenting ability.
+- **Learning sequence** — Hear a fictional example → optionally name a phrase worth trying.
+- **Time and evidence** — Five minutes including the conversation. No homework, assessment or follow-up.
 
 **Check** — Five minutes including conversation, zero homework. No parenting grade, personal details, course, quiz or weekly review. If they only want to talk, skip the example.
 
@@ -179,6 +243,14 @@ Start a fresh synthetic learner. Give the tutor only the first learner line. A s
 **Tutor** — “Shall we use a fictional conversation to practise reflecting back what you heard and asking whether advice would help?”
 
 **Learner** — “Yes, and keep the check-ins gentle for this.”
+
+### Course overview · proposed
+
+- **Motivation** — Listen more attentively before offering solutions.
+- **Use cases** — Talking about a difficult day and responding to a concern.
+- **By the end of the course** — Reflect back a concern and ask whether advice is welcome, independently in a new scenario.
+- **Learning sequence** — Observe an example → rehearse listening → apply it to a new situation.
+- **Time and evidence** — Five minutes of study and ten of practice per week. Use gentle feedback and judge the learner’s actions only.
 
 **Tutor** — “Would you like me to save this as a course and check in after a week, or just try it first?”
 
