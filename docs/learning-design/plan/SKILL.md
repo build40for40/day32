@@ -60,4 +60,10 @@ Use only operations exposed by the current guide. All writes go through `execute
 - Use `brain.setGoal` for starting point and desired outcome. Preserve the aspiration in the learner's words.
 - Check for duplicates before creating or retrying. Use `brain.createCourse` for a distinct goal with ordered topics, prerequisites, baseline evidence, gaps, milestones, exercises, estimates and next action. Keep unsupported levels unknown. A level from 0 to 5 requires evidence across at least two independent checks.
 - For an explicit revision, show the proposed difference and why. Once agreed, use `brain.updateCourse` for affected future work only. Preserve completed work. Never apply a pending dream indirectly through a manual edit.
-- Keep private anecdotes and third-party identities out of memory. Verify the saved course with `get_course`, retry only missing operations and use `show_course` for the saved overview. End with the first action. Hand teaching to session and weekly check-ins to reflect when due.
+- Keep private anecdotes and third-party identities out of memory. Verify the saved course with `get_course`, retry only missing operations.
+
+## Open the curriculum
+
+After a verified creation or revision, call `show_course` for that course. This is the learner's living curriculum. Point out the next step, how long it takes and where to reopen lesson pages under each topic. Keep the chat handoff short. If the screen is unavailable, give a compact outline and explain how to ask for the course again.
+
+Wait for the learner to start a lesson before opening a new page. A preview, a one-off trial or a request to look at progress creates no page. Hand teaching to session and weekly check-ins to reflect when due.

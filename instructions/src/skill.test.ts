@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { openPearlText } from "./index.ts";
+import { parseSkill } from "./skills.ts";
 import { DRAFTS_PATH, SKILLS_DIR, readDraft, renderDrafts, renderSkills } from "./skill.ts";
 
 const RUN = "run `pnpm --filter @day32/instructions skill` after changing a skill";
@@ -20,6 +22,20 @@ describe("the generated skills", () => {
 
   it(`keeps drafts.ts in step with learning design, so ${RUN}`, () => {
     expect(readFileSync(DRAFTS_PATH, "utf8")).toBe(renderDrafts(readDraft("plan"), readDraft("reflect")));
+  });
+
+  it("hands the notebook to both installed and chat-only clients, even when a review is due", () => {
+    for (const route of ["plan", "session", "reflect"] as const) {
+      const { body } = parseSkill(files.get(`${route}/SKILL.md`)!);
+      const reply = openPearlText("Saved course.", route);
+      expect(body).toContain("`show_course`");
+      expect(reply).toContain(body);
+      const guide = reply.slice(0, reply.indexOf(body));
+      for (const method of ["startLesson", "getLesson", "updateLesson"]) {
+        expect(guide).toContain(`brain.${method}`);
+        expect(files.get("session/SKILL.md")).toContain(`brain.${method}`);
+      }
+    }
   });
 
   it("no longer has the day32 skill or the old tool name", () => {

@@ -1,9 +1,12 @@
+import { runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { migrate, SCHEMA_VERSION } from "./schema";
-import { withSql } from "./testing";
+import { getCourse } from "./learning/courses";
+import { startLesson } from "./learning/lessons";
+import { fakeUser, seedCourseSql, stubFor, withSql } from "./testing";
 
 const RECALL_INDEX = ["recall_index", ...["config", "content", "data", "docsize", "idx"].map((shadow) => `recall_index_${shadow}`)];
-const TABLES = ["checks", "courses", "dreams", "file_versions", "files", "goals", "links", "profile", ...RECALL_INDEX, "reflections", "schema_migrations", "sessions", "topics"];
+const TABLES = ["checks", "courses", "dreams", "file_versions", "files", "goals", "lessons", "links", "profile", ...RECALL_INDEX, "reflections", "schema_migrations", "sessions", "topics"];
 const T = "2026-12-15T14:05:00.000Z";
 
 describe("migrate", () => {
@@ -12,6 +15,18 @@ describe("migrate", () => {
       const tables = sql.exec<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY name").toArray();
       expect(tables.map((t) => t.name)).toEqual(TABLES);
       expect(migrate(sql, T)).toBe(SCHEMA_VERSION);
+    });
+  });
+
+  it("adds lessons to an existing learner without replacing their curriculum", async () => {
+    await runInDurableObject(stubFor(fakeUser()), (_, state) => {
+      const sql = state.storage.sql;
+      migrate(sql, T, 2);
+      const { course } = seedCourseSql(sql, new Date(T));
+      expect(migrate(sql, T)).toBe(2);
+      expect(getCourse(sql, course.id)).toEqual(course);
+      const input = { course_id: course.id, step_id: course.steps[0].id };
+      expect(startLesson(sql, input, new Date(T))).toMatchObject({ ...input, revision: 1 });
     });
   });
 

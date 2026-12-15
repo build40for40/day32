@@ -119,6 +119,24 @@ const migrations: string[] = [
   );
   CREATE INDEX dreams_status ON dreams (status, created_at);
   `,
+  `
+  CREATE TABLE lessons (
+    id TEXT PRIMARY KEY,
+    course_id TEXT NOT NULL,
+    step_id TEXT NOT NULL,
+    topic_id TEXT,
+    previous_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    learner_notes TEXT NOT NULL DEFAULT '',
+    summary TEXT NOT NULL DEFAULT '',
+    revision INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    finished_at TEXT,
+    UNIQUE(course_id, step_id, previous_id)
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = migrations.length;
